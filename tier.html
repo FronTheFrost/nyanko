@@ -4,7 +4,7 @@
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
-<p class="tr-help">울트라 슈퍼 레어 · 레전드 레어를 시리즈별로 평가했어요. 배너를 누르면 펼쳐져요.</p>
+<p class="tr-help">울트라 슈퍼 레어 · 레전드 레어를 시리즈별로 평가했어요. 배너를 누르면 펼쳐져요. 같은 티어 안에서는 유닛 번호순이고, 레전드 레어는 맨 뒤에 있어요.</p>
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 </main>
@@ -12,16 +12,27 @@
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let T,UM=new Map(),OPEN=new Set();
+// 콜라보 시리즈: tiers.json 시리즈에 collab:true/false가 있으면 그걸 따르고, 없으면 아래 목록 또는 이름에 '콜라보'가 있으면 콜라보
+const COLLAB_KEYS=new Set(['sweet','merc','mambo','shoumetsu','metal','yuru','madoka','crash','gude','fate','powerpro','evan','bikkuri','strfig','miku','ranma','kunio','tower','kenshin','baki','sonic','dslayer']);
+const trIsCol=s=>s.collab!=null?!!s.collab:COLLAB_KEYS.has(s.key)||/콜라보/.test(s.name);
+// 정렬: 유닛 번호순, 레전드 레어는 맨 뒤
+const trSort=ids=>[...ids].sort((a,b)=>{const la=UM.get(a)?.forms[lastK(UM.get(a))]?.rarity==='레전드 레어',lb=UM.get(b)?.forms[lastK(UM.get(b))]?.rarity==='레전드 레어';return la-lb||a-b});
+// 여러 시리즈를 한 티어표로 모으기(같은 유닛이 여러 곳에 있으면 더 높은 티어 하나만)
+function trAgg(key,name,list){const best=new Map();for(const s of list)T.tiers.forEach((t,ti)=>{for(const id of s.tiers[t]||[])if(!best.has(id)||best.get(id)>ti)best.set(id,ti)});
+  const tiers={};T.tiers.forEach(t=>tiers[t]=[]);for(const [id,ti] of best)tiers[T.tiers[ti]].push(id);return{key,name,tiers,agg:list.length}}
 const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
   return`<a class="tr-c" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${f.rarity==='레전드 레어'?'<i class="tr-lr">레전드</i>':''}</a>`};
 function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
-  return`<details class="tr-s" id="s-${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}><summary>${s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${n}종</small></div></summary>
-<div class="tr-b">${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
-function draw(){$('#list').innerHTML=T.series.map(secH).join('')||'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
+  return`<details class="tr-s${s.agg?' tr-agg':''}" id="s-${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}><summary>${s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg?`시리즈 ${s.agg}개 · `:''}${n}종</small></div></summary>
+<div class="tr-b">${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
+function draw(){const S=T.series,reg=S.filter(s=>!trIsCol(s)),col=S.filter(trIsCol);
+  const A=[trAgg('all','전체 티어표 (정규 + 콜라보)',S),trAgg('regular','정규 전체 티어표',reg),trAgg('collab','콜라보 전체 티어표',col)];
+  $('#list').innerHTML=S.length?`<h2 class="tr-aggh">모아 보기</h2>${A.map(secH).join('')}<h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
 function filter(){const q=nz($('#q').value);
   document.querySelectorAll('.tr-s').forEach(d=>{let hit=!q||d.dataset.n.includes(q);
-    d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&c.dataset.n.includes(q);c.classList.toggle('hit',!!m);if(m)hit=true});
-    d.hidden=!hit;if(q&&hit&&!d.dataset.n.includes(q))d.open=true})}
+    d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&c.dataset.n.includes(q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
+    d.hidden=!hit;if(q&&hit&&!d.dataset.n.includes(q))d.open=true});
+  document.querySelectorAll('.tr-aggh').forEach(h=>h.hidden=!!q)}
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
   const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));
