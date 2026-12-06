@@ -24,7 +24,7 @@ const tkey=t=>t.kind+t.group;
 const tfmt=(id,v)=>[1,2,3,51,60].includes(id)?`확률 ${v[0]}% · ${(v[1]/30).toFixed(1)}초`:[8,11,15,58].includes(id)?`확률 ${v[0]}%`:[18,19,20,21,22,30,52,54].includes(id)?`${v[0]}% 경감`:'';
 function derive(u,k,f,st){
   const lh=f.lastHitFrame||0,bk=(f.attackAnimationFrames||0)-lh;
-  const g={hp:f.rawHitpoints,atk:f.rawAttacks.slice(),cost:f.cost,cd:f.cooldownFrames,spd:f.speed,tba:2*f.rawAttackInterval-1,lh,bk,cyc:f.attackCycleFrames,ab:f.abilities.map(a=>({...a})),tr:[...f.traits],trsrc:{},mod:{}};
+  const g={hp:f.rawHitpoints,atk:f.rawAttacks.slice(),cost:f.cost,cd:f.cooldownFrames,spd:f.speed,tba:Math.max(0,2*f.rawAttackInterval-1),lh,bk,cyc:f.attackCycleFrames,ab:f.abilities.map(a=>({...a})),tr:[...f.traits],trsrc:{},mod:{}};
   const get=x=>g.ab.find(a=>a.key===x),up=(key,label,p,src)=>{let a=get(key);if(!a)g.ab.push(a={key,label_ko:label});Object.assign(a,p);a.src=src};
   if(+k>=3)for(const t of u.talents||[]){
     const l=(t.kind==='ultra'?st.TU:st.TN)?(st.TL[tkey(t)]??t.maxLevel):0;if(!l)continue;
