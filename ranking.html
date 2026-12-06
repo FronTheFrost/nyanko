@@ -8,6 +8,7 @@
 <div id="num" hidden>
 <h1 class="rk-h">수치 순위</h1>
 <div class="rk-cats" id="cats"></div>
+<div class="ctl2 rk-set"><label>진화<select id="evo"><option value="9">최종</option><option value="1">1진</option><option value="2">2진</option><option value="3">3진</option></select></label><label>본능<select id="tal"><option value="0">미적용</option><option value="1">본능</option><option value="2">본능+초본능</option></select></label><label>레벨<select id="lvm"><option value="b">기본 최대</option><option value="m">최대(플러스 포함)</option><option value="n">직접 입력</option></select></label><input id="lvn" type="number" min="1" max="200" value="50" hidden></div>
 <div class="ctl2"><select id="rar"></select><select id="top"><option value="30">TOP 30</option><option value="100">TOP 100</option><option value="0">전체</option></select><span id="cnt">불러오는 중…</span></div>
 <ol class="rk-list" id="list"></ol>
 </div>
@@ -23,14 +24,22 @@ const CATS=[
   ['atk','공격력',(f,S)=>S.atk,n,-1],
   ['dps','DPS',(f,S)=>S.dps,n,-1],
   ['rng','사거리',f=>f.recognitionRange,v=>v,-1],
-  ['spd','이동속도',f=>f.speed,v=>v,-1],
+  ['spd','이동속도',(f,S,G)=>G.spd,v=>v,-1],
   ['kb','히트백',f=>f.knockbacks,v=>v+'회',-1],
-  ['cd','재생산 빠른 순',f=>f.cooldownFrames/(f.fps||30),s2,1],
-  ['cyc','공격 주기 짧은 순',f=>sec(f),s2,1],
-  ['cost','코스트 낮은 순',f=>f.cost,v=>n(v)+'원',1]];
-let U=[],ROWS=[],CAT='hp',RAR='',TOP=30;
-const pick=()=>{const q=new URLSearchParams(location.search);if(CATS.some(c=>c[0]===q.get('c')))CAT=q.get('c')};
-function rows(){ROWS=U.map(u=>{const k=lastK(u),f=u.forms[k],S=stats(f,f.maxBaseLevel||1,0),r={u,k,f};for(const[c,,get]of CATS)r[c]=get(f,S);return r})}
+  ['cd','재생산 빠른 순',(f,S,G)=>G.cd/(f.fps||30),s2,1],
+  ['cyc','공격 주기 짧은 순',(f,S,G)=>G.cyc/(f.fps||30),s2,1],
+  ['cost','코스트 낮은 순',(f,S,G)=>G.cost,v=>n(v)+'원',1]];
+let U=[],ROWS=[],CAT='hp',RAR='',TOP=30,EVO=9,TAL=0,LVM='b',LVN=50;
+const pick=()=>{const q=new URLSearchParams(location.search);if(CATS.some(c=>c[0]===q.get('c')))CAT=q.get('c');
+  if(['1','2','3','9'].includes(q.get('e')))EVO=+q.get('e');if(['0','1','2'].includes(q.get('t')))TAL=+q.get('t');
+  const l=q.get('lv');if(l==='m')LVM='m';else if(+l>0){LVM='n';LVN=Math.min(200,+l)}
+  $('#evo').value=EVO;$('#tal').value=TAL;$('#lvm').value=LVM;$('#lvn').value=LVN;$('#lvn').hidden=LVM!=='n'};
+// 레벨: 기본 최대 / 최대(플러스 포함) / 직접 입력(유닛 최대 레벨을 넘으면 최대로)
+const rkLv=f=>{const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0;if(LVM==='b')return[mb,0];if(LVM==='m')return[mb,mp];const L=Math.max(1,LVN);return L<=mb?[L,0]:[mb,Math.min(L-mb,mp)]};
+function rows(){const st={TN:TAL>=1,TU:TAL>=2,TL:{}};ROWS=[];
+  for(const u of U){const k=EVO===9?lastK(u):String(EVO);if(!u.forms[k])continue;const f=u.forms[k],G=derive(u,k,f,st),[b,p]=rkLv(f),S=stats(f,b,p,G),r={u,k,f,lv:b+p};
+    for(const[c,,get]of CATS)r[c]=get(f,S,G);ROWS.push(r)}}
+const rkOpt=()=>`${EVO===9?'최종 진화':EVO+'진'} · ${LVM==='b'?'기본 최대 레벨':LVM==='m'?'최대 레벨(플러스 포함)':'Lv.'+LVN+'(최대 넘으면 최대)'}${TAL?' · '+(TAL===2?'본능+초본능':'본능')+' 최대':''} 기준`;
 function draw(){
   const [c,label,,fmt,dir]=CATS.find(x=>x[0]===CAT);
   $('#cats').innerHTML=CATS.map(([k,l])=>`<button class="${k===CAT?'on':''}" data-c="${k}">${l}</button>`).join('');
@@ -38,11 +47,11 @@ function draw(){
   const all=L.length;if(TOP)L=L.slice(0,TOP);
   const vals=L.map(r=>r[c]),hi=Math.max(...vals),lo=Math.min(...vals);
   const w=v=>dir<0?v/hi*100:lo/v*100;
-  $('#cnt').textContent=`${label} · ${all}종 중 ${L.length}위까지 · 최종 진화, 기본 최대 레벨 기준`;
+  $('#cnt').textContent=`${label} · ${all}종 중 ${L.length}위까지 · ${rkOpt()}`;
   let rank=0,prev=null;
   $('#list').innerHTML=L.map((r,i)=>{if(r[c]!==prev){rank=i+1;prev=r[c]}
-    return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
-  history.replaceState(null,'','?c='+CAT)}
+    return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)} · Lv.${r.lv}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
+  history.replaceState(null,'','?c='+CAT+(EVO!==9?'&e='+EVO:'')+(TAL?'&t='+TAL:'')+(LVM==='m'?'&lv=m':LVM==='n'?'&lv='+LVN:''))}
 let NUM=false;
 function view(v){const n=v==='num';$('#num').hidden=!n;$('#gd').hidden=n;document.querySelectorAll('.rk-tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(n&&!NUM){NUM=true;startNum()}if(!n)history.replaceState(null,'',location.pathname)}
@@ -54,6 +63,11 @@ async function startNum(){pick();U=await load();if(!U)return;
   rows();draw();
   $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){CAT=b.dataset.c;draw()}};
   $('#rar').onchange=e=>{RAR=e.target.value;draw()};
-  $('#top').onchange=e=>{TOP=+e.target.value;draw()}}
+  $('#top').onchange=e=>{TOP=+e.target.value;draw()};
+  const re=()=>{rows();draw()};
+  $('#evo').onchange=e=>{EVO=+e.target.value;re()};
+  $('#tal').onchange=e=>{TAL=+e.target.value;re()};
+  $('#lvm').onchange=e=>{LVM=e.target.value;$('#lvn').hidden=LVM!=='n';re()};
+  $('#lvn').oninput=e=>{const v=+e.target.value;if(v>0){LVN=Math.min(200,Math.floor(v));re()}}}
 
 </script></body></html>
