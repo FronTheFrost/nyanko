@@ -1,0 +1,49 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>기타순위표 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="hd"></div>
+<main class="wide">
+<h1 class="rk-h">기타순위표</h1>
+<div class="rk-cats" id="cats"></div>
+<div class="ctl2"><select id="rar"></select><select id="top"><option value="30">TOP 30</option><option value="100">TOP 100</option><option value="0">전체</option></select><span id="cnt">불러오는 중…</span></div>
+<ol class="rk-list" id="list"></ol>
+</main>
+<script src="common.js"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+const RO=['기본','EX','레어','슈퍼 레어','울트라 슈퍼 레어','레전드 레어'];
+const pad=id=>String(id).padStart(3,'0'),s2=v=>v.toFixed(2)+'초';
+// [키, 탭 이름, 값 계산, 표시 형식, 정렬(-1 큰 값 우선, 1 작은 값 우선)]
+const CATS=[
+  ['hp','체력',(f,S)=>S.hp,n,-1],
+  ['atk','공격력',(f,S)=>S.atk,n,-1],
+  ['dps','DPS',(f,S)=>S.dps,n,-1],
+  ['rng','사거리',f=>f.recognitionRange,v=>v,-1],
+  ['spd','이동속도',f=>f.speed,v=>v,-1],
+  ['kb','히트백',f=>f.knockbacks,v=>v+'회',-1],
+  ['cd','재생산 빠른 순',f=>f.cooldownFrames/(f.fps||30),s2,1],
+  ['cyc','공격 주기 짧은 순',f=>sec(f),s2,1],
+  ['cost','코스트 낮은 순',f=>f.cost,v=>n(v)+'원',1]];
+let U=[],ROWS=[],CAT='hp',RAR='',TOP=30;
+const pick=()=>{const q=new URLSearchParams(location.search);if(CATS.some(c=>c[0]===q.get('c')))CAT=q.get('c')};
+function rows(){ROWS=U.map(u=>{const k=lastK(u),f=u.forms[k],S=stats(f,f.maxBaseLevel||1,0),r={u,k,f};for(const[c,,get]of CATS)r[c]=get(f,S);return r})}
+function draw(){
+  const [c,label,,fmt,dir]=CATS.find(x=>x[0]===CAT);
+  $('#cats').innerHTML=CATS.map(([k,l])=>`<button class="${k===CAT?'on':''}" data-c="${k}">${l}</button>`).join('');
+  let L=ROWS.filter(r=>r[c]>0&&(!RAR||r.f.rarity===RAR)).sort((a,b)=>(a[c]-b[c])*dir||a.u.id-b.u.id);
+  const all=L.length;if(TOP)L=L.slice(0,TOP);
+  const vals=L.map(r=>r[c]),hi=Math.max(...vals),lo=Math.min(...vals);
+  const w=v=>dir<0?v/hi*100:lo/v*100;
+  $('#cnt').textContent=`${label} · ${all}종 중 ${L.length}위까지 · 최종 진화, 기본 최대 레벨 기준`;
+  let rank=0,prev=null;
+  $('#list').innerHTML=L.map((r,i)=>{if(r[c]!==prev){rank=i+1;prev=r[c]}
+    return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
+  history.replaceState(null,'','?c='+CAT)}
+(async()=>{pick();U=await load();if(!U)return;
+  $('#rar').innerHTML='<option value="">전체 등급</option>'+RO.map(r=>`<option>${r}</option>`).join('');
+  rows();draw();
+  $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){CAT=b.dataset.c;draw()}};
+  $('#rar').onchange=e=>{RAR=e.target.value;draw()};
+  $('#top').onchange=e=>{TOP=+e.target.value;draw()}})()
+.catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
+</script></body></html>

@@ -163,9 +163,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .kl{font-size:14px;font-weight:700;color:var(--mu)}
 .kn{font-size:clamp(26px,7.2vw,36px);font-weight:900;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.15;margin:2px 0}
 .ks{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mu);margin-top:4px}.ks b{color:var(--tx);font-size:16px}.ks.or{color:var(--ac2);justify-content:flex-end;font-weight:700}
-.bar{height:12px;border-radius:99px;background:#d9e2ee;overflow:hidden;position:relative;margin:8px 0 2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
-.bar i{display:block;height:100%;border-radius:99px}.bar.g i{background:linear-gradient(#97da62,#56a23a)}.bar.r i{background:linear-gradient(#ff7058,#dd3524)}
-.bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(0,0,0,.28) calc(20% - 2px) 20%)}
+.kv .bar{height:12px;border-radius:99px;background:#d9e2ee;overflow:hidden;position:relative;margin:8px 0 2px;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.kv .bar i{display:block;height:100%;border-radius:99px}.kv .bar.g i{background:linear-gradient(#97da62,#56a23a)}.kv .bar.r i{background:linear-gradient(#ff7058,#dd3524)}
+.kv .bar::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(20% - 2px),rgba(0,0,0,.28) calc(20% - 2px) 20%)}
 .pc{font-size:11px;color:var(--mu);margin-bottom:2px}
 .more{display:flex;justify-content:space-between;width:100%;background:transparent;border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;margin-top:12px;font-size:15px;font-weight:700;color:var(--tx)}.more span{color:var(--ac2)}
 .lg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}.lg b{color:var(--tx);margin-right:6px}.d{width:10px;height:10px;border-radius:3px;display:inline-block}.d.a{background:#3b8cf0}.d.b{background:#ef5a5a}.d.c{background:#f0b13a}
@@ -180,3 +180,24 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .ic .ib{background:#0c131d;border-radius:10px}
 .ctl .tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
 #dr b{font-size:28px}
+/* ranking.html (기타순위표) — 클래스는 rk- 접두어로 다른 페이지와 겹치지 않게 */
+.rk-h{font-size:22px;margin:6px 0 12px}
+.rk-cats{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.rk-cats button{border:1px solid var(--line);background:var(--card);color:var(--mu);padding:8px 13px;border-radius:99px;font-weight:700;font-size:14px}
+.rk-cats button.on{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 2px 8px rgba(255,122,43,.4)}
+.rk-list{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.rk-list li+li{border-top:1px solid var(--line)}
+.rk-list a{display:flex;align-items:center;gap:10px;padding:8px 12px;color:inherit;text-decoration:none}
+.rk-list a:hover{background:rgba(255,255,255,.03)}
+.rk-n{width:32px;flex:none;text-align:center;font-weight:900;font-size:16px;color:var(--mu)}
+.rk-n.m1{color:#ffd34d}.rk-n.m2{color:#cfd8e3}.rk-n.m3{color:#e09a5b}
+.rk-list .pt{width:52px;height:40px;font-size:10px;flex:none}
+.rk-b{flex:1;min-width:0}
+.rk-t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rk-t .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-t .id{color:var(--mu);font-size:11px}
+.rk-g{height:6px;border-radius:99px;background:#0c131d;margin-top:6px;overflow:hidden}
+.rk-g i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ff8a2b,#ffb35c)}
+.rk-v{flex:none;min-width:84px;text-align:right;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums}
+.rk-e{padding:20px;color:var(--mu);text-align:center}
+@media(max-width:520px){.rk-v{min-width:64px;font-size:14px}.rk-n{width:24px;font-size:14px}}
