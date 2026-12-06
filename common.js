@@ -135,3 +135,11 @@ const getC=()=>fetch('data/combos.json').then(r=>r.json()).catch(()=>[]);
 const cbTotals=(sel,list,uid)=>{const r={};for(const c of list)if(sel.has(c.id)&&(!c.x||c.x.includes(uid)))r[c.e]=(r[c.e]||0)+c.v;return r};
 const getO=()=>fetch('data/orbs.json').then(r=>r.json()).catch(()=>null);
 const orbSlots=u=>u.orbs?u.orbs.slotCount:((u.talents||[]).some(t=>t.kind==='ultra')?2:(u.talents||[]).length?1:0);
+
+// 유닛 아이콘: 최종 진화 그림이 없으면 이전 진화 그림으로 차례대로 대체 (티어표 등에서 사용)
+const uimg=(u,t)=>{const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a);
+  return`<div class="pt">${t??u.id}<img src="img/u/${u.id}/${ks[0]-1}.png" data-k="${ks.slice(1).map(k=>k-1).join(',')}" alt="" loading="lazy" draggable="false" onerror="nextImg(this,${u.id})"></div>`};
+function nextImg(el,id){const a=(el.dataset.k||'').split(',').filter(Boolean);if(!a.length){el.remove();return}el.dataset.k=a.slice(1).join(',');el.src=`img/u/${id}/${a[0]}.png`}
+// 티어표 공통
+const TIER_C={SSS:'#6c5ce7',SS:'#b82323',S:'#b8621b',A:'#b89d1b',B:'#337d33',C:'#236ab8',D:'#555'};
+const getTiers=()=>fetch('data/tiers.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('tiers.json '+r.status);return r.json()});

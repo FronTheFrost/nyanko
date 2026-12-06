@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="hd"></div>
+<main class="wide">
+<div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
+<p class="tr-help">울트라 슈퍼 레어 · 레전드 레어를 시리즈별로 평가했어요. 배너를 누르면 펼쳐져요.</p>
+<div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
+<div id="list"><p id="cnt">불러오는 중…</p></div>
+</main>
+<script src="common.js"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+let T,UM=new Map(),OPEN=new Set();
+const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
+  return`<a class="tr-c" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${f.rarity==='레전드 레어'?'<i class="tr-lr">레전드</i>':''}</a>`};
+function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
+  return`<details class="tr-s" id="s-${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}><summary>${s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${n}종</small></div></summary>
+<div class="tr-b">${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
+function draw(){$('#list').innerHTML=T.series.map(secH).join('')||'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
+function filter(){const q=nz($('#q').value);
+  document.querySelectorAll('.tr-s').forEach(d=>{let hit=!q||d.dataset.n.includes(q);
+    d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&c.dataset.n.includes(q);c.classList.toggle('hit',!!m);if(m)hit=true});
+    d.hidden=!hit;if(q&&hit&&!d.dataset.n.includes(q))d.open=true})}
+(async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
+  $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
+  const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));
+  draw();if(h)$('#s-'+h.replace(/^s-/,''))?.scrollIntoView();
+  $('#q').oninput=filter;
+  $('#all').onclick=()=>{const ds=[...document.querySelectorAll('.tr-s')],o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);$('#all').textContent=o?'모두 접기':'모두 펼치기'};
+  $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+e.target.id.slice(2))},true)})()
+.catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
+</script></body></html>

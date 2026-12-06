@@ -1,0 +1,134 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>티어표 편집 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="hd"></div>
+<main class="wide">
+<div class="tr-top"><h1 class="rk-h">티어표 편집</h1><a href="tier.html" style="font-size:13px;color:var(--mu)!important;text-shadow:none!important">보기 화면 →</a></div>
+<div id="msg"></div>
+<div class="te-bar">
+  <select id="ser"></select>
+  <button id="up" title="시리즈 순서 위로">▲</button><button id="dn" title="시리즈 순서 아래로">▼</button>
+  <button id="ren">이름</button><button id="ban">배너</button><button id="new">＋ 시리즈</button><button id="del">삭제</button>
+  <button id="save" class="te-pri">GitHub에 저장</button><button id="set" title="저장 설정">⚙</button><button id="dl" title="파일로 내려받기">⬇</button>
+  <div class="te-st" id="st">불러오는 중…</div>
+</div>
+<div id="bn"></div>
+<div class="tr-b" id="board" style="padding:0"></div>
+<section class="te-add"><h3>유닛 추가</h3>
+  <div class="row2"><input id="aq" type="search" placeholder="이름 또는 번호 (울슈레·레전드만)" autocomplete="off"><label style="font-size:13px;display:flex;align-items:center;gap:4px"><input type="checkbox" id="anone"> 시리즈 없는 유닛만</label></div>
+  <div class="te-res" id="ares"></div>
+  <p style="font-size:12px;color:var(--mu);margin:8px 0 0">누르면 지금 시리즈의 <b>미배치</b> 칸에 들어가요. 카드는 끌어서 옮기거나(휴대폰은 꾹 누른 뒤 끌기), 눌러서 선택한 뒤 아래 버튼으로 옮길 수 있어요.</p>
+</section>
+<input type="file" id="bfile" accept="image/*" hidden>
+</main>
+<div class="te-act" id="act" hidden></div>
+<dialog class="te-dlg" id="dlg"></dialog>
+<script src="common.js"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+const REPO='FronTheFrost/nyanko',PATH='data/tiers.json',API=`https://api.github.com/repos/${REPO}/contents/`,RAR=new Set(['울트라 슈퍼 레어','레전드 레어']);
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let T,U,UM=new Map(),CUR=0,SEL=null,SERVER='',DIRTY=false,PEND={},TOK=ls.get('nyk_tok')||'';
+const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const js=()=>'{"updated":'+JSON.stringify(T.updated)+',"tiers":'+JSON.stringify(T.tiers)+',"series":[\n'+T.series.map(s=>JSON.stringify(s)).join(',\n')+'\n]}\n';
+const S=()=>T.series[CUR];
+const uname=id=>{const u=UM.get(id);return u?u.forms[lastK(u)].name:'#'+id};
+const where=id=>T.series.filter(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.pool||[])].includes(id));
+const st=(t,d)=>{$('#st').textContent=t;$('#st').classList.toggle('dirty',!!d)};
+function dirty(){DIRTY=true;T.updated=today();ls.set('nyk_draft',js());st('저장 안 됨 — 바뀐 내용은 이 기기에 임시 보관 중이에요. "GitHub에 저장"을 눌러야 사이트에 반영돼요.',1);drawSel()}
+// ---------- 그리기 ----------
+const ccard=id=>{const u=UM.get(id);return`<div class="te-c${SEL===id?' sel':''}" data-id="${id}">${u?uimg(u):`<div class="pt">${id}</div>`}<span>${esc(uname(id))}</span></div>`};
+function drawSel(){const o=$('#ser').value;$('#ser').innerHTML=T.series.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.name)} (${T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0)}${(s.pool||[]).length?' +'+s.pool.length:''})</option>`).join('');$('#ser').value=CUR}
+function draw(){if(!T.series.length){$('#board').innerHTML='<p>시리즈가 없어요. "＋ 시리즈"로 만들어 주세요.</p>';$('#bn').innerHTML='';drawSel();return}
+  const s=S();s.pool=s.pool||[];drawSel();
+  const b=PEND[s.key]||s.banner;$('#bn').innerHTML=b?`<img src="${b}" alt="" style="width:100%;aspect-ratio:860/240;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block">`:'';
+  $('#board').innerHTML=T.tiers.map(t=>`<div class="tr-r te-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs te-z" data-t="${t}">${(s.tiers[t]||[]).map(ccard).join('')}</div></div>`).join('')+
+    `<div class="tr-r te-r pool"><div class="tr-l">미배치</div><div class="tr-cs te-z" data-t="pool">${s.pool.map(ccard).join('')}</div></div>`;
+  act();adds()}
+function syncDom(){const s=S();document.querySelectorAll('.te-z').forEach(z=>{const ids=[...z.querySelectorAll('.te-c')].map(c=>+c.dataset.id);if(z.dataset.t==='pool')s.pool=ids;else s.tiers[z.dataset.t]=ids});dirty()}
+// ---------- 선택해서 옮기기 ----------
+function act(){const a=$('#act');if(SEL==null||!$(`#board .te-c[data-id="${SEL}"]`)){a.hidden=true;return}
+  a.innerHTML=`<b>${esc(uname(SEL))} → 어디로?</b>${T.tiers.map(t=>`<button data-to="${t}" style="background:${TIER_C[t]};border-color:${TIER_C[t]}">${t}</button>`).join('')}<button data-to="pool">미배치</button><button data-to="x" class="x">시리즈에서 빼기</button><button data-to="close">닫기</button>`;a.hidden=false}
+$('#act').onclick=e=>{const b=e.target.closest('button');if(!b)return;const to=b.dataset.to,s=S(),id=SEL;
+  if(to!=='close'){T.tiers.forEach(t=>s.tiers[t]=(s.tiers[t]||[]).filter(x=>x!==id));s.pool=s.pool.filter(x=>x!==id);
+    if(to==='pool')s.pool.push(id);else if(to!=='x')s.tiers[to].push(id);dirty()}
+  SEL=null;draw()};
+// ---------- 끌어서 옮기기 (마우스: 바로, 터치: 꾹 누른 뒤) ----------
+let P=null,G=null,LX=0,LY=0,RAF=0;
+const board=$('#board');
+board.addEventListener('contextmenu',e=>{if(e.target.closest('.te-c'))e.preventDefault()});
+board.addEventListener('pointerdown',e=>{const c=e.target.closest('.te-c');if(!c||e.button>0)return;
+  P={c,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',drag:false};LX=e.clientX;LY=e.clientY;
+  if(P.touch)P.timer=setTimeout(()=>{if(P&&!P.drag)begin()},280)});
+window.addEventListener('pointermove',e=>{if(!P)return;LX=e.clientX;LY=e.clientY;
+  if(!P.drag){if(Math.hypot(LX-P.x,LY-P.y)>8){if(P.touch){clearTimeout(P.timer);P=null}else begin()}return}
+  e.preventDefault();G.style.left=LX+'px';G.style.top=LY+'px';place()});
+window.addEventListener('pointerup',()=>{if(!P)return;clearTimeout(P.timer);if(P.drag)end();else{const id=+P.c.dataset.id;SEL=SEL===id?null:id;document.querySelectorAll('#board .te-c').forEach(k=>k.classList.toggle('sel',+k.dataset.id===SEL));act()}P=null});
+window.addEventListener('pointercancel',()=>{if(!P)return;clearTimeout(P.timer);if(P.drag)end();P=null});
+document.addEventListener('touchmove',e=>{if(P&&P.drag)e.preventDefault()},{passive:false});
+function begin(){P.drag=true;SEL=null;act();G=P.c.cloneNode(true);G.className='te-ghost';G.style.left=LX+'px';G.style.top=LY+'px';document.body.appendChild(G);
+  P.c.classList.add('drag');document.body.classList.add('te-dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  const loop=()=>{if(!P||!P.drag)return;const m=90;if(LY<m)scrollBy(0,-Math.ceil((m-LY)/6));else if(LY>innerHeight-m)scrollBy(0,Math.ceil((LY-innerHeight+m)/6));place();RAF=requestAnimationFrame(loop)};RAF=requestAnimationFrame(loop)}
+function place(){const el=document.elementFromPoint(LX,LY),z=el&&el.closest('.te-z');document.querySelectorAll('.te-r.over').forEach(r=>r.classList.remove('over'));if(!z)return;z.parentNode.classList.add('over');
+  const cs=[...z.querySelectorAll('.te-c:not(.drag)')],bf=cs.find(k=>{const r=k.getBoundingClientRect();return LY<r.top||(LY<r.bottom&&LX<r.left+r.width/2)})||null;
+  if(P.c.nextSibling!==bf||P.c.parentNode!==z)z.insertBefore(P.c,bf)}
+function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');document.querySelectorAll('.te-r.over').forEach(r=>r.classList.remove('over'));syncDom()}
+// ---------- 유닛 추가 ----------
+function adds(){if(!U)return;const q=nz($('#aq').value),none=$('#anone').checked,inS=new Set(T.series.flatMap(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.pool||[])])),cur=new Set([...T.tiers.flatMap(t=>S()?.tiers[t]||[]),...(S()?.pool||[])]);
+  if(!q&&!none){$('#ares').innerHTML='<span style="color:var(--mu);font-size:13px">이름을 입력하거나 "시리즈 없는 유닛만"을 켜 보세요.</span>';return}
+  const L=U.filter(u=>Object.values(u.forms).some(f=>RAR.has(f.rarity))&&!cur.has(u.id)&&(!none||!inS.has(u.id))&&(!q||String(u.id)===q||Object.values(u.forms).some(f=>nz(f.name).includes(q)))).sort((a,b)=>b.id-a.id);
+  $('#ares').innerHTML=L.slice(0,80).map(u=>{const w=where(u.id);return`<div class="te-c" data-add="${u.id}" title="${esc(w.map(s=>s.name).join(', '))}">${uimg(u)}<span>${esc(uname(u.id))}</span><small>#${u.id}${w.length?' · '+esc(w[0].name):''}</small></div>`}).join('')||'<span style="color:var(--mu);font-size:13px">해당하는 유닛이 없어요.</span>'}
+$('#aq').oninput=adds;$('#anone').onchange=adds;
+$('#ares').onclick=e=>{const c=e.target.closest('[data-add]');if(!c||!S())return;S().pool.push(+c.dataset.add);dirty();draw()};
+// ---------- 대화상자 ----------
+function ask(html,val){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}${val!=null?`<input id="dv" value="${esc(val)}">`:''}<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button value="no">취소</button><button value="ok" class="te-pri">확인</button></div></form>`;
+  d.onclose=()=>res(d.returnValue==='ok'?(val!=null?$('#dv').value.trim():true):null);d.returnValue='';d.showModal();$('#dv')?.focus()})}
+// ---------- 시리즈 관리 ----------
+$('#ser').onchange=e=>{CUR=+e.target.value;SEL=null;draw()};
+$('#up').onclick=()=>{if(CUR<1)return;[T.series[CUR-1],T.series[CUR]]=[T.series[CUR],T.series[CUR-1]];CUR--;dirty();draw()};
+$('#dn').onclick=()=>{if(CUR>=T.series.length-1)return;[T.series[CUR+1],T.series[CUR]]=[T.series[CUR],T.series[CUR+1]];CUR++;dirty();draw()};
+$('#ren').onclick=async()=>{if(!S())return;const v=await ask('<b>시리즈 이름</b>',S().name);if(v){S().name=v;dirty();draw()}};
+$('#new').onclick=async()=>{const v=await ask('<b>새 시리즈 이름</b>','');if(!v)return;T.series.splice(CUR+1,0,{key:'s'+Date.now().toString(36),name:v,tiers:Object.fromEntries(T.tiers.map(t=>[t,[]])),pool:[]});CUR=T.series.length>1?CUR+1:0;dirty();draw()};
+$('#del').onclick=async()=>{if(!S())return;if(!await ask(`<b>「${esc(S().name)}」 시리즈를 지울까요?</b><p style="font-size:13px;color:var(--mu)">안의 유닛 배치도 함께 사라져요. 저장하기 전까지는 사이트에 반영되지 않아요.</p>`))return;T.series.splice(CUR,1);CUR=Math.max(0,CUR-1);dirty();draw()};
+$('#ban').onclick=()=>{if(S())$('#bfile').click()};
+$('#bfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const im=new Image();im.onload=()=>{const w=Math.min(860,im.width),h=Math.round(im.height*w/im.width),cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(im,0,0,w,h);
+  PEND[S().key]=cv.toDataURL('image/jpeg',.82);URL.revokeObjectURL(im.src);dirty();st('배너가 바뀌었어요. "GitHub에 저장"을 누르면 배너 그림도 함께 올라가요.',1);draw()};im.src=URL.createObjectURL(f)};
+// ---------- 저장 ----------
+const b64=s=>{const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)};
+const H=()=>({Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'});
+async function put(path,content,msg){const g=await fetch(API+path+'?ref=main&t='+Date.now(),{headers:H(),cache:'no-store'});let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
+  const p=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content,sha,branch:'main'})});if(!p.ok)throw p.status}
+const ERR={401:'토큰이 틀렸거나 기한이 지났어요. ⚙에서 토큰을 다시 넣어 주세요.',403:'토큰에 쓰기 권한이 없어요. nyanko 저장소에 Contents 읽기/쓰기 권한을 줬는지 확인해 주세요.',404:'저장소를 찾지 못했어요. 토큰의 저장소 선택에 nyanko가 들어 있는지 확인해 주세요.',409:'다른 저장과 겹쳤어요. 한 번 더 눌러 주세요.',422:'GitHub가 요청을 거절했어요. 한 번 더 눌러 주세요.'};
+$('#save').onclick=async()=>{if(!TOK){settings();return}$('#save').disabled=true;st('저장 중…');
+  try{for(const k of Object.keys(PEND)){const s=T.series.find(x=>x.key===k);if(!s){delete PEND[k];continue}
+      await put(`img/banner/${k}.jpeg`,PEND[k].split(',')[1],`배너 이미지: ${s.name}`);s.banner=`img/banner/${k}.jpeg?v=${Date.now().toString(36)}`;delete PEND[k]}
+    T.updated=today();await put(PATH,b64(js()),`티어표 수정 (${T.updated})`);SERVER=js();ls.del('nyk_draft');DIRTY=false;draw();
+    st('✅ 저장 완료! 1~2분 뒤 티어표 페이지에 반영돼요.')}
+  catch(e){st('❌ 저장 실패: '+(ERR[e]||('문제가 생겼어요 ('+(e.message||e)+'). 인터넷 연결을 확인하고 다시 눌러 주세요.')),1)}
+  $('#save').disabled=false};
+function settings(){const d=$('#dlg');d.innerHTML=`<form method="dialog"><b>GitHub 저장 설정 (처음 한 번만)</b>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--ac)!important;text-shadow:none!important">GitHub 토큰 만들기 페이지</a>를 여세요.</li>
+<li><b>Token name</b>: 아무 이름 (예: 티어표). <b>Expiration</b>: 원하는 기간(예: 1년).</li>
+<li><b>Repository access</b> → <code>Only select repositories</code> → <code>nyanko</code> 선택.</li>
+<li><b>Permissions</b> → Repository permissions → <code>Contents</code>를 <code>Read and write</code>로.</li>
+<li>맨 아래 <b>Generate token</b> → 나온 <code>github_pat_…</code> 글자를 복사해서 아래에 붙여 넣으세요.</li></ol>
+<input id="tk" type="password" placeholder="github_pat_..." value="${esc(TOK)}" autocomplete="off">
+<p style="font-size:12px;color:var(--mu)">토큰은 이 기기의 브라우저에만 저장되고 사이트에는 올라가지 않아요. 토큰은 비밀번호와 같으니 다른 사람에게 보여주지 마세요.</p>
+<div style="display:flex;gap:6px;justify-content:flex-end"><button value="clr">토큰 지우기</button><button value="no">취소</button><button value="ok" class="te-pri">저장</button></div></form>`;
+  d.onclose=()=>{if(d.returnValue==='ok'){TOK=$('#tk').value.trim();ls.set('nyk_tok',TOK);st(TOK?'토큰을 저장했어요. 이제 "GitHub에 저장"을 누를 수 있어요.':'토큰이 비어 있어요.',DIRTY)}
+    else if(d.returnValue==='clr'){TOK='';ls.del('nyk_tok');st('토큰을 지웠어요.',DIRTY)}};d.returnValue='';d.showModal()}
+$('#set').onclick=settings;
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js()],{type:'application/json'}));a.download='tiers.json';a.click()};
+addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
+// ---------- 시작 ----------
+async function fresh(){if(TOK){try{const r=await fetch(API+PATH+'?ref=main&t='+Date.now(),{headers:{...H(),Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(r.ok)return await r.text()}catch(e){}}
+  return JSON.stringify(await getTiers())}
+(async()=>{U=await load();if(!U){st('유닛 데이터를 불러오지 못했어요.');return}U.forEach(u=>UM.set(u.id,u));
+  SERVER=await fresh();T=JSON.parse(SERVER);const dr=ls.get('nyk_draft');
+  const norm=x=>{try{return JSON.stringify(JSON.parse(x))}catch(e){return x}};if(dr&&norm(dr)!==norm(SERVER)){$('#msg').innerHTML='<div class="te-msg">저장하지 않은 편집 내용이 이 기기에 남아 있어요.<br><button id="m1" class="te-pri">이어서 편집</button><button id="m2">버리고 사이트 버전 보기</button></div>';
+    $('#m1').onclick=()=>{T=JSON.parse(dr);DIRTY=true;$('#msg').innerHTML='';CUR=0;draw();st('임시 보관본을 불러왔어요. 저장하지 않은 상태예요.',1)};
+    $('#m2').onclick=()=>{ls.del('nyk_draft');$('#msg').innerHTML=''}}
+  st(TOK?'편집할 시리즈를 고르세요. 다 고치면 "GitHub에 저장"을 누르세요.':'⚙을 눌러 처음 한 번 GitHub 토큰을 넣어야 저장할 수 있어요.');draw()})()
+.catch(e=>st('오류: '+e.message,1));
+</script></body></html>
