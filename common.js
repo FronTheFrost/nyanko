@@ -12,8 +12,9 @@ function stats(f,b,p,G,cb){const m=mult(b+p,f.levelCurve),sc=v=>Math.floor(Math.
   return{hp:Math.trunc(sc(G?G.hp:f.rawHitpoints)*(100+(cb?.[1]||0))/100),hits,atk,dps:atk&&s?atk/s:0}}
 const abil=a=>{const x=Object.entries(a).filter(([k,v])=>AF[k]&&typeof v==='number'&&v>0).map(([k,v])=>AF[k](v));if(a.txt)x.push(a.txt);
   return`<b>${esc(a.label_ko)}</b>`+(x.length?` <i>${x.join(' · ')}</i>`:'')+(a.src?` <span class="tag r">${a.src==='ultra'?'초본능':'본능'}</span>`:'')};
-async function load(){try{const r=await fetch('data/units.json');if(!r.ok)throw 0;return await r.json()}
-  catch(e){$('#cnt').textContent='data/units.json을 불러오지 못했어요. GitHub Pages 같은 웹 주소로 열어야 해요.';return null}}
+let LOADU=null;
+async function load(){try{if(!LOADU)LOADU=fetch('data/units.json').then(r=>{if(!r.ok)throw 0;return r.json()});return await LOADU}
+  catch(e){LOADU=null;const c=$('#cnt');if(c)c.textContent='data/units.json을 불러오지 못했어요. GitHub Pages 같은 웹 주소로 열어야 해요.';return null}}
 
 const TT={33:'red',34:'floating',35:'black',36:'metal',37:'angel',38:'alien',39:'zombie',40:'relic',41:'traitless',57:'aku'};
 const TK={55:'surge_immune',48:'wave_immune',29:'curse_immune',49:'warp_immune',47:'knockback_immune',46:'slow_immune',44:'weaken_immune',45:'freeze_immune',53:'toxic_immune',69:'explosion_immune',14:'zombie_killer',15:'barrier_breaker',58:'shield_piercer',59:'soulstrike',60:'curse',63:'colossus_slayer',64:'behemoth_slayer',66:'sage_slayer',1:'weaken',2:'freeze',3:'slow',8:'knockback',11:'survive',51:'dodge',5:'strong',6:'resistant',7:'massive_damage',16:'double_bounty',68:'counter_surge',72:'production_speed'};
@@ -137,9 +138,77 @@ const getO=()=>fetch('data/orbs.json').then(r=>r.json()).catch(()=>null);
 const orbSlots=u=>u.orbs?u.orbs.slotCount:((u.talents||[]).some(t=>t.kind==='ultra')?2:(u.talents||[]).length?1:0);
 
 // 유닛 아이콘: 최종 진화 그림이 없으면 이전 진화 그림으로 차례대로 대체 (티어표 등에서 사용)
-const uimg=(u,t)=>{const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a);
-  return`<div class="pt">${t??u.id}<img src="img/u/${u.id}/${ks[0]-1}.png" data-k="${ks.slice(1).map(k=>k-1).join(',')}" alt="" loading="lazy" draggable="false" onerror="nextImg(this,${u.id})"></div>`};
+const uimg=(u,t,k)=>{const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a),f=k?+k:ks[0],o=[f,...ks.filter(x=>x!==f)];
+  return`<div class="pt">${t??u.id}<img src="img/u/${u.id}/${o[0]-1}.png" data-k="${o.slice(1).map(k=>k-1).join(',')}" alt="" loading="lazy" draggable="false" onerror="nextImg(this,${u.id})"></div>`};
 function nextImg(el,id){const a=(el.dataset.k||'').split(',').filter(Boolean);if(!a.length){el.remove();return}el.dataset.k=a.slice(1).join(',');el.src=`img/u/${id}/${a[0]}.png`}
 // 티어표 공통
 const TIER_C={SSS:'#6c5ce7',SS:'#b82323',S:'#b8621b',A:'#b89d1b',B:'#337d33',C:'#236ab8',D:'#555'};
 const getTiers=()=>fetch('data/tiers.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('tiers.json '+r.status);return r.json()});
+
+// ===== 가이드 페이지(육성·범용덱·기타순위표) 공통: data/guides.json =====
+const getG=()=>fetch('data/guides.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('guides.json '+r.status);return r.json()});
+const GTRID={red:33,floating:34,black:35,metal:36,angel:37,alien:38,zombie:39,relic:40,traitless:41,aku:57};
+const GTR=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'];
+const gTrait=t=>`<span class="gd-tr"><img src="img/i/${ICONID[GTRID[t]]}.png" alt="" onerror="this.remove()">${esc(TR[t]||t)}</span>`;
+// 그룹 제목: 직접 쓴 제목 > 냥콤보 이름 / 속성 아이콘
+function gdHead(g,CM){const cs=(g.combos||[]).map(i=>CM.get(i)).filter(Boolean);
+  const name=g.label||cs.map(c=>c.n).join(' & '),eff=cs.map(c=>c.t).join(' & ');
+  return(g.trait?gTrait(g.trait):'')+(name?`<b>${esc(name)}</b>`:'')+(eff?`<small>${esc(eff)}</small>`:'')}
+// 가이드 항목: 숫자면 최종 진화, [번호, 진화단계]면 그 단계
+const gid=x=>Array.isArray(x)?x[0]:x,gfk=(u,x)=>Array.isArray(x)&&u.forms[x[1]]?String(x[1]):lastK(u);
+const gdFace=(u,k)=>`${uimg(u,undefined,k)}<span>${esc(u.forms[k].name)}</span>`;
+function gdCard(UM,x,rk,alts){const u=UM.get(gid(x));if(!u)return'';const k=gfk(u,x);
+  return alts&&alts.length>1?`<button class="gd-c sw" data-alts="${alts.map(a=>gid(a)+':'+(Array.isArray(a)?a[1]:'')).join(',')}" data-i="0">${gdFace(u,k)}<i class="gd-sw">🔄</i></button>`
+    :`<a class="gd-c" href="unit.html?id=${u.id}&f=${k}">${rk?`<i class="gd-rk${rk<=3?' m'+rk:''}">${rk}위</i>`:''}${gdFace(u,k)}</a>`}
+function gdRender(P,UM,CM){return`${P.sections.map(s=>`<section class="gd-s"><h2>${esc(s.title)}</h2>${s.desc?`<p class="gd-d">${esc(s.desc)}</p>`:''}${
+  s.type==='rank'?`<div class="gd-cs">${(s.groups[0]?.ids||[]).map((id,i)=>gdCard(UM,id,i+1)).join('')}</div>`
+  :s.type==='deck'?`<div class="gd-deck">${s.groups.map(g=>g.ids.length?gdCard(UM,g.ids[0],0,g.ids):'<div class="gd-c"></div>').join('')}</div>`
+  :s.groups.map(g=>`<div class="gd-g"><div class="gd-gh">${gdHead(g,CM)}</div><div class="gd-cs">${g.ids.map(id=>gdCard(UM,id)).join('')||'<span class="gd-e">-</span>'}</div></div>`).join('')}</section>`).join('')}`}
+// 덱 카드 눌러서 대체 캐릭터로 바꾸기
+function gdSwap(e){const b=e.target.closest('.gd-c.sw');if(!b)return;const a=b.dataset.alts.split(','),i=(+b.dataset.i+1)%a.length,[id,f]=a[i].split(':'),u=GUM.get(+id);if(!u)return;
+  b.dataset.i=i;b.innerHTML=`${gdFace(u,f&&u.forms[f]?f:lastK(u))}<i class="gd-sw">🔄</i>`;b.classList.toggle('alt',i>0)}
+let GUM=new Map();
+// 가이드 보기 페이지 한 번에 그리기: gdPage('growth', '#gd')
+async function gdPage(key,sel){const [U,G,C]=await Promise.all([load(),getG(),getC()]);if(!U)return;U.forEach(u=>GUM.set(u.id,u));
+  const CM=new Map(C.map(c=>[c.id,c])),P=G.pages[key];if(!P){$(sel).innerHTML='<p>내용이 아직 없어요.</p>';return}
+  $(sel).innerHTML=`<div class="tr-top"><h1 class="rk-h">${esc(P.title)}</h1><span>${G.updated?G.updated+' 업데이트':''}</span></div>${P.desc?`<p class="tr-help">${esc(P.desc)}</p>`:''}${gdRender(P,GUM,CM)}`;
+  $(sel).addEventListener('click',gdSwap)}
+
+// ===== GitHub 저장 공통 (편집 페이지용). 토큰은 브라우저 localStorage에만 =====
+const GH={repo:'FronTheFrost/nyanko',
+  tok(){try{return localStorage.getItem('nyk_tok')||''}catch(e){return''}},
+  setTok(v){try{v?localStorage.setItem('nyk_tok',v):localStorage.removeItem('nyk_tok')}catch(e){}},
+  api(p){return`https://api.github.com/repos/${this.repo}/contents/${p}`},
+  h(){return{Authorization:'Bearer '+this.tok(),Accept:'application/vnd.github+json'}},
+  b64(s){const b=new TextEncoder().encode(s);let o='';for(let i=0;i<b.length;i+=8192)o+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(o)},
+  async raw(p){const r=await fetch(this.api(p)+'?ref=main&t='+Date.now(),{headers:{...this.h(),Accept:'application/vnd.github.raw+json'},cache:'no-store'});if(!r.ok)throw r.status;return r.text()},
+  async put(p,b64,msg){const g=await fetch(this.api(p)+'?ref=main&t='+Date.now(),{headers:this.h(),cache:'no-store'});let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
+    const r=await fetch(this.api(p),{method:'PUT',headers:this.h(),body:JSON.stringify({message:msg,content:b64,sha,branch:'main'})});if(!r.ok)throw r.status},
+  err:{401:'토큰이 틀렸거나 기한이 지났어요. ⚙에서 토큰을 다시 넣어 주세요.',403:'토큰에 쓰기 권한이 없어요. nyanko 저장소에 Contents 읽기/쓰기 권한을 줬는지 확인해 주세요.',404:'저장소를 찾지 못했어요. 토큰의 저장소 선택에 nyanko가 들어 있는지 확인해 주세요.',409:'다른 저장과 겹쳤어요. 한 번 더 눌러 주세요.',422:'GitHub가 요청을 거절했어요. 한 번 더 눌러 주세요.'},
+  setupHtml(){return`<b>GitHub 저장 설정 (처음 한 번만)</b>
+<ol><li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--ac)!important;text-shadow:none!important">GitHub 토큰 만들기 페이지</a>를 여세요.</li>
+<li><b>Token name</b>: 아무 이름. <b>Expiration</b>: 원하는 기간(예: 1년).</li>
+<li><b>Repository access</b> → <code>Only select repositories</code> → <code>nyanko</code> 선택.</li>
+<li><b>Permissions</b> → Repository permissions → <code>Contents</code>를 <code>Read and write</code>로.</li>
+<li><b>Generate token</b> → 나온 <code>github_pat_…</code> 글자를 복사해서 아래에 붙여 넣으세요.</li></ol>
+<input id="tk" type="password" placeholder="github_pat_..." value="${esc(this.tok())}" autocomplete="off">
+<p style="font-size:12px;color:var(--mu)">토큰은 이 기기의 브라우저에만 저장되고 사이트에는 올라가지 않아요. 티어표 편집과 같은 토큰을 써요.</p>`}};
+
+// ===== 끌어서 옮기기 공통: 상자(.zd-z) 안의 카드(.zd-c)를 마우스는 바로, 터치는 꾹 누른 뒤 끌기 =====
+function ZD(root,{onDrop,onTap}){let P=null,G=null,LX=0,LY=0,RAF=0;
+  root.addEventListener('contextmenu',e=>{if(e.target.closest('.zd-c'))e.preventDefault()});
+  root.addEventListener('pointerdown',e=>{const c=e.target.closest('.zd-c');if(!c||e.button>0)return;P={c,x:e.clientX,y:e.clientY,touch:e.pointerType==='touch',drag:false};LX=e.clientX;LY=e.clientY;
+    if(P.touch)P.timer=setTimeout(()=>{if(P&&!P.drag)begin()},280)});
+  addEventListener('pointermove',e=>{if(!P)return;LX=e.clientX;LY=e.clientY;
+    if(!P.drag){if(Math.hypot(LX-P.x,LY-P.y)>8){if(P.touch){clearTimeout(P.timer);P=null}else begin()}return}
+    e.preventDefault();G.style.left=LX+'px';G.style.top=LY+'px';place()});
+  addEventListener('pointerup',()=>{if(!P)return;clearTimeout(P.timer);if(P.drag)end();else onTap&&onTap(P.c);P=null});
+  addEventListener('pointercancel',()=>{if(!P)return;clearTimeout(P.timer);if(P.drag)end();P=null});
+  document.addEventListener('touchmove',e=>{if(P&&P.drag)e.preventDefault()},{passive:false});
+  function begin(){P.drag=true;G=P.c.cloneNode(true);G.className='te-ghost';G.style.left=LX+'px';G.style.top=LY+'px';document.body.appendChild(G);
+    P.c.classList.add('drag');document.body.classList.add('te-dragging');try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+    const loop=()=>{if(!P||!P.drag)return;const m=90;if(LY<m)scrollBy(0,-Math.ceil((m-LY)/6));else if(LY>innerHeight-m)scrollBy(0,Math.ceil((LY-innerHeight+m)/6));place();RAF=requestAnimationFrame(loop)};RAF=requestAnimationFrame(loop)}
+  function place(){const el=document.elementFromPoint(LX,LY),z=el&&el.closest('.zd-z');root.querySelectorAll('.zd-over').forEach(r=>r.classList.remove('zd-over'));if(!z||!root.contains(z))return;z.classList.add('zd-over');
+    const cs=[...z.querySelectorAll('.zd-c:not(.drag)')],bf=cs.find(k=>{const r=k.getBoundingClientRect();return LY<r.top||(LY<r.bottom&&LX<r.left+r.width/2)})||null;
+    if(P.c.nextSibling!==bf||P.c.parentNode!==z)z.insertBefore(P.c,bf)}
+  function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');root.querySelectorAll('.zd-over').forEach(r=>r.classList.remove('zd-over'));onDrop&&onDrop()}}

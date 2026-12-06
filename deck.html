@@ -1,0 +1,10 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>범용덱 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="hd"></div>
+<main class="wide"><div id="gd"><p id="cnt">불러오는 중…</p></div></main>
+<script src="common.js"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+gdPage('deck','#gd').catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
+</script></body></html>

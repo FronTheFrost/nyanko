@@ -1,0 +1,115 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>가이드 편집 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="hd"></div>
+<main class="wide">
+<div class="tr-top"><h1 class="rk-h">가이드 편집</h1><span>육성 · 범용덱 · 기타순위표</span></div>
+<div id="msg"></div>
+<div class="te-bar">
+  <select id="pg"><option value="growth">육성</option><option value="deck">범용덱</option><option value="picks">기타순위표 (추천 순위)</option></select>
+  <button id="ptit">페이지 제목</button><button id="addS">＋ 섹션</button><a id="view" class="btn" target="_blank" style="font-size:13px;color:var(--mu)!important;text-shadow:none!important;padding:0 6px">보기 →</a>
+  <button id="save" class="te-pri">GitHub에 저장</button><button id="set" title="저장 설정">⚙</button><button id="dl" title="파일로 내려받기">⬇</button>
+  <div class="te-st" id="st">불러오는 중…</div>
+</div>
+<div id="ed"></div>
+<p style="font-size:12px;color:var(--mu)">카드는 끌어서 옮기거나(휴대폰은 꾹 누른 뒤 끌기) 눌러서 선택한 뒤 아래 버튼으로 옮겨요. 다른 섹션으로도 옮길 수 있어요. 범용덱은 칸마다 <b>첫 번째가 기본 캐릭터</b>, 나머지가 🔄 대체 캐릭터예요.</p>
+</main>
+<div class="te-act" id="act" hidden></div>
+<dialog class="te-dlg" id="dlg"></dialog>
+<datalist id="cbl"></datalist>
+<script src="common.js"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+const ELS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const ETYPE={rank:'순위(1위, 2위…)',group:'묶음(속성·냥콤보·제목별)',deck:'덱(10칸, 🔄 대체캐)'},EVIEW={growth:'growth.html',deck:'deck.html',picks:'ranking.html'};
+let EG,EU,EUM=new Map(),ECM=new Map(),EK='growth',ESEL=null,EDIRTY=false,ESERVER='';
+const eday=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+const ejs=()=>{const d=o=>JSON.stringify(o);return'{"updated":'+d(EG.updated)+',"pages":{\n'+Object.entries(EG.pages).map(([k,v])=>d(k)+':{"title":'+d(v.title)+',"desc":'+d(v.desc||'')+',"sections":[\n'+v.sections.map(d).join(',\n')+'\n]}').join(',\n')+'\n}}\n'};
+const EP=()=>EG.pages[EK];
+const est=(t,d)=>{$('#st').textContent=t;$('#st').classList.toggle('dirty',!!d)};
+function edirty(){EDIRTY=true;EG.updated=eday();ELS.set('nyk_gdraft',ejs());est('저장 안 됨 — 바뀐 내용은 이 기기에 임시 보관 중이에요. "GitHub에 저장"을 눌러야 사이트에 반영돼요.',1)}
+const ename=x=>{const u=EUM.get(gid(x));return u?u.forms[gfk(u,x)].name:'#'+gid(x)};
+const ecard=x=>{const id=gid(x),u=EUM.get(id),f=Array.isArray(x)?x[1]:'';return`<div class="te-c zd-c" data-id="${id}" data-f="${f}">${u?uimg(u,undefined,gfk(u,x)):`<div class="pt">${id}</div>`}<span>${esc(ename(x))}</span></div>`};
+const eitem=c=>c.dataset.f?[+c.dataset.id,+c.dataset.f]:+c.dataset.id;
+// ---------- 그리기 ----------
+function edraw(){const P=EP();$('#view').href=EVIEW[EK];
+  $('#ed').innerHTML=P.sections.map((s,si)=>{const btn=`<button data-a="sEdit" data-s="${si}">✏️</button><button data-a="sUp" data-s="${si}">▲</button><button data-a="sDn" data-s="${si}">▼</button><button data-a="sDel" data-s="${si}">🗑</button>`;
+    const zone=(g,gi)=>`<div class="ge-z zd-z" data-s="${si}" data-g="${gi}">${g.ids.map(ecard).join('')}</div>`;
+    let body;
+    if(s.type==='rank')body=`<div class="ge-g"><div class="ge-gh"><span class="ge-n">왼쪽부터 1위</span><button data-a="add" data-s="${si}" data-g="0">＋ 유닛</button></div>${zone(s.groups[0],0)}</div>`;
+    else if(s.type==='deck')body=`<div class="ge-deck">${s.groups.map((g,gi)=>`<div class="ge-g"><div class="ge-gh"><span class="ge-n">${gi+1}칸</span><span><button data-a="add" data-s="${si}" data-g="${gi}">＋</button><button data-a="gDel" data-s="${si}" data-g="${gi}">🗑</button></span></div>${zone(g,gi)}</div>`).join('')}</div><button data-a="gAdd" data-s="${si}" style="margin-top:6px">＋ 칸 추가</button>`;
+    else body=s.groups.map((g,gi)=>`<div class="ge-g"><div class="ge-gh"><div class="gd-gh">${gdHead(g,ECM)||'<span class="ge-n">(제목 없음)</span>'}</div><button data-a="gEdit" data-s="${si}" data-g="${gi}">✏️</button><button data-a="gUp" data-s="${si}" data-g="${gi}">▲</button><button data-a="gDel" data-s="${si}" data-g="${gi}">🗑</button><button data-a="add" data-s="${si}" data-g="${gi}">＋ 유닛</button></div>${zone(g,gi)}</div>`).join('')+`<button data-a="gAdd" data-s="${si}" style="margin-top:6px">＋ 묶음 추가</button>`;
+    return`<section class="ge-s"><div class="ge-sh"><h2>${esc(s.title)}</h2><span class="ty">${ETYPE[s.type]}</span>${btn}</div>${s.desc?`<p class="gd-d">${esc(s.desc)}</p>`:''}${body}</section>`}).join('')||'<p>섹션이 없어요. "＋ 섹션"으로 만들어 주세요.</p>';
+  eact()}
+function esync(){const P=EP();document.querySelectorAll('#ed .zd-z').forEach(z=>{P.sections[+z.dataset.s].groups[+z.dataset.g].ids=[...z.querySelectorAll('.zd-c')].map(eitem)});edirty()}
+// ---------- 카드 선택 ----------
+function eact(){const a=$('#act'),c=ESEL!=null&&document.querySelector('#ed .zd-c.sel');if(!c){a.hidden=true;return}
+  const u=EUM.get(+c.dataset.id),nf=u?Object.keys(u.forms).length:1;
+  a.innerHTML=`<b>${esc(ename(eitem(c)))}</b>${nf>1?`<button data-m="f">진화 단계 바꾸기 (${gfk(u,eitem(c))}진)</button>`:''}<button data-m="-1">◀ 앞으로</button><button data-m="1">뒤로 ▶</button><button data-m="x" class="x">빼기</button><button data-m="c">닫기</button>`;a.hidden=false}
+$('#act').onclick=e=>{const b=e.target.closest('button'),c=document.querySelector('#ed .zd-c.sel');if(!b||!c)return;const m=b.dataset.m;
+  if(m==='-1'&&c.previousElementSibling)c.parentNode.insertBefore(c,c.previousElementSibling);
+  else if(m==='1'&&c.nextElementSibling)c.parentNode.insertBefore(c.nextElementSibling,c);
+  else if(m==='f'){const u=EUM.get(+c.dataset.id),ks=Object.keys(u.forms).map(Number).sort((a,b)=>a-b),cur=+gfk(u,eitem(c)),nx=ks[(ks.indexOf(cur)+1)%ks.length],last=ks[ks.length-1];
+    c.dataset.f=nx===last?'':nx;c.outerHTML=ecard(eitem(c));const n=document.querySelector(`#ed .zd-c[data-id="${u.id}"][data-f="${nx===last?'':nx}"]`);if(n)n.classList.add('sel')}
+  else if(m==='x'){c.remove();ESEL=null}else if(m==='c'){ESEL=null;c.classList.remove('sel')}
+  if(m!=='c')esync();eact()};
+ZD($('#ed'),{onDrop:()=>{ESEL=null;document.querySelectorAll('#ed .zd-c.sel').forEach(k=>k.classList.remove('sel'));esync();eact()},onTap:c=>{document.querySelectorAll('#ed .zd-c.sel').forEach(k=>k!==c&&k.classList.remove('sel'));c.classList.toggle('sel');ESEL=c.classList.contains('sel')?+c.dataset.id:null;eact()}});
+// ---------- 대화상자 ----------
+function edlg(html,ok='확인'){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button value="no">취소</button><button value="ok" class="te-pri">${ok}</button></div></form>`;
+  d.onclose=()=>res(d.returnValue==='ok'?d:null);d.returnValue='';d.showModal()})}
+const fld=(id,l,v,ph,li)=>`<label style="display:block;font-size:13px;margin-top:8px">${l}<input id="${id}" value="${esc(v||'')}" placeholder="${esc(ph||'')}"${li?` list="${li}"`:''} autocomplete="off" style="width:100%;margin-top:3px"></label>`;
+// 유닛 추가 (모든 등급)
+function eadd(si,gi){const d=$('#dlg'),g=EP().sections[si].groups[gi];
+  d.innerHTML=`<b>유닛 추가</b><input id="aq" type="search" placeholder="이름 또는 번호" autocomplete="off" style="width:100%;margin-top:8px"><div class="ge-res" id="ar"></div><div style="text-align:right;margin-top:10px"><button id="ax" class="te-pri">다 했어요</button></div>`;
+  const run=()=>{const q=nz($('#aq').value);if(!q){$('#ar').innerHTML='<span class="ge-n">이름을 입력하세요.</span>';return}
+    const L=[];for(const u of EU){const last=lastK(u);if(String(u.id)===q){L.push([u,last]);continue}for(const k of Object.keys(u.forms))if(nz(u.forms[k].name).includes(q))L.push([u,k])}
+    $('#ar').innerHTML=L.slice(0,60).map(([u,k])=>`<div class="te-c" data-add="${u.id}" data-f="${k===lastK(u)?'':k}" style="cursor:pointer">${uimg(u,undefined,k)}<span>${esc(u.forms[k].name)}</span></div>`).join('')||'<span class="ge-n">없어요.</span>'};
+  $('#aq').oninput=run;run();
+  $('#ar').onclick=e=>{const c=e.target.closest('[data-add]');if(!c)return;const x=c.dataset.f?[+c.dataset.add,+c.dataset.f]:+c.dataset.add;g.ids.push(x);c.remove();edirty();edraw();est(`${ename(x)} 추가했어요. 더 추가하거나 "다 했어요"를 누르세요.`,1)};
+  $('#ax').onclick=()=>d.close();d.showModal();$('#aq').focus()}
+// ---------- 버튼들 ----------
+$('#ed').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,si=+b.dataset.s,gi=+b.dataset.g,S=EP().sections,s=S[si];
+  if(a==='add')return eadd(si,gi);
+  if(a==='sUp'&&si>0)[S[si-1],S[si]]=[S[si],S[si-1]];
+  else if(a==='sDn'&&si<S.length-1)[S[si+1],S[si]]=[S[si],S[si+1]];
+  else if(a==='sDel'){if(!await edlg(`<b>「${esc(s.title)}」 섹션을 지울까요?</b><p class="ge-n">저장하기 전까지는 사이트에 반영되지 않아요.</p>`,'지우기'))return;S.splice(si,1)}
+  else if(a==='sEdit'){const d=await edlg(`<b>섹션 수정</b>${fld('f1','제목',s.title)}${fld('f2','설명 (없어도 돼요)',s.desc)}`);if(!d)return;s.title=$('#f1').value.trim()||s.title;s.desc=$('#f2').value.trim()}
+  else if(a==='gAdd')s.groups.push({ids:[]});
+  else if(a==='gUp'&&gi>0)[s.groups[gi-1],s.groups[gi]]=[s.groups[gi],s.groups[gi-1]];
+  else if(a==='gDel'){if(s.groups[gi].ids.length&&!await edlg('<b>이 묶음(칸)을 지울까요?</b><p class="ge-n">안에 든 유닛도 같이 빠져요.</p>','지우기'))return;s.groups.splice(gi,1);if(!s.groups.length)s.groups.push({ids:[]})}
+  else if(a==='gEdit'){const g=s.groups[gi],cn=(g.combos||[]).map(i=>ECM.get(i)?.n).filter(Boolean).join(' & ');
+    const d=await edlg(`<b>묶음 제목</b>${fld('f1','제목 (비워 두면 냥콤보 이름이 나와요)',g.label)}
+<label style="display:block;font-size:13px;margin-top:8px">속성 아이콘<select id="f2" style="width:100%;margin-top:3px"><option value="">없음</option>${GTR.map(t=>`<option value="${t}"${g.trait===t?' selected':''}>${TR[t]}</option>`).join('')}</select></label>
+${fld('f3','냥콤보 (여러 개면 & 로 구분)',cn,'예: 우습게 보지 말라냥!','cbl')}<p class="ge-n">냥콤보 이름을 넣으면 효과(예: 연구력 UP 【중】)가 자동으로 붙어요.</p>`);if(!d)return;
+    const lab=$('#f1').value.trim(),tr=$('#f2').value,names=$('#f3').value.split('&').map(x=>x.trim()).filter(Boolean),ids=[],bad=[];
+    for(const n0 of names){const c=[...ECM.values()].find(c=>nz(c.n)===nz(n0));c?ids.push(c.id):bad.push(n0)}
+    if(lab)g.label=lab;else delete g.label;if(tr)g.trait=tr;else delete g.trait;if(ids.length)g.combos=ids;else delete g.combos;
+    if(bad.length){edirty();edraw();est('이 냥콤보는 찾지 못했어요: '+bad.join(', ')+' — 목록에서 고르면 정확해요.',1);return}}
+  else return;
+  edirty();edraw()});
+$('#pg').onchange=e=>{EK=e.target.value;ESEL=null;edraw()};
+$('#ptit').onclick=async()=>{const P=EP(),d=await edlg(`<b>페이지 제목</b>${fld('f1','제목',P.title)}${fld('f2','설명',P.desc)}`);if(!d)return;P.title=$('#f1').value.trim()||P.title;P.desc=$('#f2').value.trim();edirty();edraw()};
+$('#addS').onclick=async()=>{const d=await edlg(`<b>새 섹션</b>${fld('f1','제목','','예: 추천 초본능 Top 5')}<label style="display:block;font-size:13px;margin-top:8px">종류<select id="f2" style="width:100%;margin-top:3px">${Object.entries(ETYPE).map(([k,l])=>`<option value="${k}"${EK==='deck'&&k==='deck'?' selected':''}>${l}</option>`).join('')}</select></label>`,'만들기');if(!d)return;
+  const t=$('#f2').value;EP().sections.push({type:t,title:$('#f1').value.trim()||'새 섹션',groups:t==='deck'?Array.from({length:10},()=>({ids:[]})):[{ids:[]}]});edirty();edraw();scrollTo(0,document.body.scrollHeight)};
+// ---------- 저장 ----------
+$('#save').onclick=async()=>{if(!GH.tok()){esettings();return}$('#save').disabled=true;est('저장 중…');
+  try{EG.updated=eday();await GH.put('data/guides.json',GH.b64(ejs()),`가이드 수정 (${EG.updated})`);ESERVER=ejs();ELS.del('nyk_gdraft');EDIRTY=false;est('✅ 저장 완료! 1~2분 뒤 사이트에 반영돼요.')}
+  catch(e){est('❌ 저장 실패: '+(GH.err[e]||('문제가 생겼어요 ('+(e.message||e)+'). 인터넷 연결을 확인하고 다시 눌러 주세요.')),1)}
+  $('#save').disabled=false};
+async function esettings(){const d=await edlg(GH.setupHtml(),'저장');if(!d)return;GH.setTok($('#tk').value.trim());est(GH.tok()?'토큰을 저장했어요. 이제 "GitHub에 저장"을 누를 수 있어요.':'토큰을 지웠어요.',EDIRTY)}
+$('#set').onclick=esettings;
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ejs()],{type:'application/json'}));a.download='guides.json';a.click()};
+addEventListener('beforeunload',e=>{if(EDIRTY){e.preventDefault();e.returnValue=''}});
+// ---------- 시작 ----------
+(async()=>{const [U,C]=await Promise.all([load(),getC()]);if(!U){est('유닛 데이터를 불러오지 못했어요.');return}EU=U;U.forEach(u=>EUM.set(u.id,u));C.forEach(c=>ECM.set(c.id,c));
+  $('#cbl').innerHTML=C.map(c=>`<option value="${esc(c.n)}">`).join('');
+  try{ESERVER=GH.tok()?await GH.raw('data/guides.json'):''}catch(e){}if(!ESERVER)ESERVER=JSON.stringify(await getG());EG=JSON.parse(ESERVER);
+  const p=new URLSearchParams(location.search).get('p');if(EG.pages[p]){EK=p;$('#pg').value=p}
+  const dr=ELS.get('nyk_gdraft'),norm=x=>{try{return JSON.stringify(JSON.parse(x))}catch(e){return x}};
+  if(dr&&norm(dr)!==norm(ESERVER)){$('#msg').innerHTML='<div class="te-msg">저장하지 않은 편집 내용이 이 기기에 남아 있어요.<br><button id="m1" class="te-pri">이어서 편집</button><button id="m2">버리고 사이트 버전 보기</button></div>';
+    $('#m1').onclick=()=>{EG=JSON.parse(dr);EDIRTY=true;$('#msg').innerHTML='';edraw();est('임시 보관본을 불러왔어요. 저장하지 않은 상태예요.',1)};
+    $('#m2').onclick=()=>{ELS.del('nyk_gdraft');$('#msg').innerHTML=''}}
+  est(GH.tok()?'고칠 페이지를 고르세요. 다 고치면 "GitHub에 저장"을 누르세요.':'⚙을 눌러 처음 한 번 GitHub 토큰을 넣어야 저장할 수 있어요. (티어표 편집에서 넣었다면 그대로 쓰여요)');edraw()})()
+.catch(e=>est('오류: '+e.message,1));
+</script></body></html>

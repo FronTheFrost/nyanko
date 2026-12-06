@@ -3,10 +3,14 @@
 <title>기타순위표 · 냥코연구소</title><link rel="stylesheet" href="style.css"></head><body>
 <div id="hd"></div>
 <main class="wide">
-<h1 class="rk-h">기타순위표</h1>
+<div class="rk-tabs"><span class="seg"><button data-v="pick" class="on">추천 순위</button><button data-v="num">수치 순위</button></span></div>
+<div id="gd"><p>불러오는 중…</p></div>
+<div id="num" hidden>
+<h1 class="rk-h">수치 순위</h1>
 <div class="rk-cats" id="cats"></div>
 <div class="ctl2"><select id="rar"></select><select id="top"><option value="30">TOP 30</option><option value="100">TOP 100</option><option value="0">전체</option></select><span id="cnt">불러오는 중…</span></div>
 <ol class="rk-list" id="list"></ol>
+</div>
 </main>
 <script src="common.js"></script>
 <script>
@@ -39,11 +43,17 @@ function draw(){
   $('#list').innerHTML=L.map((r,i)=>{if(r[c]!==prev){rank=i+1;prev=r[c]}
     return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
   history.replaceState(null,'','?c='+CAT)}
-(async()=>{pick();U=await load();if(!U)return;
+let NUM=false;
+function view(v){const n=v==='num';$('#num').hidden=!n;$('#gd').hidden=n;document.querySelectorAll('.rk-tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(n&&!NUM){NUM=true;startNum()}if(!n)history.replaceState(null,'',location.pathname)}
+$('.rk-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v)};
+gdPage('picks','#gd').catch(e=>$('#gd').innerHTML='<p style="color:#f66">오류: '+esc(e.message)+'</p>');
+if(new URLSearchParams(location.search).get('c'))view('num');
+async function startNum(){pick();U=await load();if(!U)return;
   $('#rar').innerHTML='<option value="">전체 등급</option>'+RO.map(r=>`<option>${r}</option>`).join('');
   rows();draw();
   $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){CAT=b.dataset.c;draw()}};
   $('#rar').onchange=e=>{RAR=e.target.value;draw()};
-  $('#top').onchange=e=>{TOP=+e.target.value;draw()}})()
-.catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
+  $('#top').onchange=e=>{TOP=+e.target.value;draw()}}
+
 </script></body></html>

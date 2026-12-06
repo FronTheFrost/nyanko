@@ -24,12 +24,15 @@
 | `unit.html?id=N&f=K` | 유닛 상세: 진화 탭, 레벨 슬라이더, 본능/초본능, 본능 구슬, 냥콤보, 대항 속성, 스펙 카드(체력·공격력 게이지, 초/프레임 전환), DPS 계산기·차트, 능력, 진화 재료 |
 | `tier.html#시리즈키` | 티어표 보기(방문자용, 읽기 전용): 시리즈별 배너 + SSS~D 줄, 유닛·시리즈 이름 검색 |
 | `tier-edit.html` | 티어표 편집(사이트 주인 전용, 메뉴에 링크 없음): 끌어서 옮기기(휴대폰은 꾹 누른 뒤), 눌러서 선택 후 버튼으로 옮기기, 유닛 추가, 시리즈 추가·이름·순서·삭제·배너 교체. **GitHub에 저장** 버튼이 GitHub API로 `data/tiers.json`(과 배너)을 직접 커밋. 토큰은 사용자 브라우저 localStorage(`nyk_tok`)에만 저장, 편집 중 내용은 `nyk_draft`에 임시 보관 |
-| `ranking.html?c=키` | 기타순위표: 체력/공격력/DPS/사거리/이동속도/히트백/재생산/공격 주기/코스트 순위, 등급 필터, TOP 30/100/전체 |
-| `common.js` | 공통 함수: `$ esc n`, `load()`(units.json), `stats()`(레벨별 체력·공격력·DPS, 보물 2.5배 포함), `derive()`(본능·콤보 반영), `mkctx/ehit/dps`(대항·크리·파동·열파·폭파 기대 DPS), `header()`, `attachSuggest()`(검색 자동완성), 아이콘 매핑 `ICON ICONID TXT SPID` |
+| `growth.html`, `deck.html` | 육성 가이드, 범용덱 보기(방문자용). `gdPage()`가 `data/guides.json`의 해당 페이지를 그림. 덱의 🔄 카드는 누르면 대체 캐릭터로 바뀜 |
+| `ranking.html` | 기타순위표. 탭 2개: **추천 순위**(guides.json의 `picks`, 기본) / **수치 순위**(`?c=키`로 바로 열림: 체력/공격력/DPS/사거리/이동속도/히트백/재생산/공격 주기/코스트, 등급 필터, TOP 30/100/전체) |
+| `guide-edit.html?p=growth\|deck\|picks` | 가이드 편집(사이트 주인 전용, 메뉴에 링크 없음). 섹션·묶음·덱 칸 추가/수정/순서/삭제, 끌어서 옮기기, 선택 후 앞뒤 이동·빼기·**진화 단계 바꾸기**, 유닛 추가(모든 등급, 진화 단계별 검색), 묶음에 속성 아이콘·냥콤보 지정. 티어 편집과 같은 토큰으로 `data/guides.json` 저장, 임시 보관 `nyk_gdraft` |
+| `common.js` | 공통 함수: `$ esc n`, `load()`(units.json), `stats()`(레벨별 체력·공격력·DPS, 보물 2.5배 포함), `derive()`(본능·콤보 반영), `mkctx/ehit/dps`(대항·크리·파동·열파·폭파 기대 DPS), `header()`, `attachSuggest()`(검색 자동완성), 아이콘 매핑 `ICON ICONID TXT SPID`. 뒤쪽에 공용 도구: `uimg(u,t,k)`(아이콘, 없는 그림은 다른 진화로 대체), 티어 `getTiers`, 가이드 `getG gdPage gdRender gdCard gid gfk`, GitHub 저장 `GH`(토큰·put·raw·설정 안내문), 끌어서 옮기기 `ZD(root,{onDrop,onTap})`. `load()`는 한 페이지에서 units.json을 한 번만 받음 |
 | `style.css` | 전체 스타일(한 파일) |
 | `data/units.json` | 유닛 888종 배열 |
 | `data/combos.json` | 냥콤보 목록 `{id,n(이름),e(효과 종류),v(값),m(멤버),x(적용 유닛 제한)}` |
 | `data/tiers.json` | 티어표 데이터 `{updated, tiers:["SSS",...,"D"], series:[{key,name,banner,tiers:{SSS:[유닛id...],...},pool:[미배치 id]}]}`. 편집기와 같은 형식(시리즈 한 줄에 하나)으로 유지 |
+| `data/guides.json` | `{updated, pages:{growth|deck|picks:{title,desc,sections:[{type:'rank'|'group'|'deck', title, desc, groups:[{ids:[항목...], label?, trait?, combos?:[냥콤보 id]}]}]}}}`. **항목은 숫자(최종 진화) 또는 `[번호, 진화단계]`**. rank는 groups[0]만 씀, deck은 group 하나가 한 칸(첫 항목이 기본, 나머지가 대체캐). 섹션 한 줄에 하나 형식 유지 |
 | `data/orbs.json` | 본능 구슬 속성·내용 정의 |
 | `img/u/{id}/{form-1}.png` | 유닛 아이콘(현재 480종. 없으면 번호 상자로 표시). 티어표는 `uimg()`로 최종 진화 그림이 없으면 이전 진화 그림을 씀 |
 | `img/banner/{시리즈키}.jpeg` | 티어표 시리즈 배너(860px 폭) |
@@ -45,19 +48,19 @@
 - **CSS 클래스 이름 충돌 주의.** `.bar`는 헤더용과 게이지용이 겹쳐서 헤더가 찌그러진 적이 있다(게이지는 `.kv .bar`로 한정해서 해결). 새 페이지 전용 스타일은 접두어를 붙인다(예: 순위표는 `rk-`).
 - 캐릭터 이미지는 사용자가 직접 준비해 올린다. Claude가 캐릭터 그림을 만들거나 외부에서 가져오지 않는다.
 - 일부 유닛 이름이 일본어 원문 그대로다(예: #608, #880). 데이터 쪽 문제.
-- 기존 사이트(FronTheFrost/Bestnyanko)의 37개 시리즈 티어를 옮겨 왔다. "류이치 & 류지"(열혈고교 콜라보)는 units.json에 없어 빠짐.
+- 기존 사이트(FronTheFrost/Bestnyanko)의 37개 시리즈 티어, 육성·범용덱·기타순위표 내용을 옮겨 왔다. "류이치 & 류지"(열혈고교 콜라보)는 units.json에 없어 빠짐(육성 냥콤보 "잘 왔다냥!" 묶음이 빈 채로 남아 있음).
 - **common.js는 전역 이름을 많이 쓴다**(`sec`, `pad3`, `nz`, `TR`, `FR` 등). 페이지 스크립트에서 같은 이름으로 `const/function`을 만들면 페이지 전체가 멈춘다(티어표의 `sec` 충돌 사례). 새 이름을 쓰기 전에 common.js에서 검색.
-- **티어 내용은 사용자가 편집기로 관리한다.** Claude가 `data/tiers.json`을 고쳐야 하면 먼저 최신 버전을 받아(fetch) 사용자의 편집을 덮어쓰지 않게 한다. 티어 배치(어떤 유닛이 무슨 등급인지)는 Claude가 마음대로 정하지 않는다.
+- `tier-edit.html`은 `GH`/`ZD`가 생기기 전에 만들어서 같은 기능을 자체 코드로 갖고 있다. 고칠 일이 생기면 `GH`/`ZD`로 옮기는 게 좋다.
+- **티어·가이드 내용은 사용자가 편집기로 관리한다.** Claude가 `data/tiers.json`이나 `data/guides.json`을 고쳐야 하면 먼저 최신 버전을 받아(fetch) 사용자의 편집을 덮어쓰지 않게 한다. 티어 배치(어떤 유닛이 무슨 등급인지)는 Claude가 마음대로 정하지 않는다.
 - 수치 기준: 도감·순위표는 "최종 진화, 기본 최대 레벨, 플러스 0" 기준.
 
 ## 진행 상황
 - 2026-11-15~17: 도감, 유닛 상세, 본능 구슬, 냥콤보, units.json 갱신
 - 2026-12-06: unit.html이 실수로 CSS 내용으로 덮어써졌다가 복구(리디자인 버전). 헤더 `.bar` 충돌 수정. `ranking.html`(기타순위표) 추가. 이 문서 작성. 사용자가 Claude GitHub 앱 설치 → Claude가 직접 커밋·푸시 가능.
 - 2026-12-06: 티어표 `tier.html` + 편집기 `tier-edit.html` 추가. Bestnyanko의 37개 시리즈 티어·배너·유닛 아이콘(239종) 이전.
+- 2026-12-06: `growth.html`, `deck.html`, ranking.html 추천 순위 탭 + 편집기 `guide-edit.html` 추가. Bestnyanko의 육성·범용덱·기타순위표 내용을 진화 단계까지 맞춰 이전.
 
 ## 남은 작업
-- [ ] `growth.html` 육성 가이드 — 우선순위 내용은 사용자에게 확인
-- [ ] `deck.html` 범용덱 — 사용자에게 덱 구성 받기
 - [ ] 유닛 아이콘 408종 부족
 - [ ] 도감·순위표도 `uimg()`를 쓰면 이전 진화 그림으로 대체 표시 가능
 - [ ] `data/temp.txt`(빈 파일), `README.md` 정리

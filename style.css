@@ -259,3 +259,41 @@ body.te-dragging{touch-action:none;-webkit-user-select:none;user-select:none}
 @media(max-width:520px){.te-bar{position:static}.te-bar select{width:100%;flex:auto}}
 .tr-sn small{margin-left:auto}
 @media(min-width:760px){#list:has(.tr-s){display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}#list .tr-s{margin:0}#list .tr-s[open]{grid-column:1/-1}}
+/* 가이드 페이지 (growth.html, deck.html, ranking.html 추천 순위) — gd- */
+.rk-tabs{margin:4px 0 12px}
+.gd-s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+.gd-s h2{margin:0 0 4px;font-size:17px}
+.gd-d{color:var(--mu);font-size:13px;margin:0 0 8px}
+.gd-cs{display:flex;flex-wrap:wrap;gap:8px}
+.gd-c{position:relative;width:80px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0;background:none;border:0;color:var(--tx)!important;text-shadow:none!important;text-decoration:none;font:inherit;cursor:pointer}
+.gd-c .pt{width:72px;height:55px;font-size:10px;border-radius:8px}
+.gd-c span{font-size:11px;line-height:1.2;text-align:center;word-break:keep-all;overflow-wrap:anywhere;max-height:2.4em;overflow:hidden}
+.gd-rk{position:absolute;top:-4px;left:-2px;z-index:1;font-style:normal;font-size:10px;font-weight:900;background:#2a3646;color:#fff;border-radius:6px;padding:1px 5px}
+.gd-rk.m1{background:#d4a017}.gd-rk.m2{background:#8e9aab}.gd-rk.m3{background:#b0683a}
+.gd-g{display:flex;flex-direction:column;gap:6px;padding:8px 0;border-top:1px solid var(--line)}.gd-g:first-of-type{border-top:0}
+.gd-gh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:14px}
+.gd-gh small{color:var(--ac);font-size:12px;width:100%}
+.gd-tr{display:inline-flex;align-items:center;gap:4px;font-weight:700}.gd-tr img{width:22px;height:22px}
+.gd-e{color:var(--mu)}
+.gd-deck{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;justify-items:center;background:#0c131d;border-radius:10px;padding:10px 6px}
+.gd-sw{position:absolute;top:-4px;right:2px;font-style:normal;font-size:12px}
+.gd-c.sw .pt{box-shadow:0 0 0 2px #3b7bd4}.gd-c.sw.alt .pt{box-shadow:0 0 0 2px var(--ac)}
+@media(max-width:520px){.gd-c{width:64px}.gd-c .pt{width:60px;height:46px}.gd-deck{gap:6px 2px}}
+/* 가이드 편집 (guide-edit.html) — ge- */
+.zd-z{min-height:60px}
+.zd-over{box-shadow:0 0 0 2px var(--ac) inset;border-radius:10px}
+.ge-s{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px}
+.ge-sh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.ge-sh h2{margin:0;font-size:16px;flex:1;min-width:140px}
+.ge-sh .ty{font-size:11px;color:var(--mu);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.ge-s button,.ge-g button{padding:5px 9px;font-size:13px}
+.ge-g{background:#0c131d;border-radius:10px;padding:8px;margin-top:6px}
+.ge-gh{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;font-size:13px}
+.ge-gh .gd-gh{flex:1;min-width:120px}
+.ge-z{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
+.ge-deck{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ge-deck .ge-g{margin:0;padding:6px 4px}
+.ge-deck .ge-gh{justify-content:space-between;margin-bottom:4px}
+.ge-n{font-size:11px;color:var(--mu)}
+.ge-res{display:flex;flex-wrap:wrap;gap:6px;max-height:50vh;overflow:auto;margin-top:8px}
+@media(max-width:620px){.ge-deck{grid-template-columns:repeat(2,1fr)}}
