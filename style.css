@@ -358,3 +358,78 @@ body{background:linear-gradient(180deg,#101826 0,var(--bg) 360px) no-repeat,var(
 #app .g .kv{box-shadow:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);margin:0 -1px -1px 0}
 #app .g{border-width:1px 0 0 1px}
 #app .g .kv{margin:0}
+
+/* =====================================================================
+   A안 "냥코 도감" 테마 (2026-12-06): 밝은 종이 + 검은 선 + 노랑
+   --ac 는 채우기용 노랑, 글자 강조는 --ac2(진한 황토), 선은 --ink
+   ===================================================================== */
+:root{--bg:#FBF8F1;--card:#fff;--card2:#fff;--line:#E4DCCB;--tx:#1d1d1b;--mu:#6b6656;--ac:#FFD43B;--ac2:#8a6100;--ink:#1d1d1b;--well:#F5EFE1;color-scheme:light}
+body{background:var(--bg)}
+/* 머리띠 */
+header{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:2px solid var(--ink);box-shadow:none}
+.brand span,.logo span{color:var(--ink);background:linear-gradient(transparent 58%,var(--ac) 58%);padding:0 2px}
+/* 입력칸·버튼 */
+input,select,button{background:#fff;border:1.5px solid var(--line);color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0;border-color:var(--ink)}
+input[type=range]{accent-color:#E0A800;border:0;background:transparent}
+.sf input{border:2px solid var(--ink)}
+/* 강조 글자는 노랑 대신 진한 황토/먹색 */
+h3,.ar,.ln,.dt summary,.ab i,.tabs2 a:hover,.tb5 a:hover,.sg .mo,.sg .no,.cbr i,.obd,#lvbig,.gd-gh small,.tr-sn::after,.more span,.ks.or,.chipb b,.uc,#tg .tag,.mx,th.on,#app .dt[open] summary{color:var(--ac2)}
+#app #lvbig{color:var(--ink)}
+/* 노랑으로 채운 버튼은 글자를 먹색으로 */
+.seg .on,.rk-cats button.on,.te-pri,.ctl .tab.on,.tab.on,.chip.on,.fs .on,.fr1.on,.fi.on,.tag.r{background:var(--ac)!important;color:var(--ink)!important;border-color:var(--ink)!important;box-shadow:none}
+.seg{background:var(--well);border:1.5px solid var(--line)}
+.chipb{background:#fff}
+/* 큰 상자: 흰 종이 + 검은 테두리 */
+.panel,.hero,.fp,.c,.row,.cbr,.obs,.gd-s,.tr-s,.ge-s,.rk-list,.tw,#app .setrows,#app .hero,#app .panel,.te-bar,.te-add,.te-msg,.te-dlg{background:#fff;border:2px solid var(--ink);box-shadow:none}
+.dt,#app .dt,.kv,#app .kv,.ab,#app .ab,.pn,#app .pn{background:#fff;box-shadow:none}
+.ab,#app .ab{border:1.5px solid var(--line)}
+.c:hover,.c:active{border-color:var(--ink);background:#FFF8DA}
+/* 움푹한 칸(예전 #0c131d) */
+.lr input[type=number],.ic .ib,.rk-g,.tr-r,.gd-deck,.ge-g,.te-dlg code,#app .lvb,#app .kv .bar,.tl{background:var(--well);box-shadow:none}
+#app .lvb{border:1.5px solid var(--line)}
+.kv .bar{background:var(--well)}
+/* 유닛 상세 */
+#app .hp{background:#FFF3C4;border-right:2px solid var(--ink)}
+#app .hp .pt{background:#fff;box-shadow:0 0 0 2px var(--ink)}
+#app .uc{background:var(--well);color:var(--mu)}
+#app .ft{border:1.5px solid var(--line);background:#fff}
+#app .ft.on{background:var(--ac);border-color:var(--ink);color:var(--ink)}
+#app .g{border-color:var(--line)}
+#app .g .kv{border-color:var(--line)}
+#app .kv .kl::before{background:#b8ae98}
+@media(max-width:600px){#app .hp{border-right:0;border-bottom:2px solid var(--ink)}}
+/* 표(도감) */
+table th{background:var(--well)}
+/* 티어표 */
+.tr-sn{border-top:2px solid var(--ink)}
+.tr-c.hit .pt{box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--ac)}
+.tr-l{border-right:2px solid var(--ink)}
+/* 편집기 */
+.te-r.pool{background:#fff;border:2px dashed var(--line)}
+.te-r.pool .tr-l{background:var(--mu)}
+.te-act{background:#fff;border:2px solid var(--ink)}
+.te-c.sel{background:#FFF3C4;box-shadow:0 0 0 2px var(--ink)}
+.te-r.over,.zd-over{box-shadow:0 0 0 2px var(--ink) inset}
+.te-bar .te-st.dirty{color:#b45309}
+/* 가이드 */
+.gd-rk{background:var(--ink);color:#fff}
+.gd-rk.m1{background:var(--ac);color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+.gd-rk.m2{background:#cfd4da;color:var(--ink)}.gd-rk.m3{background:#e6b48a;color:var(--ink)}
+.gd-c.sw .pt{box-shadow:0 0 0 2px var(--ink)}.gd-c.sw.alt .pt{box-shadow:0 0 0 2px var(--ink),0 0 0 5px var(--ac)}
+.gd-g{border-top:1.5px dashed var(--line)}
+/* 순위표 */
+.rk-n{color:var(--mu)}.rk-n.m1{color:#b88a00}.rk-n.m2{color:#7d8794}.rk-n.m3{color:#a8652f}
+.rk-g i{background:var(--ac)}
+.rk-cats button{background:#fff;border:1.5px solid var(--line);color:var(--tx)}
+/* 유닛 상세: 이름 아래 핵심 요약 */
+#app .hk{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 2px}
+#app .hk-t{background:var(--ink);color:var(--ac);border-radius:8px;padding:4px 10px;font-size:13px;font-weight:700}
+#app .hk-t b{color:#fff;margin-right:6px;font-weight:700}
+#app .hk-a{display:contents}
+#app .hk-a i{font-style:normal;background:#FFF3C4;border:1.5px solid var(--ink);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+#app .hk-m{font-size:12px;color:var(--mu)}
+input[type=range]{background:linear-gradient(90deg,var(--ac) var(--p,0%),var(--line) var(--p,0%));height:8px;box-shadow:inset 0 0 0 1.5px var(--ink)}
+input[type=range]::-webkit-slider-thumb{background:#fff;border:2px solid var(--ink);box-shadow:none}
+input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
+.dt summary,#app .dt summary{color:var(--tx)}

@@ -89,11 +89,11 @@ function build(){
   const keys=Object.keys(u.forms);
   $('#app').innerHTML=`<div class="setrows">${tl.length?`<details class="dt" id="dtl"${OP.tl?' open':''}><summary>본능 <span id="tls"></span></summary><div class="ml"><label><input type="checkbox" id="tn" ${ST.TN?'checked':''}> 본능 적용</label>${hasU?`<label><input type="checkbox" id="tu" ${ST.TU?'checked':''}> 초본능 적용</label>`:''}</div>${tl.map(trow).join('')}</details>`:''}${obHtml()}${cbHtml()}<details class="dt" id="den"${OP.en?' open':''}><summary>대항 속성 <span id="ens"></span></summary><div class="chips">${BA.map(tc).join('')}</div><div class="sub2">특수 속성</div><div class="chips">${Object.keys(SP).map(spc).join('')}</div></details></div>
 <div class="ftabs">${keys.map(x=>`<button class="ft${x===k?' on':''}" data-k="${x}"><span class="pt">${u.id}<img src="img/u/${u.id}/${x-1}.png" alt="" onerror="this.remove()"></span><b>${x}진</b></button>`).join('')}</div>
-<section class="hero"><div class="hp">${img(`img/u/${u.id}/${k-1}.png`,u.id)}</div><div class="hi"><div class="uc">UNIT ${pad(u.id)}-${k}</div><div class="hn"><h1>${esc(f.name)}</h1><span id="tg"></span></div><p class="ds">${esc(f.description).replace(/\n/g,'<br>')}</p>
+<section class="hero"><div class="hp">${img(`img/u/${u.id}/${k-1}.png`,u.id)}</div><div class="hi"><div class="uc">No.${pad(u.id)} · ${k}진</div><div class="hn"><h1>${esc(f.name)}</h1><span id="tg"></span></div><p class="ds">${esc(f.description).replace(/\n/g,'<br>')}</p><div class="hk" id="hk"></div>
 <div class="lvb"><div class="lvh"><span>현재 레벨</span><b id="lvbig"></b><span class="mx">MAX Lv.${mb}${mp?'+'+mp:''}</span></div>
 <div class="lr"><span>기본 레벨</span><input type="range" id="bs" min="1" max="${mb}" value="${B}"><input type="number" id="bn" min="1" max="${mb}" value="${B}" inputmode="numeric"></div>
 ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" min="0" max="${mp}" value="${P}"><input type="number" id="pn" min="0" max="${mp}" value="${P}" inputmode="numeric"></div>`:''}</div></div></section>
-<section class="panel"><div class="ph"><h2>유닛 스펙</h2><div class="sw"><span class="seg"><button data-uf="s" class="on">초 (s)</button><button data-uf="f">프레임 (f)</button></span><button class="chipb" id="enchip">속성대항 <b id="enlbl">선택 없음</b></button></div></div>
+<section class="panel"><div class="ph"><h2>유닛 스펙</h2><div class="sw"><button class="chipb" id="enchip">속성대항 <b id="enlbl">선택 없음</b></button></div></div>
 <div class="g"><div class="kv" id="c1"></div><div class="kv" id="c2"></div>
 <div class="pn" id="dp" hidden><div class="fx" id="fx"></div>
 <div class="ctl"><button class="tab" data-m="dps">실질 DPS 기댓값</button><button class="tab" data-m="atk">공격력 기댓값</button>
@@ -126,6 +126,9 @@ function update(){
   const c=mkctx(G,EN,STR,CBT,ORBN),c0={...c,cc:0,sc:0},ah=A('multi_hit')?.ability_hits||null,ap=h=>!ah||ah.includes(h);
   $('#lvbig').textContent=`Lv.${B}+${P}`;$('#bs').value=B;$('#bn').value=B;if(mp){$('#ps').value=P;$('#pn').value=P}
   $('#tg').innerHTML=`<span class="tag r">${esc(f.rarity)}</span>`;
+  // 핵심 요약: 대응 속성 + 주요 능력 (본능 적용 여부도 반영)
+  {const sk=new Set(['single','area','long_distance','omni_strike','multi_hit','limited_attacks']),tr=G.tr.map(t=>TR[t]||t),ab=G.ab.filter(a=>!sk.has(a.key)&&!/_immune$/.test(a.key)).map(a=>a.label_ko).slice(0,6),im=G.ab.filter(a=>/_immune$/.test(a.key)).length;
+   $('#hk').innerHTML=(tr.length?`<span class="hk-t"><b>대응</b>${tr.map(esc).join(' · ')}</span>`:'')+(ab.length?`<span class="hk-a">${ab.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:'')+(im?`<span class="hk-m">무효 ${im}종</span>`:'')}
   // 공격력 칸: 스위치로 켠 확률 효과는 '발동했다고 가정'
   const cr=A('critical'),sv=A('savage_blow'),sb=sv?sv.boost_percent/100:0;
   const shown=S.hits.map((h,i)=>{if(!h)return 0;const a=ap(i+1),crit=FX.critical&&cr&&a;
