@@ -433,3 +433,13 @@ input[type=range]{background:linear-gradient(90deg,var(--ac) var(--p,0%),var(--l
 input[type=range]::-webkit-slider-thumb{background:#fff;border:2px solid var(--ink);box-shadow:none}
 input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .dt summary,#app .dt summary{color:var(--tx)}
+
+/* 가이드 편집: 냥콤보 고르기 */
+.ge-cbl{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto;margin-top:8px}
+.ge-cb{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;width:100%;background:#fff;border:1.5px solid var(--ink);border-radius:10px;padding:6px 8px;cursor:pointer;font:inherit;color:var(--tx)}
+.ge-cb:hover{background:#FFF3C4}
+.ge-cbt{display:flex;flex-direction:column;min-width:0}
+.ge-cbt b{font-size:14px}
+.ge-cbt small{font-size:12px;color:var(--mu)}
+.ge-cbu{display:flex;gap:3px;flex-shrink:0}
+.ge-cbu img,.ge-cbu .pt{width:44px;height:34px;object-fit:contain}

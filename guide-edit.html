@@ -39,7 +39,7 @@ function edraw(){const P=EP();$('#view').href=EVIEW[EK];
     let body;
     if(s.type==='rank')body=`<div class="ge-g"><div class="ge-gh"><span class="ge-n">왼쪽부터 1위</span><button data-a="add" data-s="${si}" data-g="0">＋ 유닛</button></div>${zone(s.groups[0],0)}</div>`;
     else if(s.type==='deck')body=`<div class="ge-deck">${s.groups.map((g,gi)=>`<div class="ge-g"><div class="ge-gh"><span class="ge-n">${gi+1}칸</span><span><button data-a="add" data-s="${si}" data-g="${gi}">＋</button><button data-a="gDel" data-s="${si}" data-g="${gi}">🗑</button></span></div>${zone(g,gi)}</div>`).join('')}</div><button data-a="gAdd" data-s="${si}" style="margin-top:6px">＋ 칸 추가</button>`;
-    else body=s.groups.map((g,gi)=>`<div class="ge-g"><div class="ge-gh"><div class="gd-gh">${gdHead(g,ECM)||'<span class="ge-n">(제목 없음)</span>'}</div><button data-a="gEdit" data-s="${si}" data-g="${gi}">✏️</button><button data-a="gUp" data-s="${si}" data-g="${gi}">▲</button><button data-a="gDel" data-s="${si}" data-g="${gi}">🗑</button><button data-a="add" data-s="${si}" data-g="${gi}">＋ 유닛</button></div>${zone(g,gi)}</div>`).join('')+`<button data-a="gAdd" data-s="${si}" style="margin-top:6px">＋ 묶음 추가</button>`;
+    else body=s.groups.map((g,gi)=>`<div class="ge-g"><div class="ge-gh"><div class="gd-gh">${gdHead(g,ECM)||'<span class="ge-n">(제목 없음)</span>'}</div><button data-a="gEdit" data-s="${si}" data-g="${gi}">✏️</button><button data-a="gUp" data-s="${si}" data-g="${gi}">▲</button><button data-a="gDel" data-s="${si}" data-g="${gi}">🗑</button><button data-a="add" data-s="${si}" data-g="${gi}">＋ 유닛</button></div>${zone(g,gi)}</div>`).join('')+`<button data-a="gAdd" data-s="${si}" style="margin-top:6px">＋ 묶음 추가</button> <button data-a="gCb" data-s="${si}" style="margin-top:6px">＋ 냥콤보로 묶음</button>`;
     return`<section class="ge-s"><div class="ge-sh"><h2>${esc(s.title)}</h2><span class="ty">${ETYPE[s.type]}</span>${btn}</div>${s.desc?`<p class="gd-d">${esc(s.desc)}</p>`:''}${body}</section>`}).join('')||'<p>섹션이 없어요. "＋ 섹션"으로 만들어 주세요.</p>';
   eact()}
 function esync(){const P=EP();document.querySelectorAll('#ed .zd-z').forEach(z=>{P.sections[+z.dataset.s].groups[+z.dataset.g].ids=[...z.querySelectorAll('.zd-c')].map(eitem)});edirty()}
@@ -68,9 +68,23 @@ function eadd(si,gi){const d=$('#dlg'),g=EP().sections[si].groups[gi];
   $('#aq').oninput=run;run();
   $('#ar').onclick=e=>{const c=e.target.closest('[data-add]');if(!c)return;const x=c.dataset.f?[+c.dataset.add,+c.dataset.f]:+c.dataset.add;g.ids.push(x);c.remove();edirty();edraw();est(`${ename(x)} 추가했어요. 더 추가하거나 "다 했어요"를 누르세요.`,1)};
   $('#ax').onclick=()=>d.close();d.showModal();$('#aq').focus()}
+// 냥콤보 멤버 → 가이드 항목(냥콤보에 필요한 진화 단계, 최종 진화면 숫자만)
+const ecbm=c=>c.m.filter(([i])=>EUM.has(i)).map(([i,k])=>{const u=EUM.get(i),kk=u.forms[k]?String(k):lastK(u);return kk===lastK(u)?i:[i,+kk]});
+const ecbx=(g,c)=>{const has=new Set(g.ids.map(x=>gid(x)+':'+gfk(EUM.get(gid(x))||{forms:{}},x)));let n=0;for(const x of ecbm(c)){const u=EUM.get(gid(x)),key=gid(x)+':'+gfk(u,x);if(!has.has(key)){g.ids.push(x);has.add(key);n++}}return n};
+function ecbpick(si){const d=$('#dlg'),s=EP().sections[si],C=[...ECM.values()];
+  d.innerHTML=`<b>냥콤보로 묶음 만들기</b><p class="ge-n">냥콤보를 누르면 제목·효과·멤버 유닛이 들어간 묶음이 바로 생겨요. 냥콤보 이름, 효과, 유닛 이름 모두로 찾을 수 있어요.</p><input id="cq" type="search" placeholder="예: 우습게 보지 / 연구력 / 류이치" autocomplete="off" style="width:100%;margin-top:4px"><div class="ge-cbl" id="cr"></div><div style="text-align:right;margin-top:10px"><button id="cx" class="te-pri">다 했어요</button></div>`;
+  const run=()=>{const q=nz($('#cq').value);if(!q){$('#cr').innerHTML='<span class="ge-n">검색어를 입력하세요.</span>';return}
+    const L=C.filter(c=>nz(c.n).includes(q)||nz(c.t).includes(q)||c.m.some(([i,k])=>{const u=EUM.get(i);return u&&Object.values(u.forms).some(f=>nz(f.name).includes(q))}));
+    $('#cr').innerHTML=L.slice(0,40).map(c=>`<button type="button" class="ge-cb" data-cb="${c.id}"><span class="ge-cbt"><b>${esc(c.n)}</b><small>${esc(c.t)}</small></span><span class="ge-cbu">${ecbm(c).map(x=>{const u=EUM.get(gid(x));return uimg(u,undefined,gfk(u,x))}).join('')}</span></button>`).join('')||'<span class="ge-n">없어요.</span>'};
+  $('#cq').oninput=run;run();
+  $('#cr').onclick=e=>{const b=e.target.closest('[data-cb]');if(!b)return;const c=ECM.get(+b.dataset.cb),g={ids:[],combos:[c.id]};ecbx(g,c);
+    const e0=s.groups.length===1&&!s.groups[0].ids.length&&!s.groups[0].combos&&!s.groups[0].label;if(e0)s.groups[0]=g;else s.groups.push(g);
+    b.disabled=true;b.style.opacity=.4;edirty();edraw();est(`「${c.n}」 묶음을 만들었어요. 더 고르거나 "다 했어요"를 누르세요.`,1)};
+  $('#cx').onclick=()=>d.close();d.showModal();$('#cq').focus()}
 // ---------- 버튼들 ----------
 $('#ed').addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,si=+b.dataset.s,gi=+b.dataset.g,S=EP().sections,s=S[si];
   if(a==='add')return eadd(si,gi);
+  if(a==='gCb')return ecbpick(si);
   if(a==='sUp'&&si>0)[S[si-1],S[si]]=[S[si],S[si-1]];
   else if(a==='sDn'&&si<S.length-1)[S[si+1],S[si]]=[S[si],S[si+1]];
   else if(a==='sDel'){if(!await edlg(`<b>「${esc(s.title)}」 섹션을 지울까요?</b><p class="ge-n">저장하기 전까지는 사이트에 반영되지 않아요.</p>`,'지우기'))return;S.splice(si,1)}
@@ -81,10 +95,14 @@ $('#ed').addEventListener('click',async e=>{const b=e.target.closest('button[dat
   else if(a==='gEdit'){const g=s.groups[gi],cn=(g.combos||[]).map(i=>ECM.get(i)?.n).filter(Boolean).join(' & ');
     const d=await edlg(`<b>묶음 제목</b>${fld('f1','제목 (비워 두면 냥콤보 이름이 나와요)',g.label)}
 <label style="display:block;font-size:13px;margin-top:8px">속성 아이콘<select id="f2" style="width:100%;margin-top:3px"><option value="">없음</option>${GTR.map(t=>`<option value="${t}"${g.trait===t?' selected':''}>${TR[t]}</option>`).join('')}</select></label>
-${fld('f3','냥콤보 (여러 개면 & 로 구분)',cn,'예: 우습게 보지 말라냥!','cbl')}<p class="ge-n">냥콤보 이름을 넣으면 효과(예: 연구력 UP 【중】)가 자동으로 붙어요.</p>`);if(!d)return;
+${fld('f3','냥콤보 (여러 개면 & 로 구분)',cn,'예: 우습게 보지 말라냥!','cbl')}<p class="ge-n">냥콤보 이름을 넣으면 효과(예: 연구력 UP 【중】)가 자동으로 붙어요.</p>
+<label style="display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px"><input type="checkbox" id="f4" checked style="width:auto">냥콤보 멤버 유닛도 묶음에 자동으로 넣기 (빠진 유닛만)</label>`);if(!d)return;
+    const auto=$('#f4').checked;
     const lab=$('#f1').value.trim(),tr=$('#f2').value,names=$('#f3').value.split('&').map(x=>x.trim()).filter(Boolean),ids=[],bad=[];
     for(const n0 of names){const c=[...ECM.values()].find(c=>nz(c.n)===nz(n0));c?ids.push(c.id):bad.push(n0)}
     if(lab)g.label=lab;else delete g.label;if(tr)g.trait=tr;else delete g.trait;if(ids.length)g.combos=ids;else delete g.combos;
+    let added=0;if(auto)for(const i of ids)added+=ecbx(g,ECM.get(i));
+    if(added){edirty();edraw();est(`냥콤보 멤버 ${added}명을 묶음에 넣었어요.`+(bad.length?' 찾지 못한 냥콤보: '+bad.join(', '):''),1);return}
     if(bad.length){edirty();edraw();est('이 냥콤보는 찾지 못했어요: '+bad.join(', ')+' — 목록에서 고르면 정확해요.',1);return}}
   else return;
   edirty();edraw()});
