@@ -37,9 +37,9 @@ const pick=()=>{const q=new URLSearchParams(location.search);if(CATS.some(c=>c[0
 // 레벨: 기본 최대 / 최대(플러스 포함) / 직접 입력(유닛 최대 레벨을 넘으면 최대로)
 const rkLv=f=>{const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0;if(LVM==='b')return[mb,0];if(LVM==='m')return[mb,mp];const L=Math.max(1,LVN);return L<=mb?[L,0]:[mb,Math.min(L-mb,mp)]};
 function rows(){const st={TN:TAL>=1,TU:TAL>=2,TL:{}};ROWS=[];
-  for(const u of U){const k=EVO===9?lastK(u):String(EVO);if(!u.forms[k])continue;const f=u.forms[k],G=derive(u,k,f,st),[b,p]=rkLv(f),S=stats(f,b,p,G),r={u,k,f,lv:b+p};
+  for(const u of U){const ks=Object.keys(u.forms).map(Number).filter(x=>EVO===9||x<=EVO);if(!ks.length)continue;const k=String(Math.max(...ks));const f=u.forms[k],G=derive(u,k,f,st),[b,p]=rkLv(f),S=stats(f,b,p,G),r={u,k,f,lv:b+p};
     for(const[c,,get]of CATS)r[c]=get(f,S,G);ROWS.push(r)}}
-const rkOpt=()=>`${EVO===9?'최종 진화':EVO+'진'} · ${LVM==='b'?'기본 최대 레벨':LVM==='m'?'최대 레벨(플러스 포함)':'Lv.'+LVN+'(최대 넘으면 최대)'}${TAL?' · '+(TAL===2?'본능+초본능':'본능')+' 최대':''} 기준`;
+const rkOpt=()=>`${EVO===9?'최종 진화':EVO+'진(없으면 그 아래 최종 진화)'} · ${LVM==='b'?'기본 최대 레벨':LVM==='m'?'최대 레벨(플러스 포함)':'Lv.'+LVN+'(최대 넘으면 최대)'}${TAL?' · '+(TAL===2?'본능+초본능':'본능')+' 최대':''} 기준`;
 function draw(){
   const [c,label,,fmt,dir]=CATS.find(x=>x[0]===CAT);
   $('#cats').innerHTML=CATS.map(([k,l])=>`<button class="${k===CAT?'on':''}" data-c="${k}">${l}</button>`).join('');
@@ -50,7 +50,7 @@ function draw(){
   $('#cnt').textContent=`${label} · ${all}종 중 ${L.length}위까지 · ${rkOpt()}`;
   let rank=0,prev=null;
   $('#list').innerHTML=L.map((r,i)=>{if(r[c]!==prev){rank=i+1;prev=r[c]}
-    return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)} · Lv.${r.lv}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
+    return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)} · ${r.k}진 · Lv.${r.lv}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
   history.replaceState(null,'','?c='+CAT+(EVO!==9?'&e='+EVO:'')+(TAL?'&t='+TAL:'')+(LVM==='m'?'&lv=m':LVM==='n'?'&lv='+LVN:''))}
 let NUM=false;
 function view(v){const n=v==='num';$('#num').hidden=!n;$('#gd').hidden=n;document.querySelectorAll('.rk-tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
