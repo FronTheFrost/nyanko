@@ -34,7 +34,7 @@
 | `data/tiers.json` | 티어표 데이터 `{updated, tiers:["SSS",...,"D"], series:[{key,name,banner,tiers:{SSS:[유닛id...],...},pool:[미배치 id]}]}`. 편집기와 같은 형식(시리즈 한 줄에 하나)으로 유지 |
 | `data/guides.json` | `{updated, pages:{growth|deck|picks:{title,desc,sections:[{type:'rank'|'group'|'deck', title, desc, groups:[{ids:[항목...], label?, trait?, combos?:[냥콤보 id]}]}]}}}`. **항목은 숫자(최종 진화) 또는 `[번호, 진화단계]`**. rank는 groups[0]만 씀, deck은 group 하나가 한 칸(첫 항목이 기본, 나머지가 대체캐). 섹션 한 줄에 하나 형식 유지 |
 | `data/orbs.json` | 본능 구슬 속성·내용 정의 |
-| `img/u/{id}/{form-1}.png` | 유닛 아이콘(888종 전부 있음. 진화 단계별로는 52장 없음(#656~665 등 1·2진) → 없으면 번호 상자로 표시). 티어표는 `uimg()`로 최종 진화 그림이 없으면 이전 진화 그림을 씀 |
+| `img/u/{id}/{form-1}.png` | 유닛 아이콘(888종 2,189형태 전부 있음). 고대의 알 유닛 1·2진은 알 그림(battlecatsinfo/img의 `s/{egg_id}/{형태}.png`, egg_id는 cat.tsv)을 복사해 둔 것. 티어표는 `uimg()`로 최종 진화 그림이 없으면 이전 진화 그림을 씀 |
 | `img/banner/{시리즈키}.jpeg` | 티어표 시리즈 배너(860px 폭) |
 | `img/i/{아이콘번호}.png`, `img/ability/`, `img/orb/` | 능력·속성·구슬 아이콘 |
 
@@ -79,8 +79,16 @@
 - 2026-12-06: 데이터 출처 검토. 사용자는 한국판 15.7.1 + 일본판 16.0.3 기준 DB를 원함. battlecatsinfo 데이터는 일본판 16.0(2026-11-09 갱신) 기준이고 한국어 이름(tcat.tsv `kr` 열)도 있음 → 사용자가 이걸 써도 된다고 함(직접 추출은 보류). battlecatsinfo/img에서 빠진 유닛 아이콘 1,216장 추가(기존 파일은 덮어쓰지 않음).
 - 2026-12-06: 잘못된 아이콘 9장 교체. 글자 배지(51×51, "에·고·빨" 등)가 들어가 있던 6장(#376 3진 고양이 위성, #452 3진, #523 3진, #636 3진, #718 2진 냥코콘, #819 2진 고양이 목수)과 1진 자리에 2진 그림이 들어가 있던 마도카 콜라보 3장(#290~292 1진)을 battlecatsinfo/img 원본으로 교체. 이제 `img/u` 아이콘은 전부 104×79. 검사 방법: 크기가 104×79가 아닌 파일, 같은 유닛의 두 진화가 똑같은 파일인지 확인. #435·#484 2진은 원본과 그림 버전이 다르지만 같은 캐릭터라 그대로 둠
 - 2026-12-06: 일본어로 들어가 있던 유닛 이름 9개를 한국어로 교체(battlecatsinfo `tcat.tsv` kr 열): #472 3진 마초 네로, #866~868 팩맨 콜라보, #874 류이치 / 류이치 & 류지. 나머지 일본어 이름은 원본에도 한국어 이름이 없음
+- 2026-12-06: 아이콘이 없던 고대의 알 유닛 26종의 1·2진 52장에 알 그림을 채움 → 모든 형태에 아이콘 있음
+
+## 새 버전 반영 방법 (battlecatsinfo 기준)
+battlecatsinfo가 갱신되면(`data/config.json`의 `japan`/`taiwan` 버전, 보통 게임 업데이트 몇 주 뒤) 새 대화에서 "battlecatsinfo 최신으로 반영해줘"라고 하면 된다.
+- 쉽게 되는 것: 기존 유닛의 이름(`tcat.tsv` kr)·수치(`catstat.tsv`)·최대 레벨(`cat.tsv`) 대조 후 교체, 아이콘 추가(`img` 저장소 `u/`, 알은 `s/`).
+- 아직 안 되는 것: **새 유닛 추가.** 사이트 units.json 형식(abilities의 key/label_ko, talents 구조 등)이 battlecatsinfo와 달라서 변환기가 필요(남은 작업 참고).
+- 원본 위치: 데이터 저장소 `data/`(cat.tsv 유닛 정보, catstat.tsv 형태별 수치, tcat.tsv 이름 jp/tw/en/kr, combos.tsv 냥콤보, pools.json 가챠·배너 링크). 수치 계산식은 그 저장소의 `template/js/unit.mjs` 참고.
 
 ## 남은 작업
+- [ ] battlecatsinfo → 사이트 units.json 형식 변환기 만들기(새 유닛 추가용)
 - [ ] 티어표 시리즈 배너는 사용자가 나중에 직접 넣음
 - [ ] **units.json 임시값 유닛 11종**(#497~500 주걱턱 시리즈, #740~745, #788): 모든 진화가 체력 100·공격 8·코스트 50 같은 기본 고양이 값으로 들어가 있음. battlecatsinfo `catstat.tsv`에는 실제 수치가 있으니 그걸로 교체
 - [ ] 공격 주기(`attackCycleFrames`)가 battlecatsinfo `attack_frequency`와 다른 형태 19개(#13, #26, #35 등). 어느 쪽이 맞는지 확인 필요
