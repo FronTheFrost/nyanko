@@ -14,7 +14,8 @@ const TC={red:['빨','#e8481c'],floating:['떠','#7aa04a'],black:['검','#3a3a3a
 const TTID={red:33,floating:34,black:35,metal:36,angel:37,alien:38,zombie:39,relic:40,traitless:41,aku:57};
 const OA=['weaken','freeze','slow','attack_only','strong','resistant','insanely_tough','massive_damage','insane_damage','knockback','warp','curse','dodge','strengthen','survive','base_destroyer','critical','metal_killer','zombie_killer','soulstrike','witch_killer','eva_killer','barrier_breaker','shield_piercer','savage_blow','double_bounty','metal','mini_wave','wave','mini_surge','surge','explosion','counter_surge','wave_blocker','conjure','production_speed','colossus_slayer','behemoth_slayer','sage_slayer','weaken_immune','freeze_immune','slow_immune','knockback_immune','wave_immune','surge_immune','explosion_immune','warp_immune','curse_immune','toxic_immune','drain_immune','boss_wave_immune','timed_life','single','area','long_distance','omni_strike','multi_hit','limited_attacks'];
 const GTYPE=['single','area','long_distance','omni_strike','multi_hit','limited_attacks'],GRES=['t18','t19','t20','t21','t22','t54','t30','t52'],GEFF=['weaken','freeze','slow','attack_only','strong','resistant','insanely_tough','massive_damage','insane_damage','knockback','warp','curse','dodge'];
-const COLS=[['cost','코스트'],['rng','사거리'],['hp','체력'],['atk','공격력'],['dps','DPS'],['spd','이동속도'],['cd','쿨타임'],['cyc','공격 주기'],['rar','등급']];
+// 수치(체력·공격력 등)는 기타순위표의 수치 순위에서 봄. 도감은 캐릭터·등급만
+const COLS=[['rar','등급']];
 const SORTS=[['id','번호순'],...COLS.map(([k,l])=>[k,l+'순'])];
 const pad=id=>String(id).padStart(3,'0'),sc=v=>v.toFixed(2)+'초';
 let U=[],R=[],LAB={},FORM='last',SORT='id',DIR=1,MODE='or',INC=false,COND={R:new Set(),T:new Set(),A:new Set()};
@@ -23,13 +24,12 @@ const hasA=(r,k)=>r.f.abilities.some(a=>a.key===k)||(INC&&+r.k>=3&&tab(r.u).s.ha
 const hasT=(r,t)=>r.f.traits.includes(t)||(INC&&+r.k>=3&&tab(r.u).tr.has(t));
 function pass(r){const c=[];if(COND.R.size)c.push(()=>COND.R.has(r.f.rarity));COND.T.forEach(t=>c.push(()=>hasT(r,t)));COND.A.forEach(a=>c.push(()=>hasA(r,a)));
   return !c.length||(MODE==='or'?c.some(g=>g()):c.every(g=>g()))}
-const mkrow=u=>{const k=FORM==='last'||!u.forms[FORM]?lastK(u):FORM,f=u.forms[k],S=stats(f,f.maxBaseLevel||1,0);
-  return{u,k,f,id:u.id,cost:f.cost,rng:f.recognitionRange,hp:S.hp,atk:S.atk,dps:S.dps,spd:f.speed,cd:f.cooldownFrames/(f.fps||30),cyc:sec(f),rar:RO.indexOf(f.rarity)}};
-const fmt={cost:v=>v?n(v):'-',rng:v=>v,hp:n,atk:n,dps:v=>v?n(v):'-',spd:v=>v,cd:sc,cyc:sc,rar:v=>SH[v]??'-'};
-const miss=r=>(SORT==='cost'||SORT==='dps')&&!r[SORT];
+const mkrow=u=>{const k=FORM==='last'||!u.forms[FORM]?lastK(u):FORM,f=u.forms[k];return{u,k,f,id:u.id,rar:RO.indexOf(f.rarity)}};
+const fmt={rar:v=>SH[v]??'-'};
+const miss=()=>0;
 function draw(){
   const L=R.filter(pass).sort((a,b)=>miss(a)-miss(b)||(a[SORT]-b[SORT])*DIR||a.id-b.id),ar=DIR>0?' ▲':' ▼';
-  $('#cnt').textContent=`${L.length}종 · 최대 레벨 기준`;$('#st').value=SORT;$('#sd').textContent=DIR>0?'▲ 오름차순':'▼ 내림차순';
+  $('#cnt').innerHTML=`${L.length}종 · 체력·공격력 등 수치는 <a href="ranking.html?c=hp">수치 순위</a>에서`;$('#st').value=SORT;$('#sd').textContent=DIR>0?'▲ 오름차순':'▼ 내림차순';
   $('#th').innerHTML=`<tr><th data-s="id" class="${SORT==='id'?'on':''}">캐릭터${SORT==='id'?ar:''}</th>${COLS.map(([k,l])=>`<th data-s="${k}" class="${SORT===k?'on':''}">${l}${SORT===k?ar:''}</th>`).join('')}</tr>`;
   $('#tb').innerHTML=L.map(r=>`<tr data-h="unit.html?id=${r.id}&f=${r.k}"><td><div class="tn"><div class="pt">${r.id}<img src="img/u/${r.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(r.f.name)}</div><div class="id">#${pad(r.id)}</div></div></div></td>${COLS.map(([k])=>`<td>${fmt[k](r[k])}</td>`).join('')}</tr>`).join('')
 }
