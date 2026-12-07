@@ -217,3 +217,5 @@ function ZD(root,{onDrop,onTap}){let P=null,G=null,LX=0,LY=0,RAF=0;
     const cs=[...z.querySelectorAll('.zd-c:not(.drag)')],bf=cs.find(k=>{const r=k.getBoundingClientRect();return LY<r.top||(LY<r.bottom&&LX<r.left+r.width/2)})||null;
     if(P.c.nextSibling!==bf||P.c.parentNode!==z)z.insertBefore(P.c,bf)}
   function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');root.querySelectorAll('.zd-over').forEach(r=>r.classList.remove('zd-over'));onDrop&&onDrop()}}
+// 사이트 맨 아래 작은 표기(모든 페이지 자동). 게임 그림 권리는 PONOS, 데이터 출처 battlecatsinfo는 MIT 라이선스 조건이라 빼지 말 것(전문은 NOTICE.md)
+addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.sitef'))document.body.insertAdjacentHTML('beforeend','<footer class="sitef">냥코연구소 · 비공식 팬 사이트<br>게임 그림 © PONOS Corp. · 데이터 <a href="https://github.com/battlecatsinfo" target="_blank" rel="noopener">battlecatsinfo</a></footer>')});

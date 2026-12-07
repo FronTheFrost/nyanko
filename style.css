@@ -514,3 +514,6 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .av-ctl[hidden]{display:none}
 .av-msg[hidden]{display:none}
 .av-ctl .tab{padding:7px 11px;font-size:13px}
+/* 사이트 맨 아래 표기(common.js가 모든 페이지에 붙임) */
+.sitef{text-align:center;font-size:11px;line-height:1.7;color:var(--mu);opacity:.75;padding:8px 16px calc(22px + env(safe-area-inset-bottom))}
+.sitef a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}

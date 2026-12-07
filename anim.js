@@ -1,7 +1,7 @@
-// 유닛 움직임(애니메이션) 재생기. 자료: battlecatsinfo/img 저장소의 u/{id}/a(진화별 [imgcut,mamodel,이동,대기,공격,넉백]) + u/{id}/c{형태}.png
+// 유닛 움직임(애니메이션) 재생기. 자료: img/a/{id}/a.json(진화별 [imgcut,mamodel,이동,대기,공격,넉백]) + img/a/{id}/c{형태}.png (battlecatsinfo/img에서 복사)
 // 계산 방식은 battlecatsinfo anim.min.js(MIT, BCU 이식)와 같게 맞춤. 전역 이름은 ANV 하나만 씀(common.js와 충돌 방지)
 const ANV=(()=>{
-const SRC='https://raw.githubusercontent.com/battlecatsinfo/img/master/u/',JC={},IC={};
+const SRC='img/a/',JC={},IC={};
 const ln=s=>s.split('\n').map(x=>x.trim()),nums=(s,k)=>s.split(',').slice(0,k).map(Number);
 function pCut(s){const l=ln(s),n=+l[3],r=[];for(let i=0;i<n;i++)r.push(nums(l[4+i],4));return r}
 function pModel(s){const l=ln(s),n=+l[2],p=[];for(let i=0;i<n;i++)p.push(nums(l[3+i],13));
@@ -54,8 +54,8 @@ function paint(ctx,L,img,T){for(const d of L){ctx.setTransform(T.multiply(d.m));
   const w=Math.abs(d.w),h=Math.abs(d.h);if(w<.01||h<.01)continue;if(d.w<0||d.h<0){ctx.translate(d.x,d.y);ctx.scale(Math.sign(d.w)||1,Math.sign(d.h)||1);ctx.drawImage(img,d.c[0],d.c[1],d.c[2],d.c[3],0,0,w,h)}else ctx.drawImage(img,d.c[0],d.c[1],d.c[2],d.c[3],d.x,d.y,w,h)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
 // 불러오기: 유닛 하나의 a 파일은 한 번만 받음
-const getJ=id=>JC[id]||(JC[id]=fetch(SRC+id+'/a').then(r=>{if(!r.ok)throw new Error('없음');return r.json()}).catch(e=>{delete JC[id];throw e}));
-const getI=(id,fi)=>{const k=id+'/'+fi;return IC[k]||(IC[k]=new Promise((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>{delete IC[k];no(new Error('그림 없음'))};i.src=SRC+id+'/c'+fi+'.png'}))};
+const getJ=id=>JC[id]||(JC[id]=fetch(SRC+id+'/a.json').then(r=>{if(!r.ok)throw new Error('없음');return r.json()}).catch(e=>{delete JC[id];throw e}));
+const getI=(id,fi)=>{const k=id+'/'+fi;return IC[k]||(IC[k]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete IC[k];no(new Error('그림 없음'))};i.src=SRC+id+'/c'+fi+'.png'}))};
 async function open(id,fi){const[j,img]=await Promise.all([getJ(id),getI(id,fi)]);const r=j[fi];if(!r||r.length<6)throw new Error('없음');
   const M=pModel(r[1]),C=pCut(r[0]),A=[2,3,4,5].map(x=>pAnim(r[x]));
   // 이동·대기·넉백을 미리 돌려 보고 몸 크기를 정함(공격 이펙트는 커서 빼고, 화면에 여유를 둠). 동작을 바꿔도 크기·바닥 위치가 그대로
