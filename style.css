@@ -503,3 +503,14 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .tpks button{background:var(--ac)!important;color:#1d1d1b!important;border:2px solid var(--ink);font-weight:800}
 [data-theme=dark] .tpk,[data-theme=dark] .tpks button{border-color:#1d1d1b}
 [data-theme=dark] .tpkb{color:var(--ac)}
+/* 유닛 상세 움직임 보기(av-) */
+.av-st{position:relative;background:var(--well);border:2px solid var(--ink);border-radius:14px;overflow:hidden;background-image:linear-gradient(0deg,rgba(0,0,0,.06) 2px,transparent 2px);background-size:100% 100%}
+#avc{display:block;width:100%;height:auto;max-height:320px;aspect-ratio:720/400;margin:0 auto}
+.av-msg{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mu);font-weight:700}
+.av-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.av-ctl select{padding:7px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);font:inherit;font-size:13px}
+.av-f{font-variant-numeric:tabular-nums;color:var(--mu);font-size:13px;margin-left:auto}
+#av .ph .seg button{padding:6px 11px}
+.av-ctl[hidden]{display:none}
+.av-msg[hidden]{display:none}
+.av-ctl .tab{padding:7px 11px;font-size:13px}

@@ -4,7 +4,7 @@
 <div id="hd"></div>
 <main><p id="cnt">불러오는 중…</p><div id="app"></div></main>
 <dialog id="cbd" class="cbd"></dialog>
-<script src="common.js"></script>
+<script src="common.js"></script><script src="anim.js"></script>
 <script>
 let OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
 const BA=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'],FRM=x=>`${(x/30).toFixed(2)}초`;
@@ -109,7 +109,7 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
 <div id="dr"></div><div id="chart"></div>
 <p class="note">사거리를 숫자로 입력하세요.</p></div>
 <div style="display:contents" id="gx"></div></div></section>
-<div id="ab" class="panel"></div>${ev.xp||mats?`<section class="panel"><h3>진화</h3><div class="row">${ev.xp?`XP ${n(ev.xp)} `:''}${mats}</div></section>`:''}`;
+<section class="panel" id="av"><div class="ph"><h2>움직임</h2><div class="seg" id="avm">${AVN.map((x,i)=>`<button type="button" data-av="${i}"${i===AV.a?' class="on"':''}>${x}</button>`).join('')}</div></div><div class="av-st"><canvas id="avc" width="720" height="400"></canvas><p class="av-msg" id="avmsg">불러오는 중…</p></div><div class="av-ctl"><button type="button" class="tab" id="avp">⏸ 멈춤</button><button type="button" class="tab" id="avn" title="한 프레임씩 넘기기">▶| 한 칸</button><select id="avsp" title="재생 속도"><option value="1">보통 속도</option><option value="0.5">느리게 ½</option><option value="0.25">아주 느리게 ¼</option></select><button type="button" class="tab" id="avs">PNG 저장</button><span class="av-f" id="avf"></span></div><p class="note">움직임 자료: battlecatsinfo</p></section><div id="ab" class="panel"></div>${ev.xp||mats?`<section class="panel"><h3>진화</h3><div class="row">${ev.xp?`XP ${n(ev.xp)} `:''}${mats}</div></section>`:''}`;
   $('#bs').oninput=e=>{B=+e.target.value;update()};$('#bn').onchange=e=>{B=Math.min(mb,Math.max(1,+e.target.value||1));update()};
   if(mp){$('#ps').oninput=e=>{P=+e.target.value;update()};$('#pn').onchange=e=>{P=Math.min(mp,Math.max(0,+e.target.value||0));update()}}
   document.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{UF=b.dataset.uf;update()});
@@ -128,8 +128,22 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
   document.querySelectorAll('.chip,.tc').forEach(c=>c.onclick=()=>{const e=c.dataset.e;EN.has(e)?EN.delete(e):EN.add(e);c.classList.toggle('on');update()});
   document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;update()});
   $('#fx').onchange=e=>{const x=e.target.dataset.fx;if(x==='STR')STR=e.target.checked;else FX[x]=e.target.checked;update()};
-  update()
+  avInit();update()
 }
+// 움직임 보기(anim.js). 패널이 화면에 보일 때 불러오고, 안 보이면 멈춤. AV.t는 다시 그릴 때(진화 바꿈) 이전 것을 끊는 표시
+const AVN=['이동','대기','공격','넉백'],AV={a:1,f:0,on:true,sp:1,U:null,t:0,vis:false,lt:0,acc:0};
+function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=null;AV.f=0;
+  const ui=()=>{$('#avp').textContent=AV.on?'⏸ 멈춤':'▶ 재생';if(AV.U)$('#avf').textContent=`${AV.f+1} / ${ANV.len(AV.U,AV.a)}`};
+  const dr=()=>{if(AV.U){ANV.draw(c,AV.U,AV.a,AV.f);ui()}};
+  const loop=t=>{if(tk!==AV.t||!c.isConnected)return;if(AV.on&&AV.vis&&AV.U){AV.acc+=Math.min(200,t-(AV.lt||t))*AV.sp;let s=0;while(AV.acc>=1000/30){AV.acc-=1000/30;s++}if(s){AV.f=(AV.f+s)%ANV.len(AV.U,AV.a);dr()}}AV.lt=t;requestAnimationFrame(loop)};
+  const go=()=>{if(AV.U||AV.ld===tk)return;AV.ld=tk;ANV.open(id,fi).then(U=>{if(tk!==AV.t)return;AV.U=U;m.hidden=true;dr()}).catch(()=>{if(tk!==AV.t)return;m.textContent='이 진화 단계는 움직임 자료가 없어요.';$('.av-ctl').hidden=true})};
+  new IntersectionObserver((es,o)=>{if(tk!==AV.t){o.disconnect();return}AV.vis=es[0].isIntersecting;if(AV.vis)go()},{rootMargin:'200px'}).observe(c);
+  $('#avm').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;AV.a=+b.dataset.av;AV.f=0;AV.acc=0;$('#avm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));dr()};
+  $('#avp').onclick=()=>{AV.on=!AV.on;ui()};
+  $('#avn').onclick=()=>{if(!AV.U)return;AV.on=false;AV.f=(AV.f+1)%ANV.len(AV.U,AV.a);dr()};
+  $('#avsp').value=String(AV.sp);$('#avsp').onchange=e=>AV.sp=+e.target.value;
+  $('#avs').onclick=()=>{if(!AV.U)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`nyanko-${u.id}-${k}진-${AVN[AV.a]}-${AV.f+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+  ui();requestAnimationFrame(loop)}
 function update(){
   CBT=cbTotals(cbActive(),CBL,u.id);ST.CB=CBT;G=derive(u,k,f,ST);ORBQ=orbEquipped();ORBN=ORBQ.filter(r=>!(r.c===18&&!K18));orbRows();
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;

@@ -29,6 +29,8 @@
 | `growth.html`, `deck.html` | 육성 가이드, 범용덱 보기(방문자용). `gdPage()`가 `data/guides.json`의 해당 페이지를 그림. 덱의 🔄 카드는 누르면 대체 캐릭터로 바뀜 |
 | `ranking.html` | 기타순위표. 탭 2개: **추천 순위**(guides.json의 `picks`, 기본) / **수치 순위**(`?c=키`로 바로 열림: 체력/공격력/DPS/사거리/이동속도/히트백/재생산/공격 주기/코스트, 등급 필터, TOP 30/100/전체). 설정: **진화**(최종/1/2/3진, 그 진화가 없는 유닛은 그 아래 가장 높은 진화로 남김(예: 3진 선택 시 2진까지만 있는 유닛은 2진), 줄에 '○진' 표시, `&e=`), **본능**(미적용/본능/본능+초본능 최대, `derive()` 사용, `&t=`), **레벨**(기본 최대/최대(플러스 포함)/직접 입력 — 유닛 최대를 넘으면 최대, `rkLv`, `&lv=m` 또는 숫자). 기본값은 최종·본능 미적용·기본 최대 |
 | `guide-edit.html?p=growth\|deck\|picks` | 가이드 편집(사이트 주인 전용, 메뉴에 링크 없음). 섹션·묶음·덱 칸 추가/수정/순서/삭제, 끌어서 옮기기, 선택 후 앞뒤 이동·빼기·**진화 단계 바꾸기**, 유닛 추가(모든 등급, 진화 단계별 검색), 묶음에 속성 아이콘·냥콤보 지정. **＋ 냥콤보로 묶음**(냥콤보 이름·효과·유닛 이름으로 검색 → 여러 개 골라 **한 묶음**으로 생성, 고른 냥콤보와 멤버가 겹치는 냥콤보를 '함께'로 추천, `ecbpick`), ✏️에서 냥콤보 지정 시 빠진 멤버 자동 추가(체크박스, `ecbx`). 멤버는 냥콤보에 필요한 진화 단계로 넣음(최종 진화면 숫자만). 여러 냥콤보에 같은 유닛이 있으면 더 높은 진화 하나로 합치고(`ecbu`), 묶음에 낮은 진화로 들어가 있으면 올려 줌. 티어 편집과 같은 토큰으로 `data/guides.json` 저장, 임시 보관 `nyk_gdraft` |
+| (unit.html) 움직임 | 스펙 패널 아래 **움직임** 패널(`#av`, CSS 접두어 `av-`): 이동/대기/공격/넉백 선택, 멈춤·한 칸·속도(1, ½, ¼)·PNG 저장(투명 배경). 패널이 화면에 보일 때만 불러오고(IntersectionObserver) 안 보이면 멈춤. 코드는 unit.html의 `AVN AV avInit` + **`anim.js`** |
+| `anim.js` | 움직임 재생기(전역 `ANV` 하나: `open(id,형태0부터)`, `draw(canvas,U,동작,프레임)`, `len`). 자료는 저장소에 넣지 않고 **battlecatsinfo/img를 그때그때 불러옴**(`raw.githubusercontent.com/battlecatsinfo/img/master/u/{id}/a`와 `c{형태}.png`, CORS 허용). 계산은 battlecatsinfo `anim.min.js`(BCU 이식)와 같게: 부품 트리·z 순서·ease 0~4(3은 라그랑주)·반복(loop)·glow 1=lighter 2=multiply. 화면 맞춤은 이동·대기·넉백의 몸 크기 기준(공격 이펙트는 넘쳐도 잘림), 바닥은 캔버스 아래 |
 | `common.js` | 공통 함수: `$ esc n`, `load()`(units.json), `stats()`(레벨별 체력·공격력·DPS, 보물 2.5배 포함), `derive()`(본능·콤보 반영), `mkctx/ehit/dps`(대항·크리·파동·열파·폭파 기대 DPS), `header()`, `attachSuggest()`(검색 자동완성), 아이콘 매핑 `ICON ICONID TXT SPID`. 뒤쪽에 공용 도구: `uimg(u,t,k)`(아이콘, 없는 그림은 다른 진화로 대체), 티어 `getTiers`, 가이드 `getG gdPage gdRender gdCard gid gfk`, GitHub 저장 `GH`(토큰·put·raw·설정 안내문), 끌어서 옮기기 `ZD(root,{onDrop,onTap})`. `load()`는 한 페이지에서 units.json을 한 번만 받음 |
 | `style.css` | 전체 스타일(한 파일) |
 | `data/units.json` | 유닛 888종 배열 |
@@ -94,6 +96,7 @@
 - 2026-12-07: 어두운 테마 추가(헤더 🌙/☀️ 버튼, 기기 설정 따라 자동). 클로드 작업 환경에서 화면 캡처 확인을 못 해서 사용자가 휴대폰으로 확인 필요
 - 2026-12-07: 유닛 상세 본능에 필요 NP 표시(레벨까지 누적·최대·합계). 누적값을 또 더하던 버그 수정(버베나 총 1,470 확인)
 - 2026-12-07: 추천 본능 기능 추가(유닛 상세에서 사이트 주인이 ☆로 고르고 저장 → 방문자에게 '추천' 표시)
+- 2026-12-07: **유닛 상세 움직임 뷰어** 추가(`anim.js` + unit.html `#av`). battlecatsinfo/img의 `a`·`c{형태}.png`를 바로 불러와 canvas로 재생. 헤드리스 크롬으로 #0, #25(1~3진), #196 4진, #517, #640 렌더링·진화 전환·PNG 저장 확인. 형식 메모: `a`=[진화][imgcut, mamodel, 이동, 대기, 공격, 넉백], 3진 이후 일부는 model2/animation2(같은 방식으로 읽힘), mamodel 끝에 단위 `1000,3600,255|1000` 줄과 기준점(confs) 줄
 - 2026-12-06: 아이콘이 없던 고대의 알 유닛 26종의 1·2진 52장에 알 그림을 채움 → 모든 형태에 아이콘 있음
 
 ## 새 버전 반영 방법 (battlecatsinfo 기준)
@@ -103,7 +106,7 @@ battlecatsinfo가 갱신되면(`data/config.json`의 `japan`/`taiwan` 버전, �
 - 원본 위치: 데이터 저장소 `data/`(cat.tsv 유닛 정보, catstat.tsv 형태별 수치, tcat.tsv 이름 jp/tw/en/kr, combos.tsv 냥콤보, pools.json 가챠·배너 링크). 수치 계산식은 그 저장소의 `template/js/unit.mjs` 참고.
 
 ## 남은 작업
-- [ ] **유닛 상세에 애니메이션 뷰어**(사용자 요청 2026-12-07, 다음 대화에서). 조사 결과: battlecatsinfo/img 저장소에 유닛마다 `u/{id}/a`(JSON 파일, 약 250KB)와 `u/{id}/c{형태}.png`(그림 조각 시트)가 있음. `a`는 진화 단계별 배열이고 각 단계는 문자열 6개 `[imgcut, mamodel, 이동, 대기, 공격, 넉백]`(게임 원본 형식, 4진은 model2/animation2 형식). 재생기는 직접 만들어야 함(imgcut으로 조각 자르기 → mamodel 부품 트리 → maanim 키프레임 보간 → canvas). 참고 구현: battlecatsinfo `template/js/anim.min.js`(MIT, 압축됨)·Battle Cats Ultimate. 파일 용량이 커서(유닛당 수백 KB, 전체 수백 MB) 저장소에 넣기보다 battlecatsinfo 쪽 파일을 그때그때 불러오는 방식을 먼저 검토할 것. 디자인은 A안 테마에 맞추고, 동작 선택(이동/대기/공격/넉백)·PNG 저장 정도
+- [ ] 움직임 뷰어 다음 단계(원하면): GIF/동영상 저장, 프레임 슬라이더, 적 유닛. battlecatsinfo가 안 열리는 경우를 대비해 자주 보는 유닛만 저장소에 복사하는 방안
 - [ ] battlecatsinfo → 사이트 units.json 형식 변환기 만들기(새 유닛 추가용)
 - [ ] 티어표 시리즈 배너는 사용자가 나중에 직접 넣음
 - [ ] 공격 주기(`attackCycleFrames`)가 battlecatsinfo `attack_frequency`와 다른 형태 19개(#13, #26, #35 등). 어느 쪽이 맞는지 확인 필요
