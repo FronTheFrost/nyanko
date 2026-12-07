@@ -6,7 +6,7 @@
 <dialog id="cbd" class="cbd"></dialog>
 <script src="common.js"></script><script src="anim.js"></script>
 <script>
-let CDON=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
+let CDON=false,COSTON=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
 const BA=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'],FRM=x=>`${(x/30).toFixed(2)}초`;
 const pad=id=>String(id).padStart(3,'0');
 const img=(src,t,fb)=>`<div class="pt">${t}<img src="${src}" ${fb?`data-f="${fb}" `:''}alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()"></div>`;
@@ -148,9 +148,13 @@ function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=
 // 누르면 재생산에 반영(CDON), 다시 누르면 뺌. 계산은 battlecatsinfo와 같게 cd − floor(cd×v/100), 게임에선 2번 생산에 1번 적용
 function cdRow(kv2){const own=G.ab.find(a=>a.key==='production_speed')?.production_percent||0,orb=ORBQ.find(r=>r.c===19)?.v[0]||0,v=Math.max(own,orb);
   if(!v)return kv2('재생산',tm(G.cd));
-  const b=`<button type="button" class="ocd${CDON?' on':''}" title="생산 시간 단축 −${v}% ${CDON?'빼기':'반영'}"><img src="img/i/${ICON.production_speed}.png" alt="생산 시간 단축"></button>`;
+  const b=`<button type="button" class="ocd${CDON?' on':''}" data-t="cd" title="생산 시간 단축 −${v}% ${CDON?'빼기':'반영'}"><img src="img/i/${ICON.production_speed}.png" alt="생산 시간 단축"></button>`;
   return kv2('재생산'+b,tm(CDON?G.cd-Math.floor(G.cd*v/100):G.cd),CDON?`생산 시간 단축 −${v}% 반영 · 2번 생산에 1번 (원래 ${tm(G.cd)})`:`아이콘을 누르면 생산 시간 단축 −${v}% 반영`)}
-document.addEventListener('click',e=>{if(!e.target.closest('.ocd'))return;CDON=!CDON;update()});
+// 코스트 옆 '생산 코스트 할인'(짝수번째 생산만 할인) 효과 아이콘: 본능 구슬 칸에서 그 구슬(내용 22)을 골랐을 때만 보임. 본능 '생산 코스트 다운'(talent 25)은 항상 깎이는 값이라 derive()에서 이미 반영
+function costRow(kv2){const v=ORBQ.find(r=>r.c===22)?.v[0]||0;if(!v)return kv2('코스트',n(G.cost)+'원');
+  const b=`<button type="button" class="ocd${COSTON?' on':''}" data-t="cost" title="생산 코스트 할인 −${v}% ${COSTON?'빼기':'반영'}"><img src="img/i/${ICONID[25]}.png" alt="생산 코스트 할인"></button>`;
+  return kv2('코스트'+b,n(COSTON?Math.floor(G.cost*(100-v)/100+1e-9):G.cost)+'원',COSTON?`생산 코스트 할인 −${v}% 반영 · 2번 생산에 1번 (원래 ${n(G.cost)}원)`:`아이콘을 누르면 생산 코스트 할인 −${v}% 반영`)}
+document.addEventListener('click',e=>{const b=e.target.closest('.ocd');if(!b)return;if(b.dataset.t==='cost')COSTON=!COSTON;else CDON=!CDON;update()});
 function update(){
   CBT=cbTotals(cbActive(),CBL,u.id);ST.CB=CBT;G=derive(u,k,f,ST);ORBQ=orbEquipped();ORBN=ORBQ.filter(r=>!(r.c===18&&!K18));orbRows();
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;
@@ -179,7 +183,7 @@ function update(){
   const kv2=(l,v,s)=>`<div class="kv"><div class="kl">${l}</div><div class="kn">${v}</div>${s?`<div class="ks">${s}</div>`:''}</div>`;
   $('#gx').innerHTML=`<div class="kv"><div class="kl">공격 주기</div><div class="kn">${tm(G.cyc)}</div><div class="lg"><span class="d a"></span>선딜 <b>${tm(s1)}</b><span class="d b"></span>후딜 <b>${tm(G.bk)}</b><span class="d c"></span>공격 간격 <b>${tm(G.tba)}</b></div><div class="tl"><i class="a" style="width:${w(s1)}%"></i><i class="b" style="width:${w(s2)}%"></i><i class="c" style="width:${w(s3)}%"></i>${fs.map(x=>`<u style="left:${w(x)}%">▼</u>`).join('')}</div></div>`
    +`<div class="kv"><div class="kl">사거리</div><div class="rl2"><span>인식</span><b>${f.recognitionRange}</b></div>${f.actualRanges.map(r=>`<div class="rl2"><span>${r.hit}타</span><b>${r.minimum}~${r.maximum}</b></div>`).join('')}</div>`
-   +kv2('이동속도',G.spd)+cdRow(kv2)+kv2('코스트',n(G.cost)+'원',o22?`구슬 할인 시 ${n(Math.floor(G.cost*(100-o22.v[0])/100+1e-9))}원`:'');
+   +kv2('이동속도',G.spd)+cdRow(kv2)+costRow(kv2);
   const fxs=[['critical','크리티컬'],['savage_blow','혼신의 일격'],['wave','파동'],['mini_wave','소파동'],['surge','열파'],['mini_surge','소열파'],['explosion','폭파']].filter(([x])=>A(x));
   const st=A('strengthen');
   $('#fx').innerHTML=fxs.map(([x,l])=>`<label><input type="checkbox" data-fx="${x}" ${FX[x]?'checked':''}> ${l}</label>`).join('')+(st?`<label><input type="checkbox" data-fx="STR" ${STR?'checked':''}> 공격력 업 (체력 ${st.threshold_percent}% 이하)</label>`:'');
