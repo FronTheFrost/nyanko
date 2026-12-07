@@ -486,3 +486,10 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* 노랑으로 채운 것 위 글자는 항상 진한 먹색 */
 [data-theme=dark] .seg .on,[data-theme=dark] .rk-cats button.on,[data-theme=dark] .te-pri,[data-theme=dark] .ctl .tab.on,[data-theme=dark] .tab.on,[data-theme=dark] .chip.on,[data-theme=dark] .fs .on,[data-theme=dark] .fr1.on,[data-theme=dark] .fi.on,[data-theme=dark] .tag.r,[data-theme=dark] #app .ft.on,[data-theme=dark] .gd-rk.m1{color:#1d1d1b!important}
 [data-theme=dark] .ge-cbt em,[data-theme=dark] .tr-agg .tr-sn,[data-theme=dark] .tr-agg .tr-sn small{color:#1d1d1b}
+/* unit.html 본능 필요 NP (2026-12-07) */
+.tnp{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:13px;color:var(--mu)}
+.tnp b{color:var(--tx);font-size:14px;font-variant-numeric:tabular-nums}
+.tnps{justify-content:flex-end;margin:10px 2px 2px;font-size:14px}.tnps b{font-size:18px}
+.tnpd{flex-basis:100%;text-align:right;font-size:12px}
+.npb{font-style:normal;font-weight:900;font-size:11px;letter-spacing:.02em;background:var(--ac);color:#1d1d1b;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;line-height:1.5}
+[data-theme=dark] .npb{border-color:#1d1d1b}

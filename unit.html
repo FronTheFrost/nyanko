@@ -80,14 +80,14 @@ function setForm(key,b,p){k=key;f=u.forms[k];const mb=f.maxBaseLevel||1,mp=f.max
 function build(){
   const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,ev=f.evolution||{},tl=+k>=3?(u.talents||[]):[],hasU=tl.some(t=>t.kind==='ultra');
   const mats=(ev.materials||[]).map(m=>`<span class="tag">${esc(m.name||'#'+m.itemId)} ×${m.quantity??1}</span>`).join('');
-  const trow=t=>{const ti=tIcon(t);return`<div class="row tr" data-k="${tkey(t)}" data-u="${t.kind==='ultra'?1:0}"><div class="trh">${img(ti[0],'',ti[1]).replace('class="pt"','class="pt sm"')}<b>${esc(t.label)}</b>${t.kind==='ultra'?' <span class="tag r">초본능</span>':''}<span class="tv"></span></div><input type="range" min="0" max="${t.maxLevel}" value="${ST.TL[tkey(t)]??t.maxLevel}"></div>`};
+  const trow=t=>{const ti=tIcon(t);return`<div class="row tr" data-k="${tkey(t)}" data-u="${t.kind==='ultra'?1:0}" data-np="${(t.levels||[]).reduce((a,l)=>(a.push((a.at(-1)||0)+(l.level?l.cumulativeNp||0:0)),a),[]).join(',')}"><div class="trh">${img(ti[0],'',ti[1]).replace('class="pt"','class="pt sm"')}<b>${esc(t.label)}</b>${t.kind==='ultra'?' <span class="tag r">초본능</span>':''}<span class="tv"></span></div><input type="range" min="0" max="${t.maxLevel}" value="${ST.TL[tkey(t)]??t.maxLevel}"><div class="tnp"></div></div>`};
   const tc=x=>`<button class="tc${EN.has(x)?' on':''}" data-e="${x}" title="${TR[x]}" style="background:${TC[x][1]}">${TC[x][0]}<img src="img/i/${ICONID[TTID[x]]}.png" alt="" onerror="this.remove()"></button>`;
   const SPT={colossus:'초생',behemoth:'초수',sage:'초현',villain:'괴',witch:'마',eva:'사'};
   const spc=x=>`<button class="tc sp${EN.has(x)?' on':''}" data-e="${x}" title="${SP[x][0]}" style="background:#4a5568">${SPT[x]}<img src="img/i/${SPID[x]}.png" alt="" onerror="this.remove()"></button>`;
   const chip=(x,l)=>`<button class="chip${EN.has(x)?' on':''}" data-e="${x}">${esc(l)}</button>`;
   document.title=`${f.name} · 냥코연구소`;
   const keys=Object.keys(u.forms);
-  $('#app').innerHTML=`<div class="setrows">${tl.length?`<details class="dt" id="dtl"${OP.tl?' open':''}><summary>본능 <span id="tls"></span></summary><div class="ml"><label><input type="checkbox" id="tn" ${ST.TN?'checked':''}> 본능 적용</label>${hasU?`<label><input type="checkbox" id="tu" ${ST.TU?'checked':''}> 초본능 적용</label>`:''}</div>${tl.map(trow).join('')}</details>`:''}${obHtml()}${cbHtml()}<details class="dt" id="den"${OP.en?' open':''}><summary>대항 속성 <span id="ens"></span></summary><div class="chips">${BA.map(tc).join('')}</div><div class="sub2">특수 속성</div><div class="chips">${Object.keys(SP).map(spc).join('')}</div></details></div>
+  $('#app').innerHTML=`<div class="setrows">${tl.length?`<details class="dt" id="dtl"${OP.tl?' open':''}><summary>본능 <span id="tls"></span></summary><div class="ml"><label><input type="checkbox" id="tn" ${ST.TN?'checked':''}> 본능 적용</label>${hasU?`<label><input type="checkbox" id="tu" ${ST.TU?'checked':''}> 초본능 적용</label>`:''}</div>${tl.map(trow).join('')}<div class="tnp tnps" id="tnps"></div></details>`:''}${obHtml()}${cbHtml()}<details class="dt" id="den"${OP.en?' open':''}><summary>대항 속성 <span id="ens"></span></summary><div class="chips">${BA.map(tc).join('')}</div><div class="sub2">특수 속성</div><div class="chips">${Object.keys(SP).map(spc).join('')}</div></details></div>
 <div class="ftabs">${keys.map(x=>`<button class="ft${x===k?' on':''}" data-k="${x}"><span class="pt">${u.id}<img src="img/u/${u.id}/${x-1}.png" alt="" onerror="this.remove()"></span><b>${x}진</b></button>`).join('')}</div>
 <section class="hero"><div class="hp">${img(`img/u/${u.id}/${k-1}.png`,u.id)}</div><div class="hi"><div class="uc">No.${pad(u.id)} · ${k}진</div><div class="hn"><h1>${esc(f.name)}</h1><span id="tg"></span></div><p class="ds">${esc(f.description).replace(/\n/g,'<br>')}</p><div class="hk" id="hk"></div>
 <div class="lvb"><div class="lvh"><span>현재 레벨</span><b id="lvbig"></b><span class="mx">MAX Lv.${mb}${mp?'+'+mp:''}</span></div>
@@ -159,7 +159,10 @@ function update(){
    +(imm.length?`<h3>무효</h3><div class="ic">${imm.map(ic).join('')}</div>`:'')+(res.length?`<h3>내성</h3><div class="ic">${res.map(ic).join('')}</div>`:'');
   document.querySelectorAll('.tc').forEach(b=>b.classList.toggle('mine',G.tr.includes(b.dataset.e)));
   document.querySelectorAll('.tr').forEach(r=>{const on=r.dataset.u==='1'?ST.TU:ST.TN,i=r.querySelector('input');
-    r.classList.toggle('off',!on);i.disabled=!on;r.querySelector('.tv').textContent=`Lv ${i.value} / ${i.max}`});
+    r.classList.toggle('off',!on);i.disabled=!on;r.querySelector('.tv').textContent=`Lv ${i.value} / ${i.max}`;
+    const c=r.dataset.np.split(',').map(Number),v=c[+i.value]||0;r._np=[on?v:0,c.at(-1)||0,r.dataset.u];r.querySelector('.tnp').innerHTML=`<i class="npb">NP</i> Lv ${i.value}까지 <b>${n(v)}</b> <small>· 최대 ${n(c.at(-1)||0)}</small>`});
+  if($('#tnps')){const rs=[...document.querySelectorAll('.tr')],sm=u=>rs.filter(r=>r._np[2]===u).reduce((a,r)=>[a[0]+r._np[0],a[1]+r._np[1]],[0,0]),A=sm('0'),B=sm('1'),hu=rs.some(r=>r.dataset.u==='1');
+    $('#tnps').innerHTML=`<i class="npb">NP</i> 합계 <b>${n(A[0]+B[0])}</b> <small>· 최대 ${n(A[1]+B[1])}</small>${hu?`<div class="tnpd">본능 ${n(A[0])} / ${n(A[1])} · 초본능 ${n(B[0])} / ${n(B[1])}</div>`:''}`}
   $('#cbs').textContent=cbSum();
   if($('#tls'))$('#tls').textContent=ST.TN||ST.TU?'· '+[ST.TN&&'본능',ST.TU&&'초본능'].filter(Boolean).join('+')+' 적용':'';
   $('#ens').textContent=EN.size?'· '+[...EN].map(x=>TR[x]||SP[x][0]).join(', '):'';
