@@ -5,7 +5,7 @@
 {"key":"dragon","name":"초파괴 대제 드래곤 엠퍼러스","banner":"img/banner/dragon.png","tiers":{"SSS":[],"SS":[],"S":[],"A":[85,861,450],"B":[620,660],"C":[84,86,87,177,396,505,760],"D":[83]},"pool":[]},
 {"key":"souls","name":"초고대 전설의 용사 울트라 소울즈","banner":"img/banner/souls.jpeg?v=mxd4buec","tiers":{"SSS":[],"SS":[138,137,692],"S":[633,877],"A":[135,322],"B":[525,451],"C":[136,134,203,769],"D":[]},"pool":[]},
 {"key":"heroes","name":"진격의 영웅 다크 히어로즈","banner":"img/banner/heroes.jpeg?v=mxd4fjag","tiers":{"SSS":[],"SS":[261,431],"S":[196,212,226,533],"A":[195,698],"B":[194,481],"C":[634,774],"D":[]},"pool":[]},
-{"key":"zeus","name":"궁극강림 기간트 제우스","banner":"img/banner/zeus.png","tiers":{"SSS":[],"SS":[439,534],"S":[259,811],"A":[258,272],"B":[316,493],"C":[257,271,642,723],"D":[]},"pool":[]},
+{"key":"zeus","name":"궁극강림 기간트 제우스","banner":"img/banner/zeus.jpeg?v=mxd4fsmm","tiers":{"SSS":[],"SS":[439,534],"S":[259,811],"A":[258,272],"B":[316,493],"C":[257,271,642,723],"D":[]},"pool":[]},
 {"key":"iron","name":"강철군대 아이언워즈","banner":"img/banner/iron.png","tiers":{"SSS":[],"SS":[632],"S":[],"A":[594],"B":[304,305,417,715,463],"C":[306,355,674],"D":[799]},"pool":[]},
 {"key":"pixies","name":"대정령 엘리멘탈 픽시즈","banner":"img/banner/pixies.png","tiers":{"SSS":[],"SS":[],"S":[],"A":[401,631],"B":[359,360,569,478],"C":[361,655,719],"D":[817]},"pool":[]},
 {"key":"sweet","name":"발차기공주 돌격대","banner":"img/banner/sweet.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[337],"D":[66,161,485,530]},"pool":[]},
