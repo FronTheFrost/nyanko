@@ -1,4 +1,9 @@
 const $=s=>document.querySelector(s);
+/* 테마(밝게/어둡게): 저장값 nyk_theme, 없으면 기기 설정을 따름 */
+const thmGet=()=>{try{const t=localStorage.getItem('nyk_theme');if(t==='dark'||t==='light')return t}catch(e){}return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'};
+const thmSet=t=>{document.documentElement.dataset.theme=t;document.querySelectorAll('.thm').forEach(b=>{b.textContent=t==='dark'?'☀️':'🌙';b.title=t==='dark'?'밝은 화면으로':'어두운 화면으로'})};
+const thmTog=()=>{const t=thmGet()==='dark'?'light':'dark';try{localStorage.setItem('nyk_theme',t)}catch(e){}thmSet(t)};
+thmSet(thmGet());
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const n=v=>Math.round(v).toLocaleString('ko-KR');
 const TR={red:'빨간 적',floating:'떠있는 적',black:'검은 적',metal:'메탈',angel:'천사',alien:'에일리언',zombie:'좀비',relic:'고대종',aku:'악마',traitless:'무속성',witch:'마녀',eva:'사도'};
@@ -114,7 +119,7 @@ function det(a,P,cb){if(a.txt)return a.txt;const x=[],ch=a.chance??a.dodge_chanc
   else{const m=SM[a.key]??a.damage_multiplier??(a.boost_percent?1+a.boost_percent/100:a.attack_to_percent?a.attack_to_percent/100:0);if(m)x.push(`${+(+m).toFixed(2)}배`)}
   if(a.level>0&&/wave|surge/.test(a.key))x.push(`Lv.${a.level}`);
   if(/surge|explosion/.test(a.key)&&a.anchor!=null)x.push('생성 '+(a.span>0?`${a.anchor}~${a.anchor+a.span}`:a.anchor));return x.join(' · ')}
-const header=q=>`<header><div class="bar"><a class="brand" href="index.html">냥코<span>연구소</span></a><form class="sf" action="index.html"><input name="q" type="search" value="${esc(q||'')}" placeholder="유닛 이름 검색" autocomplete="off"></form></div></header>`;
+const header=q=>`<header><div class="bar"><a class="brand" href="index.html">냥코<span>연구소</span></a><form class="sf" action="index.html"><input name="q" type="search" value="${esc(q||'')}" placeholder="유닛 이름 검색" autocomplete="off"></form><button type="button" class="thm" onclick="thmTog()" title="${thmGet()==='dark'?'밝은 화면으로':'어두운 화면으로'}">${thmGet()==='dark'?'☀️':'🌙'}</button></div></header>`;
 const TXT={multi_hit:'연',boss_wave_immune:'보',limited_attacks:'1',texp:'폭'};
 const SPID={colossus:324,behemoth:325,sage:326,villain:384,witch:327,eva:328};
 

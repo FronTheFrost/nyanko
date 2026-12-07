@@ -454,3 +454,35 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* ranking.html 수치 순위 설정 */
 .rk-set label{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
 .rk-set input[type=number]{width:72px}
+/* 헤더의 테마 버튼(🌙/☀️) */
+.thm{flex:none;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid var(--ink);font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+
+/* =====================================================================
+   어두운 테마 (2026-12-07): A안을 그대로 밤 버전으로. 먹색 바탕 + 노랑
+   남색/주황 쓰지 않음. --ink 는 여기선 '선 색', 노랑 위 글자는 #1d1d1b 고정
+   ===================================================================== */
+:root[data-theme=dark]{--bg:#161512;--card:#211f1b;--card2:#211f1b;--line:#3a362e;--tx:#F3EEE2;--mu:#a9a291;--ac:#FFD43B;--ac2:#FFD43B;--ink:#6b6455;--well:#1b1a16;color-scheme:dark}
+[data-theme=dark] header{background:#1d1b17}
+[data-theme=dark] .brand span,[data-theme=dark] .logo span{color:var(--ac);background:none}
+:where([data-theme=dark]) input,:where([data-theme=dark]) select,:where([data-theme=dark]) button{background:var(--card)}
+[data-theme=dark] .chipb,[data-theme=dark] .rk-cats button{background:var(--card)}
+[data-theme=dark] .panel,[data-theme=dark] .hero,[data-theme=dark] .fp,[data-theme=dark] .c,[data-theme=dark] .row,[data-theme=dark] .cbr,[data-theme=dark] .obs,[data-theme=dark] .gd-s,[data-theme=dark] .tr-s,[data-theme=dark] .ge-s,[data-theme=dark] .rk-list,[data-theme=dark] .tw,[data-theme=dark] #app .setrows,[data-theme=dark] #app .hero,[data-theme=dark] #app .panel,[data-theme=dark] .te-bar,[data-theme=dark] .te-add,[data-theme=dark] .te-msg,[data-theme=dark] .te-dlg,
+[data-theme=dark] .dt,[data-theme=dark] #app .dt,[data-theme=dark] .kv,[data-theme=dark] #app .kv,[data-theme=dark] .ab,[data-theme=dark] #app .ab,[data-theme=dark] .pn,[data-theme=dark] #app .pn,
+[data-theme=dark] #app .ft,[data-theme=dark] .te-r.pool,[data-theme=dark] .te-act,[data-theme=dark] .ge-cb{background:var(--card)}
+[data-theme=dark] .c:hover,[data-theme=dark] .c:active,[data-theme=dark] .ge-cb:hover{background:#2b2717}
+[data-theme=dark] #app .hp{background:#2b2717}
+[data-theme=dark] #app .ft.on{background:var(--ac)}
+[data-theme=dark] #app .hp .pt{background:var(--well)}
+[data-theme=dark] #app #lvbig{color:var(--tx)}
+[data-theme=dark] #app .kv .kl::before{background:#5e584a}
+[data-theme=dark] .te-c.sel,[data-theme=dark] .ge-cb.on{background:#3a3214}
+[data-theme=dark] #app .hk-t{background:#000}
+[data-theme=dark] #app .hk-a i{background:#3a3214;color:var(--tx)}
+[data-theme=dark] .gd-rk{background:#000}
+[data-theme=dark] .rk-n.m1{color:#FFD43B}[data-theme=dark] .rk-n.m2{color:#cfd4da}[data-theme=dark] .rk-n.m3{color:#e6b48a}
+[data-theme=dark] tbody tr:hover td{background:rgba(255,212,59,.08)}
+[data-theme=dark] .sg a:hover{background:rgba(255,212,59,.1)}
+[data-theme=dark] .te-bar .te-st.dirty{color:#f59e0b}
+/* 노랑으로 채운 것 위 글자는 항상 진한 먹색 */
+[data-theme=dark] .seg .on,[data-theme=dark] .rk-cats button.on,[data-theme=dark] .te-pri,[data-theme=dark] .ctl .tab.on,[data-theme=dark] .tab.on,[data-theme=dark] .chip.on,[data-theme=dark] .fs .on,[data-theme=dark] .fr1.on,[data-theme=dark] .fi.on,[data-theme=dark] .tag.r,[data-theme=dark] #app .ft.on,[data-theme=dark] .gd-rk.m1{color:#1d1d1b!important}
+[data-theme=dark] .ge-cbt em,[data-theme=dark] .tr-agg .tr-sn,[data-theme=dark] .tr-agg .tr-sn small{color:#1d1d1b}
