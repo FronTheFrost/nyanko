@@ -7,7 +7,7 @@
 {"key":"heroes","name":"진격의 영웅 다크 히어로즈","banner":"img/banner/heroes.jpeg?v=mxd4fjag","tiers":{"SSS":[],"SS":[261,431],"S":[196,212,226,533],"A":[195,698],"B":[194,481],"C":[634,774],"D":[]},"pool":[]},
 {"key":"zeus","name":"궁극강림 기간트 제우스","banner":"img/banner/zeus.jpeg?v=mxd4fsmm","tiers":{"SSS":[],"SS":[439,534],"S":[259,811],"A":[258,272],"B":[316,493],"C":[257,271,642,723],"D":[]},"pool":[]},
 {"key":"iron","name":"강철군대 아이언워즈","banner":"img/banner/iron.jpeg?v=mxd4g2rq","tiers":{"SSS":[],"SS":[632],"S":[],"A":[594],"B":[304,305,417,715,463],"C":[306,355,674],"D":[799]},"pool":[]},
-{"key":"pixies","name":"대정령 엘리멘탈 픽시즈","banner":"img/banner/pixies.png","tiers":{"SSS":[],"SS":[],"S":[],"A":[401,631],"B":[359,360,569,478],"C":[361,655,719],"D":[817]},"pool":[]},
+{"key":"pixies","name":"대정령 엘리멘탈 픽시즈","banner":"img/banner/pixies.jpeg?v=mxd4gdp1","tiers":{"SSS":[],"SS":[],"S":[],"A":[401,631],"B":[359,360,569,478],"C":[361,655,719],"D":[817]},"pool":[]},
 {"key":"sweet","name":"발차기공주 돌격대","banner":"img/banner/sweet.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[337],"D":[66,161,485,530]},"pool":[]},
 {"key":"merc","name":"메르크 스토리아","banner":"img/banner/merc.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[187,345,506],"B":[119],"C":[185,188,768],"D":[186,346]},"pool":[]},
 {"key":"mambo","name":"살아남아라! 개복치","banner":"img/banner/mambo.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[174]},"pool":[]},
