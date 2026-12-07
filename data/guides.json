@@ -1,4 +1,4 @@
-{"updated":"2026-12-06","pages":{
+{"updated":"2026-12-07","pages":{
 "growth":{"title":"육성 가이드","desc":"필수 4단 진화, 초본능 추천 캐릭터 및 유용한 냥콤보 모음입니다.","sections":[
 {"type":"rank","title":"추천 4단 진화 Top 10","groups":[{"ids":[137,159,76,138,397,196,75,212,496,73]}]},
 {"type":"rank","title":"추천 초본능 Top 5","groups":[{"ids":[358,534,261,351,336]}]},
@@ -12,7 +12,7 @@
 "picks":{"title":"기타순위표","desc":"속성별 추천 딜러와 속공, 범용 캐릭터 순위표입니다.","sections":[
 {"type":"group","title":"속성별 추천 딜러 Top 5","groups":[{"trait":"red","ids":[76,731,414,283,449]},{"trait":"floating","ids":[362,881,731,649,75]},{"trait":"black","ids":[731,351,607,71,649]},{"trait":"metal","ids":[810,138,544,57,358]},{"trait":"angel","ids":[159,731,291,840,488]},{"trait":"alien","ids":[731,351,196,881,259]},{"trait":"zombie","ids":[731,336,261,810,806]},{"trait":"relic","ids":[362,731,336,196,533]},{"trait":"aku","ids":[261,749,731,810,746]},{"trait":"traitless","ids":[441,466,746,226,333]}]},
 {"type":"rank","title":"⚡ 속공 캐릭터 랭킹 Top 8","groups":[{"ids":[25,95,692,811,284,71,749,515]}]},
-{"type":"rank","title":"🔥 범용 양산딜러 Top 4","groups":[{"ids":[137,32,658,527]}]},
+{"type":"rank","title":"🔥 범용 양산딜러 Top 4","groups":[{"ids":[32,137,658,527]}]},
 {"type":"rank","title":"🛡️ 범용 고기방패 Top 4","groups":[{"ids":[200,37,148,92]}]},
 {"type":"group","title":"🎯 속성별 추천 고기방패","groups":[{"trait":"red","ids":[819]},{"trait":"floating","ids":[819]},{"trait":"black","ids":[67]},{"trait":"metal","ids":[452]},{"trait":"angel","ids":[148]},{"trait":"alien","ids":[376]},{"trait":"zombie","ids":[523]},{"trait":"relic","ids":[718]},{"trait":"aku","ids":[718]},{"trait":"traitless","ids":[636]}]}
 ]}
