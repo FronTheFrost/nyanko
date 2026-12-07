@@ -103,6 +103,7 @@ battlecatsinfo가 갱신되면(`data/config.json`의 `japan`/`taiwan` 버전, �
 - 원본 위치: 데이터 저장소 `data/`(cat.tsv 유닛 정보, catstat.tsv 형태별 수치, tcat.tsv 이름 jp/tw/en/kr, combos.tsv 냥콤보, pools.json 가챠·배너 링크). 수치 계산식은 그 저장소의 `template/js/unit.mjs` 참고.
 
 ## 남은 작업
+- [ ] **유닛 상세에 애니메이션 뷰어**(사용자 요청 2026-12-07, 다음 대화에서). 조사 결과: battlecatsinfo/img 저장소에 유닛마다 `u/{id}/a`(JSON 파일, 약 250KB)와 `u/{id}/c{형태}.png`(그림 조각 시트)가 있음. `a`는 진화 단계별 배열이고 각 단계는 문자열 6개 `[imgcut, mamodel, 이동, 대기, 공격, 넉백]`(게임 원본 형식, 4진은 model2/animation2 형식). 재생기는 직접 만들어야 함(imgcut으로 조각 자르기 → mamodel 부품 트리 → maanim 키프레임 보간 → canvas). 참고 구현: battlecatsinfo `template/js/anim.min.js`(MIT, 압축됨)·Battle Cats Ultimate. 파일 용량이 커서(유닛당 수백 KB, 전체 수백 MB) 저장소에 넣기보다 battlecatsinfo 쪽 파일을 그때그때 불러오는 방식을 먼저 검토할 것. 디자인은 A안 테마에 맞추고, 동작 선택(이동/대기/공격/넉백)·PNG 저장 정도
 - [ ] battlecatsinfo → 사이트 units.json 형식 변환기 만들기(새 유닛 추가용)
 - [ ] 티어표 시리즈 배너는 사용자가 나중에 직접 넣음
 - [ ] 공격 주기(`attackCycleFrames`)가 battlecatsinfo `attack_frequency`와 다른 형태 19개(#13, #26, #35 등). 어느 쪽이 맞는지 확인 필요
