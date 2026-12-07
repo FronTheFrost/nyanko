@@ -8,7 +8,7 @@
 <div id="num" hidden>
 <h1 class="rk-h">수치 순위</h1>
 <div class="rk-cats" id="cats"></div>
-<div class="ctl2 rk-set"><label>진화<select id="evo"><option value="9">최종</option><option value="1">1진</option><option value="2">2진</option><option value="3">3진</option></select></label><label>본능<select id="tal"><option value="0">미적용</option><option value="1">본능</option><option value="2">본능+초본능</option></select></label><label>레벨<select id="lvm"><option value="b">기본 최대</option><option value="m">최대(플러스 포함)</option><option value="n">직접 입력</option></select></label><input id="lvn" type="number" min="1" max="200" value="50" hidden></div>
+<div class="ctl2 rk-set"><label>진화<select id="evo"><option value="9">최종</option><option value="1">1진</option><option value="2">2진</option><option value="3">3진</option></select></label><label>본능<select id="tal"><option value="0">미적용</option><option value="1">본능</option><option value="2">본능+초본능</option></select></label><label>레벨<select id="lvm"><option value="b">기본 최대</option><option value="m">최대(플러스 포함)</option><option value="n">직접 입력</option></select></label><input id="lvn" type="number" min="1" max="200" value="50" hidden><button type="button" class="chip" id="nsp" title="소환되는 정령 유닛을 순위에서 숨겨요">정령 제외</button></div>
 <div class="ctl2"><select id="rar"></select><select id="top"><option value="30">TOP 30</option><option value="100">TOP 100</option><option value="0">전체</option></select><span id="cnt">불러오는 중…</span></div>
 <ol class="rk-list" id="list"></ol>
 </div>
@@ -29,21 +29,22 @@ const CATS=[
   ['cd','재생산 빠른 순',(f,S,G)=>G.cd/(f.fps||30),s2,1],
   ['cyc','공격 주기 짧은 순',(f,S,G)=>G.cyc/(f.fps||30),s2,1],
   ['cost','코스트 낮은 순',(f,S,G)=>G.cost,v=>n(v)+'원',1]];
-let U=[],ROWS=[],CAT='hp',RAR='',TOP=30,EVO=9,TAL=0,LVM='b',LVN=50;
+let U=[],ROWS=[],CAT='hp',RAR='',TOP=30,EVO=9,TAL=0,LVM='b',LVN=50,NSP=false,SPI=new Set();
+// 정령: 다른 유닛의 '소환' 능력(spirit_unit_id)이 가리키는 유닛. 이름에 '정령'이 들어간 유닛(메라라 등)은 해당 없음
 const pick=()=>{const q=new URLSearchParams(location.search);if(CATS.some(c=>c[0]===q.get('c')))CAT=q.get('c');
   if(['1','2','3','9'].includes(q.get('e')))EVO=+q.get('e');if(['0','1','2'].includes(q.get('t')))TAL=+q.get('t');
   const l=q.get('lv');if(l==='m')LVM='m';else if(+l>0){LVM='n';LVN=Math.min(200,+l)}
-  $('#evo').value=EVO;$('#tal').value=TAL;$('#lvm').value=LVM;$('#lvn').value=LVN;$('#lvn').hidden=LVM!=='n'};
+  $('#evo').value=EVO;$('#tal').value=TAL;$('#lvm').value=LVM;$('#lvn').value=LVN;$('#lvn').hidden=LVM!=='n';NSP=q.get('ns')==='1';$('#nsp').classList.toggle('on',NSP)};
 // 레벨: 기본 최대 / 최대(플러스 포함) / 직접 입력(유닛 최대 레벨을 넘으면 최대로)
 const rkLv=f=>{const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0;if(LVM==='b')return[mb,0];if(LVM==='m')return[mb,mp];const L=Math.max(1,LVN);return L<=mb?[L,0]:[mb,Math.min(L-mb,mp)]};
 function rows(){const st={TN:TAL>=1,TU:TAL>=2,TL:{}};ROWS=[];
   for(const u of U){const ks=Object.keys(u.forms).map(Number).filter(x=>EVO===9||x<=EVO);if(!ks.length)continue;const k=String(Math.max(...ks));const f=u.forms[k],G=derive(u,k,f,st),[b,p]=rkLv(f),S=stats(f,b,p,G),r={u,k,f,lv:b+p};
     for(const[c,,get]of CATS)r[c]=get(f,S,G);ROWS.push(r)}}
-const rkOpt=()=>`${EVO===9?'최종 진화':EVO+'진(없으면 그 아래 최종 진화)'} · ${LVM==='b'?'기본 최대 레벨':LVM==='m'?'최대 레벨(플러스 포함)':'Lv.'+LVN+'(최대 넘으면 최대)'}${TAL?' · '+(TAL===2?'본능+초본능':'본능')+' 최대':''} 기준`;
+const rkOpt=()=>`${EVO===9?'최종 진화':EVO+'진(없으면 그 아래 최종 진화)'} · ${LVM==='b'?'기본 최대 레벨':LVM==='m'?'최대 레벨(플러스 포함)':'Lv.'+LVN+'(최대 넘으면 최대)'}${TAL?' · '+(TAL===2?'본능+초본능':'본능')+' 최대':''}${NSP?' · 정령 제외':''} 기준`;
 function draw(){
   const [c,label,,fmt,dir]=CATS.find(x=>x[0]===CAT);
   $('#cats').innerHTML=CATS.map(([k,l])=>`<button class="${k===CAT?'on':''}" data-c="${k}">${l}</button>`).join('');
-  let L=ROWS.filter(r=>r[c]>0&&(!RAR||r.f.rarity===RAR)).sort((a,b)=>(a[c]-b[c])*dir||a.u.id-b.u.id);
+  let L=ROWS.filter(r=>r[c]>0&&(!RAR||r.f.rarity===RAR)&&!(NSP&&SPI.has(r.u.id))).sort((a,b)=>(a[c]-b[c])*dir||a.u.id-b.u.id);
   const all=L.length;if(TOP)L=L.slice(0,TOP);
   const vals=L.map(r=>r[c]),hi=Math.max(...vals),lo=Math.min(...vals);
   const w=v=>dir<0?v/hi*100:lo/v*100;
@@ -51,14 +52,14 @@ function draw(){
   let rank=0,prev=null;
   $('#list').innerHTML=L.map((r,i)=>{if(r[c]!==prev){rank=i+1;prev=r[c]}
     return`<li><a href="unit.html?id=${r.u.id}&f=${r.k}"><span class="rk-n${rank<=3?' m'+rank:''}">${rank}</span><div class="pt">${r.u.id}<img src="img/u/${r.u.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div class="rk-b"><div class="rk-t"><b class="nm">${esc(r.f.name)}</b><small class="id">#${pad(r.u.id)} · ${esc(r.f.rarity)} · ${r.k}진 · Lv.${r.lv}</small></div><div class="rk-g"><i style="width:${Math.max(2,w(r[c])).toFixed(1)}%"></i></div></div><span class="rk-v">${fmt(r[c])}</span></a></li>`}).join('')||'<li class="rk-e">조건에 맞는 유닛이 없어요.</li>';
-  history.replaceState(null,'','?c='+CAT+(EVO!==9?'&e='+EVO:'')+(TAL?'&t='+TAL:'')+(LVM==='m'?'&lv=m':LVM==='n'?'&lv='+LVN:''))}
+  history.replaceState(null,'','?c='+CAT+(EVO!==9?'&e='+EVO:'')+(TAL?'&t='+TAL:'')+(LVM==='m'?'&lv=m':LVM==='n'?'&lv='+LVN:'')+(NSP?'&ns=1':''))}
 let NUM=false;
 function view(v){const n=v==='num';$('#num').hidden=!n;$('#gd').hidden=n;document.querySelectorAll('.rk-tabs [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(n&&!NUM){NUM=true;startNum()}if(!n)history.replaceState(null,'',location.pathname)}
 $('.rk-tabs').onclick=e=>{const b=e.target.closest('[data-v]');if(b)view(b.dataset.v)};
 gdPage('picks','#gd').catch(e=>$('#gd').innerHTML='<p style="color:#f66">오류: '+esc(e.message)+'</p>');
 if(new URLSearchParams(location.search).get('c'))view('num');
-async function startNum(){pick();U=await load();if(!U)return;
+async function startNum(){pick();U=await load();if(!U)return;SPI=new Set(U.flatMap(u=>Object.values(u.forms).flatMap(f=>f.abilities.filter(a=>a.spirit_unit_id!=null).map(a=>a.spirit_unit_id))));
   $('#rar').innerHTML='<option value="">전체 등급</option>'+RO.map(r=>`<option>${r}</option>`).join('');
   rows();draw();
   $('#cats').onclick=e=>{const b=e.target.closest('button');if(b){CAT=b.dataset.c;draw()}};
@@ -68,6 +69,7 @@ async function startNum(){pick();U=await load();if(!U)return;
   $('#evo').onchange=e=>{EVO=+e.target.value;re()};
   $('#tal').onchange=e=>{TAL=+e.target.value;re()};
   $('#lvm').onchange=e=>{LVM=e.target.value;$('#lvn').hidden=LVM!=='n';re()};
+  $('#nsp').onclick=e=>{NSP=!NSP;e.currentTarget.classList.toggle('on',NSP);draw()};
   $('#lvn').oninput=e=>{const v=+e.target.value;if(v>0){LVN=Math.min(200,Math.floor(v));re()}}}
 
 </script></body></html>
