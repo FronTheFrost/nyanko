@@ -40,7 +40,7 @@
 | `data/guides.json` | `{updated, pages:{growth|deck|picks:{title,desc,sections:[{type:'rank'|'group'|'deck', title, desc, groups:[{ids:[항목...], label?, trait?, combos?:[냥콤보 id]}]}]}}}`. **항목은 숫자(최종 진화) 또는 `[번호, 진화단계]`**. rank는 groups[0]만 씀, deck은 group 하나가 한 칸(첫 항목이 기본, 나머지가 대체캐). 섹션 한 줄에 하나 형식 유지 |
 | `data/talents.json` | 추천 본능(위 참고) |
 | `data/orbs.json` | 본능 구슬 속성·내용 정의 |
-| `img/u/{id}/{form-1}.png` | 유닛 아이콘(888종 2,189형태 전부 있음). 고대의 알 유닛 1·2진은 알 그림(battlecatsinfo/img의 `s/{egg_id}/{형태}.png`, egg_id는 cat.tsv)을 복사해 둔 것. 티어표는 `uimg()`로 최종 진화 그림이 없으면 이전 진화 그림을 씀 |
+| `img/u/{id}/{form-1}.png` | 유닛 아이콘(888종 2,189형태 전부 있음. **이 폴더엔 아이콘만** 둠 — 움직임 자료는 `img/a/`). 고대의 알 유닛 1·2진은 알 그림(battlecatsinfo/img의 `s/{egg_id}/{형태}.png`, egg_id는 cat.tsv)을 복사해 둔 것. 티어표는 `uimg()`로 최종 진화 그림이 없으면 이전 진화 그림을 씀 |
 | `img/banner/{시리즈키}.jpeg` | 티어표 시리즈 배너(860px 폭) |
 | `img/i/{아이콘번호}.png`, `img/ability/`, `img/orb/` | 능력·속성·구슬 아이콘 |
 
@@ -102,6 +102,7 @@
 - 2026-12-07: 움직임 뷰어 고침: 불꽃·베기 같은 빛 효과 뒤에 검은 네모가 보이던 것 수정(약 900개 형태가 빛 부품을 씀). 고대의 알 26종은 1·2진 알 움직임을 넣고, 원래 안 나오던 3진도 나오게 함
 - 2026-12-07: 수치 순위에 '정령 제외' 버튼 추가(공격력 전체 888종 → 864종, 정령 24종만 빠짐 확인)
 - 2026-12-07: 티어표 이미지 저장(시리즈·모아 보기 각각 PNG) 추가
+- 2026-12-07: 파일 정리. 빈 파일 `data/temp.txt`·`img/u/temp.txt` 삭제, `img/u/`에 남아 있던 옛 움직임 자료(c*.png·a·a.png 약 900개, 65MB, 코드에서 안 씀 — 움직임은 `img/a/` 사용) 삭제, README.md에 사이트 소개 작성
 - 2026-12-06: 아이콘이 없던 고대의 알 유닛 26종의 1·2진 52장에 알 그림을 채움 → 모든 형태에 아이콘 있음
 
 ## 새 버전 반영 방법 (battlecatsinfo 기준)
@@ -117,4 +118,3 @@ battlecatsinfo가 갱신되면(`data/config.json`의 `japan`/`taiwan` 버전, �
 - [ ] 공격 주기(`attackCycleFrames`)가 battlecatsinfo `attack_frequency`와 다른 형태 19개(#13, #26, #35 등). 어느 쪽이 맞는지 확인 필요
 - 참고(2026-12-06 대조 결과): 위 항목 말고는 체력·공격력·코스트·사거리·속도·넉백·최대 레벨이 일본판 16.0 원본과 전부 일치. 냥콤보 267개, 본능 보유 193종도 원본과 개수 같음. `rawCooldown`은 원본의 절반 단위(×2 하면 같음)라 정상
 - [ ] 도감·순위표도 `uimg()`를 쓰면 이전 진화 그림으로 대체 표시 가능
-- [ ] `data/temp.txt`(빈 파일), `README.md` 정리
