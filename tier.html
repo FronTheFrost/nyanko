@@ -11,7 +11,7 @@
 <script src="common.js"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
-let T,UM=new Map(),OPEN=new Set();
+let T,UM=new Map(),OPEN=new Set(),SMAP=new Map();
 // 콜라보 시리즈: tiers.json 시리즈에 collab:true/false가 있으면 그걸 따르고, 없으면 아래 목록 또는 이름에 '콜라보'가 있으면 콜라보
 const COLLAB_KEYS=new Set(['sweet','merc','mambo','shoumetsu','metal','yuru','madoka','crash','gude','fate','powerpro','evan','bikkuri','strfig','miku','ranma','kunio','tower','kenshin','baki','sonic','dslayer']);
 const trIsCol=s=>s.collab!=null?!!s.collab:COLLAB_KEYS.has(s.key)||/콜라보/.test(s.name);
@@ -24,20 +24,57 @@ const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
   return`<a class="tr-c" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${f.rarity==='레전드 레어'?'<i class="tr-lr">레전드</i>':''}</a>`};
 function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
   return`<details class="tr-s${s.agg?' tr-agg':''}" id="s-${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}><summary>${s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg?`시리즈 ${s.agg}개 · `:''}${n}종</small></div></summary>
-<div class="tr-b">${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
+<div class="tr-b"><div class="tr-sv"><button type="button" data-png="${s.key}">🖼 이미지로 저장</button></div>${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
 function draw(){const S=T.series,reg=S.filter(s=>!trIsCol(s)),col=S.filter(trIsCol);
   const A=[trAgg('all','전체 티어표 (정규 + 콜라보)',S),trAgg('regular','정규 전체 티어표',reg),trAgg('collab','콜라보 전체 티어표',col)];
+  SMAP=new Map([...A,...S].map(x=>[x.key,x]));
   $('#list').innerHTML=S.length?`<h2 class="tr-aggh">모아 보기</h2>${A.map(secH).join('')}<h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
 function filter(){const q=nz($('#q').value);
   document.querySelectorAll('.tr-s').forEach(d=>{let hit=!q||d.dataset.n.includes(q);
     d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&c.dataset.n.includes(q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
     d.hidden=!hit;if(q&&hit&&!d.dataset.n.includes(q))d.open=true});
   document.querySelectorAll('.tr-aggh').forEach(h=>h.hidden=!!q)}
+// ---------- 티어표를 PNG 한 장으로 ----------
+// 유닛 그림: 최종 진화 그림이 없으면 이전 진화 그림(uimg와 같은 규칙)
+const trImg=(u,k=+lastK(u))=>new Promise(r=>{if(k<1)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>trImg(u,k-1).then(r);i.src=`img/u/${u.id}/${k-1}.png`});
+const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
+ try{await document.fonts?.ready;
+  const W=880,P=16,LW=54,CW=82,CH=92,per=Math.floor((W-P*2-LW-8)/CW),F='Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const rows=T.tiers.map(t=>({t,ids:trSort(s.tiers[t]||[])})).filter(r=>r.ids.length);
+  const ban=s.banner?await ldImg(s.banner):null,bh=ban?Math.round(ban.height*W/ban.width):0,TH=56;
+  const rh=r=>Math.max(1,Math.ceil(r.ids.length/per))*CH+8,H=bh+TH+rows.reduce((a,r)=>a+rh(r)+6,0)+P+30;
+  const imgs=new Map(await Promise.all(rows.flatMap(r=>r.ids).map(async id=>[id,UM.get(id)?await trImg(UM.get(id)):null])));
+  const c=document.createElement('canvas'),sc=2;c.width=W*sc;c.height=H*sc;const g=c.getContext('2d');g.scale(sc,sc);
+  g.fillStyle='#FBF8F1';g.fillRect(0,0,W,H);
+  if(ban)g.drawImage(ban,0,0,W,bh);
+  let y=bh;g.fillStyle='#FFD43B';g.fillRect(0,y,W,TH);g.fillStyle='#1d1d1b';g.fillRect(0,y+TH-2,W,2);
+  g.font=`800 22px ${F}`;g.textBaseline='middle';g.fillText(s.name,P,y+TH/2);
+  const n=rows.reduce((a,r)=>a+r.ids.length,0);g.font=`600 14px ${F}`;g.textAlign='right';g.fillText(`${n}종${T.updated?' · '+T.updated:''}`,W-P,y+TH/2);g.textAlign='left';
+  y+=TH+P/2;
+  const cut=(txt,w)=>{if(g.measureText(txt).width<=w)return txt;while(txt.length&&g.measureText(txt+'…').width>w)txt=txt.slice(0,-1);return txt+'…'};
+  for(const r of rows){const h=rh(r);
+   g.fillStyle='#fff';g.strokeStyle='#1d1d1b';g.lineWidth=2;g.beginPath();g.roundRect?g.roundRect(P,y,W-P*2,h,10):g.rect(P,y,W-P*2,h);g.fill();g.stroke();
+   g.save();g.beginPath();g.roundRect?g.roundRect(P,y,W-P*2,h,10):g.rect(P,y,W-P*2,h);g.clip();g.fillStyle=TIER_C[r.t]||'#555';g.fillRect(P,y,LW,h);g.restore();
+   g.fillStyle='#1d1d1b';g.fillRect(P+LW,y,2,h);
+   g.fillStyle='#fff';g.font=`900 ${r.t.length>2?17:20}px ${F}`;g.textAlign='center';g.fillText(r.t,P+LW/2,y+h/2);
+   r.ids.forEach((id,i)=>{const u=UM.get(id),x=P+LW+8+(i%per)*CW,yy=y+6+Math.floor(i/per)*CH,im=imgs.get(id);
+    if(im)g.drawImage(im,x+1,yy+2,78,59);
+    const f=u?.forms[lastK(u)];g.fillStyle='#1d1d1b';g.font=`600 11px ${F}`;g.fillText(cut(f?.name||'#'+id,CW-4),x+CW/2,yy+72);
+    if(f?.rarity==='레전드 레어'){g.font=`800 10px ${F}`;const bw=g.measureText('레전드').width+10;g.fillStyle='#e8488a';g.beginPath();g.roundRect?g.roundRect(x+CW-bw-2,yy,bw,15,7):g.rect(x+CW-bw-2,yy,bw,15);g.fill();g.fillStyle='#fff';g.fillText('레전드',x+CW-bw/2-2,yy+8)}});
+   g.textAlign='left';y+=h+6}
+  g.fillStyle='#8a8170';g.font=`600 12px ${F}`;g.textAlign='right';g.fillText('냥코연구소 · fronthefrost.github.io/nyanko',W-P,H-16);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`냥코연구소 티어표 - ${s.name.replace(/[\\/:*?"<>|]/g,'')}.png`;
+  const file=new File([b],fn,{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:s.name});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ }catch(e){alert('이미지를 만들지 못했어요: '+e.message)}finally{btn.disabled=false;btn.textContent=t0}}
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
   const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));
   draw();if(h)$('#s-'+h.replace(/^s-/,''))?.scrollIntoView();
   $('#q').oninput=filter;
+  $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-png]');if(b){e.preventDefault();trPng(b.dataset.png,b)}});
   $('#all').onclick=()=>{const ds=[...document.querySelectorAll('.tr-s')],o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);$('#all').textContent=o?'모두 접기':'모두 펼치기'};
   $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+e.target.id.slice(2))},true)})()
 .catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));

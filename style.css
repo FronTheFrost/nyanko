@@ -517,3 +517,7 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* 사이트 맨 아래 표기(common.js가 모든 페이지에 붙임) */
 .sitef{text-align:center;font-size:11px;line-height:1.7;color:var(--mu);opacity:.75;padding:8px 16px calc(22px + env(safe-area-inset-bottom))}
 .sitef a{color:inherit;text-decoration:none;border-bottom:1px dotted currentColor}
+/* tier.html 이미지로 저장 */
+.tr-sv{display:flex;justify-content:flex-end;padding-top:8px}
+.tr-sv button{font-size:13px;font-weight:700;background:var(--card);border:1.5px solid var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--tx)}
+.tr-sv button:hover{background:var(--ac);color:#1d1d1b}
