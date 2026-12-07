@@ -50,7 +50,11 @@ function list(U){const{M,E,C}=U,out=[],ord=E.map((e,i)=>i).sort((a,b)=>E[a].z-E[
   for(const i of ord){const e=E[i];if(e.img<0||e.id<0||!C[e.img])continue;const o=opa(M,E,i);if(o<.002)continue;
     const s=size(M,E,i),c=C[e.img];out.push({m:tf(M,E,i,new DOMMatrix()),c,x:-e.px*s[0],y:-e.py*s[1],w:c[2]*s[0],h:c[3]*s[1],o:Math.min(1,o),g:e.gl})}return out}
 function bbox(L,B){for(const d of L)for(const[x,y]of[[d.x,d.y],[d.x+d.w,d.y],[d.x,d.y+d.h],[d.x+d.w,d.y+d.h]]){const p=d.m.transformPoint({x,y});B[0]=Math.min(B[0],p.x);B[1]=Math.min(B[1],p.y);B[2]=Math.max(B[2],p.x);B[3]=Math.max(B[3],p.y)}return B}
-function paint(ctx,L,img,T){for(const d of L){ctx.setTransform(T.multiply(d.m));ctx.globalAlpha=d.o;ctx.globalCompositeOperation=d.g===1?'lighter':d.g===2?'multiply':'source-over';
+// 빛 부품(glow 1=더하기, 3=스크린)은 게임에선 검은 바탕이 배경에 더해져 안 보이지만, 투명 캔버스에선 검은 네모로 보임
+// → 밝기를 투명도로 바꾼 그림(gsheet)을 따로 만들어 씀. 불투명 배경 위에선 게임과 같은 결과
+function gsheet(img){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;for(let i=0;i<p.length;i+=4){const m=Math.max(p[i],p[i+1],p[i+2]);if(!m){p[i+3]=0;continue}p[i+3]=p[i+3]*m/255;const k=255/m;p[i]*=k;p[i+1]*=k;p[i+2]*=k}x.putImageData(d,0,0);return c}
+function paint(ctx,L,U,T){for(const d of L){ctx.setTransform(T.multiply(d.m));ctx.globalAlpha=d.o;ctx.globalCompositeOperation=d.g===1?'lighter':d.g===3?'screen':d.g===2?'multiply':'source-over';const img=d.g===1||d.g===3?U.gimg:U.img;
   const w=Math.abs(d.w),h=Math.abs(d.h);if(w<.01||h<.01)continue;if(d.w<0||d.h<0){ctx.translate(d.x,d.y);ctx.scale(Math.sign(d.w)||1,Math.sign(d.h)||1);ctx.drawImage(img,d.c[0],d.c[1],d.c[2],d.c[3],0,0,w,h)}else ctx.drawImage(img,d.c[0],d.c[1],d.c[2],d.c[3],d.x,d.y,w,h)}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over'}
 // 불러오기: 유닛 하나의 a 파일은 한 번만 받음
@@ -59,11 +63,11 @@ const getI=(id,fi)=>{const k=id+'/'+fi;return IC[k]||(IC[k]=new Promise((ok,no)=
 async function open(id,fi){const[j,img]=await Promise.all([getJ(id),getI(id,fi)]);const r=j[fi];if(!r||r.length<6)throw new Error('없음');
   const M=pModel(r[1]),C=pCut(r[0]),A=[2,3,4,5].map(x=>pAnim(r[x]));
   // 이동·대기·넉백을 미리 돌려 보고 몸 크기를 정함(공격 이펙트는 커서 빼고, 화면에 여유를 둠). 동작을 바꿔도 크기·바닥 위치가 그대로
-  const B=[1e9,1e9,-1e9,-1e9],E=[],U={M,C,E,img,A};for(const a of [A[0],A[1],A[3]]){const n=Math.min(a.max,600);for(let f=0;f<=n;f++){step(M,a,E,f,false);bbox(list(U),B)}}
+  const B=[1e9,1e9,-1e9,-1e9],E=[],U={M,C,E,img,A,gimg:M.p.some(a=>a[12]===1||a[12]===3)?gsheet(img):img};for(const a of [A[0],A[1],A[3]]){const n=Math.min(a.max,600);for(let f=0;f<=n;f++){step(M,a,E,f,false);bbox(list(U),B)}}
   U.B=B[0]<B[2]?B:[-50,-100,50,10];return U}
 // 캔버스 c에 U의 a번 동작 f프레임을 그림. 배경 투명
 function draw(c,U,a,f){const A=U.A[a];if(f===0||U.la!==a||U.lf!==f-1){for(let i=0;i<=f;i++)step(U.M,A,U.E,i,true)}else step(U.M,A,U.E,f,true);U.la=a;U.lf=f;
   const ctx=c.getContext('2d'),[x0,y0,x1,y1]=U.B,pd=8,s=Math.min(3*c.width/360,.62*Math.min((c.width-pd*2)/(x1-x0),(c.height-pd*2)/(y1-y0)));
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
-  const T=new DOMMatrix().translate(c.width/2-(x0+x1)/2*s,c.height-pd-y1*s).scale(s);paint(ctx,list(U),U.img,T)}
+  const T=new DOMMatrix().translate(c.width/2-(x0+x1)/2*s,c.height-pd-y1*s).scale(s);paint(ctx,list(U),U,T)}
 return{open,draw,len:(U,a)=>U.A[a].max+1,size:U=>[U.B[2]-U.B[0],U.B[3]-U.B[1]]}})();
