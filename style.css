@@ -461,7 +461,7 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
    어두운 테마 (2026-12-07): A안을 그대로 밤 버전으로. 먹색 바탕 + 노랑
    남색/주황 쓰지 않음. --ink 는 여기선 '선 색', 노랑 위 글자는 #1d1d1b 고정
    ===================================================================== */
-:root[data-theme=dark]{--bg:#161512;--card:#211f1b;--card2:#211f1b;--line:#3a362e;--tx:#F3EEE2;--mu:#a9a291;--ac:#FFD43B;--ac2:#FFD43B;--ink:#6b6455;--well:#1b1a16;color-scheme:dark}
+:root[data-theme=dark]{--bg:#131210;--card:#25231e;--card2:#25231e;--line:#4b463b;--tx:#F5F1E6;--mu:#c4bdab;--ac:#FFD43B;--ac2:#FFD43B;--ink:#8a826e;--well:#1a1915;color-scheme:dark}
 [data-theme=dark] header{background:#1d1b17}
 [data-theme=dark] .brand span,[data-theme=dark] .logo span{color:var(--ac);background:none}
 :where([data-theme=dark]) input,:where([data-theme=dark]) select,:where([data-theme=dark]) button{background:var(--card)}
@@ -521,3 +521,9 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .tr-sv{display:flex;justify-content:flex-end;padding-top:8px}
 .tr-sv button{font-size:13px;font-weight:700;background:var(--card);border:1.5px solid var(--ink);border-radius:99px;padding:5px 12px;cursor:pointer;color:var(--tx)}
 .tr-sv button:hover{background:var(--ac);color:#1d1d1b}
+/* 어두운 테마 가독성 보강(2026-12-07): 노랑 배지 위 글자, 가이드 순위 배지 */
+[data-theme=dark] .npb,[data-theme=dark] .tpk{color:#1d1d1b!important}
+[data-theme=dark] .gd-rk{background:#3a362e;color:var(--tx)}
+[data-theme=dark] .gd-rk.m1{background:var(--ac);color:#1d1d1b!important}
+[data-theme=dark] .gd-rk.m2{background:#cfd4da;color:#1d1d1b}
+[data-theme=dark] .gd-rk.m3{background:#e6b48a;color:#1d1d1b}
