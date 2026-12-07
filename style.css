@@ -493,3 +493,13 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .tnpd{flex-basis:100%;text-align:right;font-size:12px}
 .npb{font-style:normal;font-weight:900;font-size:11px;letter-spacing:.02em;background:var(--ac);color:#1d1d1b;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;line-height:1.5}
 [data-theme=dark] .npb{border-color:#1d1d1b}
+/* unit.html 추천 본능 (2026-12-07) */
+.tpk{display:none;font-style:normal;font-size:11px;font-weight:900;background:var(--ac);color:#1d1d1b;border:1.5px solid var(--ink);border-radius:99px;padding:0 7px;line-height:1.6}
+.tr.rec .tpk,#tpkn:not(:empty){display:inline-block}
+.tr.rec{border-color:var(--ink);background:#FFF8DA}
+[data-theme=dark] .tr.rec{background:#2b2717}
+.tpkb{flex:none;width:32px;height:32px;padding:0;border-radius:50%;font-size:17px;line-height:1;color:#c99700;cursor:pointer}
+.tpks{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--line);font-size:13px;color:var(--mu)}
+.tpks button{background:var(--ac)!important;color:#1d1d1b!important;border:2px solid var(--ink);font-weight:800}
+[data-theme=dark] .tpk,[data-theme=dark] .tpks button{border-color:#1d1d1b}
+[data-theme=dark] .tpkb{color:var(--ac)}
