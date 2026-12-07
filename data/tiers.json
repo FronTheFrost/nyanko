@@ -30,7 +30,7 @@
 {"key":"baki","name":"한마 바키 콜라보","banner":"img/banner/baki.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[791],"D":[789,790,792,793]},"pool":[]},
 {"key":"sonic","name":"소닉 더 헤지혹 콜라보","banner":"img/banner/sonic.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[803,805,806],"B":[],"C":[],"D":[804]},"pool":[]},
 {"key":"dslayer","name":"귀멸의 칼날 콜라보","banner":"img/banner/dslayer.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[840],"B":[841,844,846],"C":[842,843],"D":[845]},"pool":[]},
-{"key":"monsters","name":"절명 미소녀 걸즈 몬스터즈","banner":"img/banner/monsters.png","tiers":{"SSS":[358],"SS":[607,544],"S":[334,336],"A":[335],"B":[],"C":[682,824],"D":[357,725]},"pool":[]},
+{"key":"monsters","name":"절명 미소녀 걸즈 몬스터즈","banner":"img/banner/monsters.jpeg?v=mxd4l3c9","tiers":{"SSS":[358],"SS":[607,544],"S":[334,336],"A":[335],"B":[],"C":[682,824],"D":[357,725]},"pool":[]},
 {"key":"luga","name":"전설의 고양이 루가족","banner":"img/banner/luga.png","tiers":{"SSS":[],"SS":[712],"S":[],"A":[],"B":[169,170,625],"C":[34,168,171,461],"D":[240,436,546,781]},"pool":[]},
 {"key":"festival","name":"인기 축제","banner":"img/banner/festival.jpeg","tiers":{"SSS":[810],"SS":[],"S":[],"A":[758,783,886],"B":[873],"C":[],"D":[435,484]},"pool":[]},
 {"key":"busters","name":"바스터즈 축제","banner":"img/banner/busters.jpeg","tiers":{"SSS":[],"SS":[],"S":[283],"A":[397,559],"B":[286,686],"C":[],"D":[]},"pool":[]},
