@@ -6,7 +6,7 @@
 <dialog id="cbd" class="cbd"></dialog>
 <script src="common.js"></script><script src="anim.js"></script>
 <script>
-let ORBCD=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
+let CDON=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
 const BA=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'],FRM=x=>`${(x/30).toFixed(2)}초`;
 const pad=id=>String(id).padStart(3,'0');
 const img=(src,t,fb)=>`<div class="pt">${t}<img src="${src}" ${fb?`data-f="${fb}" `:''}alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()"></div>`;
@@ -144,11 +144,13 @@ function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=
   $('#avsp').value=String(AV.sp);$('#avsp').onchange=e=>AV.sp=+e.target.value;
   $('#avs').onclick=()=>{if(!AV.U)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`nyanko-${u.id}-${k}진-${AVN[AV.a]}-${AV.f+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
   ui();requestAnimationFrame(loop)}
-// 재생산 옆 '생산 시간 단축' 구슬 버튼: 누르면 S등급(−15%) 적용/해제. 슬롯에 그 구슬을 끼웠으면 그 값을 쓰고, 누르면 슬롯에서 뺌
-function cdRow(kv2){const o19=ORBQ.find(r=>r.c===19),v=o19?o19.v[0]:(ORBCD?15:0),can=ORBC&&+k>=3&&orbSlots(u)>0;
-  const b=can?`<button type="button" class="ocd${v?' on':''}" title="생산 시간 단축 구슬 ${v?'빼기':'적용'}"><img src="img/orb/${30000+(o19?o19.id:279)}.png" alt="생산 시간 단축"></button>`:'';
-  return kv2('재생산'+b,tm(v?Math.max(60,Math.floor(G.cd*(100-v)/100)):G.cd),v?`생산 시간 단축 구슬 −${v}% · 2번 생산에 1번 적용 (원래 ${tm(G.cd)})`:'')}
-document.addEventListener('click',e=>{if(!e.target.closest('.ocd'))return;const j=ORBSEL.findIndex(o=>o&&o.c===19);if(j>=0&&ORBQ.some(r=>r.c===19)){ORBSEL[j]=null;ORBCD=false}else ORBCD=!ORBCD;update()});
+// 재생산 옆 '생산 시간 단축' 효과 아이콘: 유닛 능력(메가 샤크 등)·본능(#257 등)·본능 구슬 칸에서 고른 구슬로 그 효과가 있을 때만 보임.
+// 누르면 재생산에 반영(CDON), 다시 누르면 뺌. 계산은 battlecatsinfo와 같게 cd − floor(cd×v/100), 게임에선 2번 생산에 1번 적용
+function cdRow(kv2){const own=G.ab.find(a=>a.key==='production_speed')?.production_percent||0,orb=ORBQ.find(r=>r.c===19)?.v[0]||0,v=Math.max(own,orb);
+  if(!v)return kv2('재생산',tm(G.cd));
+  const b=`<button type="button" class="ocd${CDON?' on':''}" title="생산 시간 단축 −${v}% ${CDON?'빼기':'반영'}"><img src="img/i/${ICON.production_speed}.png" alt="생산 시간 단축"></button>`;
+  return kv2('재생산'+b,tm(CDON?G.cd-Math.floor(G.cd*v/100):G.cd),CDON?`생산 시간 단축 −${v}% 반영 · 2번 생산에 1번 (원래 ${tm(G.cd)})`:`아이콘을 누르면 생산 시간 단축 −${v}% 반영`)}
+document.addEventListener('click',e=>{if(!e.target.closest('.ocd'))return;CDON=!CDON;update()});
 function update(){
   CBT=cbTotals(cbActive(),CBL,u.id);ST.CB=CBT;G=derive(u,k,f,ST);ORBQ=orbEquipped();ORBN=ORBQ.filter(r=>!(r.c===18&&!K18));orbRows();
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;

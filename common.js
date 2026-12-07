@@ -49,6 +49,7 @@ function derive(u,k,f,st){
     else if(id===65)up('mini_surge','소열파',{chance:v[0],level:v[1],anchor:v[2]/4,span:v[3]/4},s);
     else if(id===67)up('explosion','폭파 공격',{chance:v[0],anchor:v[1]/4,span:0,damage_bands_percent:[100,70,40],band_widths:[150,100,100]},s);
     else if([1,2,3,51,60].includes(id)){const key=TK[id],a=get(key),p={chance:(a?.chance||0)+v[0],duration_frames:(a?.duration_frames||0)+v[1]};if(id===1&&!a)p.attack_to_percent=100-v[2];up(key,t.label,p,s)}
+    else if(id===72)up('production_speed',t.label,{production_percent:v[0]},s);
     else if(id===64)up('behemoth_slayer',t.label,{dodge_chance:v[0],dodge_duration_frames:v[1]},s);
     else if([8,11,15,58].includes(id)){const key=TK[id];up(key,t.label,{chance:(get(key)?.chance||0)+v[0]},s)}
     else if(TT[id]){if(!g.tr.includes(TT[id])){g.tr.push(TT[id]);g.trsrc[TT[id]]=s}}
