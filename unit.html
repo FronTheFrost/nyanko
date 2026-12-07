@@ -6,7 +6,7 @@
 <dialog id="cbd" class="cbd"></dialog>
 <script src="common.js"></script><script src="anim.js"></script>
 <script>
-let OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
+let ORBCD=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
 const BA=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'],FRM=x=>`${(x/30).toFixed(2)}초`;
 const pad=id=>String(id).padStart(3,'0');
 const img=(src,t,fb)=>`<div class="pt">${t}<img src="${src}" ${fb?`data-f="${fb}" `:''}alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()"></div>`;
@@ -45,7 +45,7 @@ function orbRows(){for(const r of ORBQ){if(r.c<=4)continue;const rk=ORBRES[r.c];
     if(tot>=100){G.ab=G.ab.filter(x=>x.key!==rk);G.ab.push({key:ik,label_ko:KLAB[ik]||ik,src:'orb'})}
     else if(a){a.pct=tot;a.txt=tot+'% 경감';a.src='orb'}else G.ab.push({key:rk,label_ko:r.con.label,pct:tot,txt:tot+'% 경감',src:'orb'})}
   else{const ak=ORBAB[r.c]||'orb'+r.c;if(!G.ab.some(x=>x.key===ak))G.ab.push({key:ak,label_ko:r.con.label,src:'orb',txt:orbTxt(r)})}}}
-const orbTxt=r=>{const v=r.v,c=r.c;return c===0?`원래 공격력의 +${v[0]}%`:c===1?`받는 피해 −${v[0]}%`:c===2?`배율 +${v[0]/1000} · 받는 피해 −${v[1]}%`:c===3?`배율 +${+(v[0]/300).toFixed(2)}`:c===4?`받는 피해 −${v[0]}%`:c===10?`${v[0]/100}배 · 받는 피해 ${v[1]/100}배`:c===22?`코스트 −${v[0]}%`:c===18?`공격력 +${v[0]}%`:[6,8,12,14,15,20,21,23,25].includes(c)?`${v[0]}% 경감`:'수치 '+v.join('/')};
+const orbTxt=r=>{const v=r.v,c=r.c;return c===0?`원래 공격력의 +${v[0]}%`:c===1?`받는 피해 −${v[0]}%`:c===2?`배율 +${v[0]/1000} · 받는 피해 −${v[1]}%`:c===3?`배율 +${+(v[0]/300).toFixed(2)}`:c===4?`받는 피해 −${v[0]}%`:c===10?`${v[0]/100}배 · 받는 피해 ${v[1]/100}배`:c===22?`코스트 −${v[0]}%`:c===18?`공격력 +${v[0]}%`:[6,8,12,14,15,20,21,23,25].includes(c)?`${v[0]}% 경감`:c===19?`생산 시간 −${v[0]}% (2번에 1번)`:c===5?`확률 ${v[0]}%`:c===17?`확률 ${v[0]}%`:c===13?`${v[0]}% 확률로 ${v[1]/30}초 공격 무효`:c===9||c===16?`체력 +${v[0]}% · 공격력 +${v[1]}%`:c===11?`대포 충전 +${v[0]}%`:c===7||c===24?`+${v[0]}%`:'수치 '+v.join('/')};
 const orbRecOf=s=>{if(!s||s.a==null||s.c==null||s.g==null||!ORBC)return null;const it=ORBC.items.find(i=>i[1]===s.c&&i[2]===s.a&&i[3]===s.g);return it?{id:it[0],c:s.c,a:ORBC.attributes.find(x=>x.id===s.a),con:ORBC.contents.find(x=>x.id===s.c),g:s.g,v:it[4]}:null};
 const orbKeyOk=(con,aid)=>!con.abilityKey||!G||(G.ab.some(x=>x.key===con.abilityKey)&&(t=>t.length&&t.every(x=>G.tr.includes(x)))(ORBC.attributes.find(x=>x.id===aid).traitKeys));
 function orbEquipped(){if(!ORBC||+k<3||!G)return[];const out=[],seen=new Set();
@@ -144,6 +144,11 @@ function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=
   $('#avsp').value=String(AV.sp);$('#avsp').onchange=e=>AV.sp=+e.target.value;
   $('#avs').onclick=()=>{if(!AV.U)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`nyanko-${u.id}-${k}진-${AVN[AV.a]}-${AV.f+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
   ui();requestAnimationFrame(loop)}
+// 재생산 옆 '생산 시간 단축' 구슬 버튼: 누르면 S등급(−15%) 적용/해제. 슬롯에 그 구슬을 끼웠으면 그 값을 쓰고, 누르면 슬롯에서 뺌
+function cdRow(kv2){const o19=ORBQ.find(r=>r.c===19),v=o19?o19.v[0]:(ORBCD?15:0),can=ORBC&&+k>=3&&orbSlots(u)>0;
+  const b=can?`<button type="button" class="ocd${v?' on':''}" title="생산 시간 단축 구슬 ${v?'빼기':'적용'}"><img src="img/orb/${30000+(o19?o19.id:279)}.png" alt="생산 시간 단축"></button>`:'';
+  return kv2('재생산'+b,tm(v?Math.max(60,Math.floor(G.cd*(100-v)/100)):G.cd),v?`생산 시간 단축 구슬 −${v}% · 2번 생산에 1번 적용 (원래 ${tm(G.cd)})`:'')}
+document.addEventListener('click',e=>{if(!e.target.closest('.ocd'))return;const j=ORBSEL.findIndex(o=>o&&o.c===19);if(j>=0&&ORBQ.some(r=>r.c===19)){ORBSEL[j]=null;ORBCD=false}else ORBCD=!ORBCD;update()});
 function update(){
   CBT=cbTotals(cbActive(),CBL,u.id);ST.CB=CBT;G=derive(u,k,f,ST);ORBQ=orbEquipped();ORBN=ORBQ.filter(r=>!(r.c===18&&!K18));orbRows();
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;
@@ -172,7 +177,7 @@ function update(){
   const kv2=(l,v,s)=>`<div class="kv"><div class="kl">${l}</div><div class="kn">${v}</div>${s?`<div class="ks">${s}</div>`:''}</div>`;
   $('#gx').innerHTML=`<div class="kv"><div class="kl">공격 주기</div><div class="kn">${tm(G.cyc)}</div><div class="lg"><span class="d a"></span>선딜 <b>${tm(s1)}</b><span class="d b"></span>후딜 <b>${tm(G.bk)}</b><span class="d c"></span>공격 간격 <b>${tm(G.tba)}</b></div><div class="tl"><i class="a" style="width:${w(s1)}%"></i><i class="b" style="width:${w(s2)}%"></i><i class="c" style="width:${w(s3)}%"></i>${fs.map(x=>`<u style="left:${w(x)}%">▼</u>`).join('')}</div></div>`
    +`<div class="kv"><div class="kl">사거리</div><div class="rl2"><span>인식</span><b>${f.recognitionRange}</b></div>${f.actualRanges.map(r=>`<div class="rl2"><span>${r.hit}타</span><b>${r.minimum}~${r.maximum}</b></div>`).join('')}</div>`
-   +kv2('이동속도',G.spd)+kv2('재생산',tm(G.cd))+kv2('코스트',n(G.cost)+'원',o22?`구슬 할인 시 ${n(Math.floor(G.cost*(100-o22.v[0])/100+1e-9))}원`:'');
+   +kv2('이동속도',G.spd)+cdRow(kv2)+kv2('코스트',n(G.cost)+'원',o22?`구슬 할인 시 ${n(Math.floor(G.cost*(100-o22.v[0])/100+1e-9))}원`:'');
   const fxs=[['critical','크리티컬'],['savage_blow','혼신의 일격'],['wave','파동'],['mini_wave','소파동'],['surge','열파'],['mini_surge','소열파'],['explosion','폭파']].filter(([x])=>A(x));
   const st=A('strengthen');
   $('#fx').innerHTML=fxs.map(([x,l])=>`<label><input type="checkbox" data-fx="${x}" ${FX[x]?'checked':''}> ${l}</label>`).join('')+(st?`<label><input type="checkbox" data-fx="STR" ${STR?'checked':''}> 공격력 업 (체력 ${st.threshold_percent}% 이하)</label>`:'');

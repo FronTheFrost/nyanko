@@ -527,3 +527,8 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 [data-theme=dark] .gd-rk.m1{background:var(--ac);color:#1d1d1b!important}
 [data-theme=dark] .gd-rk.m2{background:#cfd4da;color:#1d1d1b}
 [data-theme=dark] .gd-rk.m3{background:#e6b48a;color:#1d1d1b}
+/* unit.html 재생산 옆 생산 시간 단축 구슬 버튼 */
+.ocd{display:inline-grid;place-items:center;width:22px;height:22px;padding:0;margin-left:5px;vertical-align:middle;border:1.5px solid transparent;border-radius:50%;background:none;cursor:pointer;opacity:.4;filter:grayscale(1);transition:.15s}
+.ocd img{width:20px;height:20px;display:block}
+.ocd:hover{opacity:.8;filter:none}
+.ocd.on{opacity:1;filter:none;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
