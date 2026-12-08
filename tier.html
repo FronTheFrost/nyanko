@@ -30,9 +30,9 @@ function draw(){const S=T.series,reg=S.filter(s=>!trIsCol(s)),col=S.filter(trIsC
   SMAP=new Map([...A,...S].map(x=>[x.key,x]));
   $('#list').innerHTML=S.length?`<h2 class="tr-aggh">모아 보기</h2>${A.map(secH).join('')}<h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
 function filter(){const q=nz($('#q').value);
-  document.querySelectorAll('.tr-s').forEach(d=>{let hit=!q||d.dataset.n.includes(q);
-    d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&c.dataset.n.includes(q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
-    d.hidden=!hit;if(q&&hit&&!d.dataset.n.includes(q))d.open=true});
+  document.querySelectorAll('.tr-s').forEach(d=>{let hit=!q||nhas(d.dataset.n,q);
+    d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&nhas(c.dataset.n,q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
+    d.hidden=!hit;if(q&&hit&&!nhas(d.dataset.n,q))d.open=true});
   document.querySelectorAll('.tr-aggh').forEach(h=>h.hidden=!!q)}
 // ---------- 티어표를 PNG 한 장으로 ----------
 // 유닛 그림: 최종 진화 그림이 없으면 이전 진화 그림(uimg와 같은 규칙)

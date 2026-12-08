@@ -35,7 +35,7 @@ function cbRender(){const l=$('#cbl'),sc=l.scrollTop,m=[...cbUsed()];
   $('#cbf').textContent='효과로 찾기'+(CBS.e.size?` (${CBS.e.size})`:'');
   l.innerHTML=cbRows();l.scrollTop=sc}
 function cbRows(){const q=nz(CBS.q),used=cbUsed(),act=cbActive();
-  return CBL.filter(c=>(!q||nz(c.n+c.t).includes(q))&&(!CBS.in||c.m.some(m=>m[0]===u.id))&&(!CBS.e.size||CBS.e.has(c.e))).sort((a,b)=>(ER[a.e]??99)-(ER[b.e]??99)||a.v-b.v||a.id-b.id).map(c=>{const ok=!c.x||c.x.includes(u.id),auto=!CBSEL.has(c.id)&&act.has(c.id),full=!auto&&!CBSEL.has(c.id)&&used.size+c.m.filter(m=>!used.has(m[0])).length>5;
+  return CBL.filter(c=>(!q||nhas(c.n+c.t,q))&&(!CBS.in||c.m.some(m=>m[0]===u.id))&&(!CBS.e.size||CBS.e.has(c.e))).sort((a,b)=>(ER[a.e]??99)-(ER[b.e]??99)||a.v-b.v||a.id-b.id).map(c=>{const ok=!c.x||c.x.includes(u.id),auto=!CBSEL.has(c.id)&&act.has(c.id),full=!auto&&!CBSEL.has(c.id)&&used.size+c.m.filter(m=>!used.has(m[0])).length>5;
     return`<label class="cbr${ok&&!full?'':' off'}"><input type="checkbox" data-c="${c.id}" ${CBSEL.has(c.id)||auto?'checked':''} ${ok&&!full&&!auto?'':'disabled'}><div><b>${esc(c.n)}</b> <i>${esc(c.t)}${[17,27,11].includes(c.e)?' · 수치 미반영':[3,4,5,6,7,9,10,12,13].includes(c.e)?' · 캐릭터 수치와 무관':''}${c.r?' · '+esc(c.r):''}${full?' · 5칸 초과':''}${auto?' · 편성으로 자동 발동':''}</i><div class="mm">${c.m.map(m=>`<span class="pt mi" title="${esc(nameOf(m))}">${m[0]}<img src="img/u/${m[0]}/${m[1]-1}.png" alt="" loading="lazy" onerror="this.remove()"></span>`).join('')}</div></div></label>`}).join('')||'<p class="note">해당하는 콤보가 없어요.</p>'}
 const ORBRES={21:'t18',20:'t19',14:'t20',8:'t21',6:'t22',23:'t54',25:'texp',15:'t30',12:'t52'};
 const IMMK={t18:'weaken_immune',t19:'freeze_immune',t20:'slow_immune',t21:'knockback_immune',t22:'wave_immune',t54:'surge_immune',texp:'explosion_immune',t30:'curse_immune',t52:'toxic_immune'};
@@ -109,7 +109,7 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
 <div id="dr"></div><div id="chart"></div>
 <p class="note">사거리를 숫자로 입력하세요.</p></div>
 <div style="display:contents" id="gx"></div></div></section>
-<section class="panel" id="av"><div class="ph"><h2>움직임</h2><div class="seg" id="avm">${AVN.map((x,i)=>`<button type="button" data-av="${i}"${i===AV.a?' class="on"':''}>${x}</button>`).join('')}</div></div><div class="av-st"><canvas id="avc" width="720" height="400"></canvas><p class="av-msg" id="avmsg">불러오는 중…</p></div><div class="av-ctl"><button type="button" class="tab" id="avp">⏸ 멈춤</button><button type="button" class="tab" id="avn" title="한 프레임씩 넘기기">▶| 한 칸</button><select id="avsp" title="재생 속도"><option value="1">보통 속도</option><option value="0.5">느리게 ½</option><option value="0.25">아주 느리게 ¼</option></select><button type="button" class="tab" id="avs">PNG 저장</button><span class="av-f" id="avf"></span></div></section><div id="ab" class="panel"></div>${ev.xp||mats?`<section class="panel"><h3>진화</h3><div class="row">${ev.xp?`XP ${n(ev.xp)} `:''}${mats}</div></section>`:''}`;
+<section class="panel" id="av"><div class="ph"><h2>움직임</h2><div class="seg" id="avm">${AVN.map((x,i)=>`<button type="button" data-av="${i}"${i===AV.a?' class="on"':''}>${x}</button>`).join('')}</div></div><div class="av-st"><canvas id="avc" width="720" height="400"></canvas><p class="av-msg" id="avmsg">불러오는 중…</p></div><div class="av-ctl"><button type="button" class="tab" id="avp">⏸ 멈춤</button><button type="button" class="tab" id="avn" title="한 프레임씩 넘기기">▶| 한 칸</button><select id="avsp" title="재생 속도"><option value="1">보통 속도</option><option value="0.5">느리게 ½</option><option value="0.25">아주 느리게 ¼</option></select><button type="button" class="tab" id="avs">PNG 저장</button><button type="button" class="tab" id="avg">GIF 저장</button><span class="av-f" id="avf"></span></div></section><div id="ab" class="panel"></div>${ev.xp||mats?`<section class="panel"><h3>진화</h3><div class="row">${ev.xp?`XP ${n(ev.xp)} `:''}${mats}</div></section>`:''}`;
   $('#bs').oninput=e=>{B=+e.target.value;update()};$('#bn').onchange=e=>{B=Math.min(mb,Math.max(1,+e.target.value||1));update()};
   if(mp){$('#ps').oninput=e=>{P=+e.target.value;update()};$('#pn').onchange=e=>{P=Math.min(mp,Math.max(0,+e.target.value||0));update()}}
   document.querySelectorAll('[data-uf]').forEach(b=>b.onclick=()=>{UF=b.dataset.uf;update()});
@@ -131,18 +131,29 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
   avInit();update()
 }
 // 움직임 보기(anim.js). 패널이 화면에 보일 때 불러오고, 안 보이면 멈춤. AV.t는 다시 그릴 때(진화 바꿈) 이전 것을 끊는 표시
+const avDl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 const AVN=['이동','대기','공격','넉백'],AV={a:1,f:0,on:true,sp:1,U:null,t:0,vis:false,lt:0,acc:0};
 function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=null;AV.f=0;
   const ui=()=>{$('#avp').textContent=AV.on?'⏸ 멈춤':'▶ 재생';if(AV.U)$('#avf').textContent=`${AV.f+1} / ${ANV.len(AV.U,AV.a)}`};
-  const dr=()=>{if(AV.U){ANV.draw(c,AV.U,AV.a,AV.f);ui()}};
-  const loop=t=>{if(tk!==AV.t||!c.isConnected)return;if(AV.on&&AV.vis&&AV.U){AV.acc+=Math.min(200,t-(AV.lt||t))*AV.sp;let s=0;while(AV.acc>=1000/30){AV.acc-=1000/30;s++}if(s){AV.f=(AV.f+s)%ANV.len(AV.U,AV.a);dr()}}AV.lt=t;requestAnimationFrame(loop)};
+  const dr=()=>{if(AV.U&&!AV.busy){ANV.draw(c,AV.U,AV.a,AV.f);ui()}};
+  const loop=t=>{if(tk!==AV.t||!c.isConnected)return;if(AV.on&&AV.vis&&AV.U&&!AV.busy){AV.acc+=Math.min(200,t-(AV.lt||t))*AV.sp;let s=0;while(AV.acc>=1000/30){AV.acc-=1000/30;s++}if(s){AV.f=(AV.f+s)%ANV.len(AV.U,AV.a);dr()}}AV.lt=t;requestAnimationFrame(loop)};
   const go=()=>{if(AV.U||AV.ld===tk)return;AV.ld=tk;ANV.open(id,fi).then(U=>{if(tk!==AV.t)return;AV.U=U;m.hidden=true;dr()}).catch(()=>{if(tk!==AV.t)return;m.textContent='이 진화 단계는 움직임 자료가 없어요.';$('.av-ctl').hidden=true})};
   new IntersectionObserver((es,o)=>{if(tk!==AV.t){o.disconnect();return}AV.vis=es[0].isIntersecting;if(AV.vis)go()},{rootMargin:'200px'}).observe(c);
   $('#avm').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;AV.a=+b.dataset.av;AV.f=0;AV.acc=0;$('#avm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));dr()};
   $('#avp').onclick=()=>{AV.on=!AV.on;ui()};
   $('#avn').onclick=()=>{if(!AV.U)return;AV.on=false;AV.f=(AV.f+1)%ANV.len(AV.U,AV.a);dr()};
   $('#avsp').value=String(AV.sp);$('#avsp').onchange=e=>AV.sp=+e.target.value;
-  $('#avs').onclick=()=>{if(!AV.U)return;c.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`nyanko-${u.id}-${k}진-${AVN[AV.a]}-${AV.f+1}.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)})};
+  $('#avs').onclick=()=>{if(!AV.U||AV.busy)return;c.toBlob(b=>avDl(b,`nyanko-${u.id}-${k}진-${AVN[AV.a]}-${AV.f+1}.png`))};
+  // GIF: 지금 고른 동작 한 바퀴(최대 300프레임=10초)를 화면 배경색 위에 그려 저장. 인코더 lib/gifenc.esm.js는 누를 때만 불러옴
+  $('#avg').onclick=async e=>{const B=e.currentTarget,U=AV.U;if(!U||AV.busy)return;AV.busy=true;B.disabled=true;const t0=B.textContent;
+    try{const{GIFEncoder,quantize,applyPalette}=await import('./lib/gifenc.esm.js'),a=AV.a,N=Math.min(ANV.len(U,a),300),W=540,H=300,x=document.createElement('canvas'),y=document.createElement('canvas');x.width=y.width=W;x.height=y.height=H;
+      const yc=y.getContext('2d',{willReadFrequently:true}),bg=getComputedStyle(c.parentNode).backgroundColor||'#F5EFE1',g=GIFEncoder();
+      for(let i=0;i<N;i++){ANV.draw(x,U,a,i);yc.fillStyle=bg;yc.fillRect(0,0,W,H);yc.drawImage(x,0,0);const d=yc.getImageData(0,0,W,H).data,p=quantize(d,256);
+        g.writeFrame(applyPalette(d,p),W,H,{palette:p,delay:10*(Math.round((i+1)*10/3)-Math.round(i*10/3))});
+        if(i%4===3){B.textContent=`만드는 중 ${Math.round(i/N*100)}%`;await new Promise(r=>setTimeout(r))}}
+      g.finish();avDl(new Blob([g.bytes()],{type:'image/gif'}),`nyanko-${u.id}-${k}진-${AVN[a]}.gif`);B.textContent=t0}
+    catch(er){B.textContent='GIF 실패';setTimeout(()=>B.textContent=t0,2000)}
+    finally{AV.busy=false;B.disabled=false;U.la=-1;dr()}};
   ui();requestAnimationFrame(loop)}
 // 재생산 옆 '생산 시간 단축' 효과 아이콘: 유닛 능력(메가 샤크 등)·본능(#257 등)·본능 구슬 칸에서 고른 구슬로 그 효과가 있을 때만 보임.
 // 누르면 재생산에 반영(CDON), 다시 누르면 뺌. 계산은 battlecatsinfo와 같게 cd − floor(cd×v/100), 게임에선 2번 생산에 1번 적용

@@ -125,6 +125,18 @@ const TXT={multi_hit:'연',boss_wave_immune:'보',limited_attacks:'1',texp:'폭'
 const SPID={colossus:324,behemoth:325,sage:326,villain:384,witch:327,eva:328};
 
 const nz=s=>String(s).toLowerCase().replace(/\s+/g,''),pad3=id=>String(id).padStart(3,'0');
+// 이름 검색(초성 포함): nhas('드래곤','ㄷㄹㄱ')·nhas(이름,'드ㄹ곤') 모두 참. q 글자가 초성(ㄱ~ㅎ)이면 이름 글자의 첫소리와 비교
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+const JONG=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+function nhas(s,q){s=nz(s);q=nz(q);if(!q||s.includes(q))return true;
+  // 입력 중인 마지막 글자의 받침은 다음 글자 첫소리일 수 있음('드랙' → '드래'+'ㄱ')
+  const z=q.charCodeAt(q.length-1)-0xAC00;if(z>=0&&z<11172&&z%28){const j=JONG[z%28].trim();if(CHO.includes(j)&&nhas1(s,q.slice(0,-1)+String.fromCharCode(0xAC00+z-z%28)+j))return true}
+  return nhas1(s,q)}
+function nhas1(s,q){if(s.includes(q))return true;const a=[...s],b=[...q],n=b.length,sy=x=>{const k=x.charCodeAt(0)-0xAC00;return k>=0&&k<11172?k:-1};
+  const lz=sy(b[n-1]),open=lz>=0&&lz%28===0;if(!/[ㄱ-ㅎ]/.test(q)&&!open)return false;
+  // 글자 비교: 같음 / q가 초성이면 첫소리 같음 / 마지막 글자가 받침 없으면 받침만 다른 글자('드래고'→'드래곤')
+  const eq=(x,y,last)=>{if(x===y)return true;const k=sy(x);if(k<0)return false;if(CHO.includes(y))return CHO[Math.floor(k/588)]===y;return last&&open&&k-k%28===lz};
+  for(let i=0;i+n<=a.length;i++){let ok=true;for(let j=0;j<n;j++)if(!eq(a[i+j],b[j],j===n-1)){ok=false;break}if(ok)return true}return false}
 const tAbs=u=>{const s=new Set(),tr=new Set();for(const t of u.talents||[]){const id=t.abilityId;if(TT[id])tr.add(TT[id]);
   else if(![32,71,31,70,25,26,27,61].includes(id))s.add(({10:'strengthen',13:'critical',50:'savage_blow',17:'wave',62:'mini_wave',56:'surge',65:'mini_surge',67:'explosion'})[id]||TK[id]||'t'+id)}return{s,tr}};
 let UP=null;const getU=()=>UP||(UP=fetch('data/units.json').then(r=>r.json()).catch(()=>[]));
@@ -132,7 +144,7 @@ function attachSuggest(inp){
   const wrap=inp.closest('.sf'),box=document.createElement('div');box.className='sg';box.hidden=true;wrap.appendChild(box);let k=0;
   inp.addEventListener('input',async()=>{const q=nz(inp.value),my=++k;if(!q){box.hidden=true;return}
     const U=await getU();if(my!==k)return;const L=[];
-    for(const u of U){const e=Object.entries(u.forms).find(([,f])=>nz(f.name).includes(q));if(e)L.push([u,e[1],e[0]])}
+    for(const u of U){const e=Object.entries(u.forms).find(([,f])=>nhas(f.name,q));if(e)L.push([u,e[1],e[0]])}
     box.innerHTML=L.slice(0,8).map(([u,f,k])=>`<a href="unit.html?id=${u.id}&f=${k}"><div class="pt">${u.id}<img src="img/u/${u.id}/${k-1}.png" alt="" onerror="this.remove()"></div><b>${esc(f.name)}</b><small>#${pad3(u.id)}</small></a>`).join('')+(L.length>8?`<a class="mo" href="index.html?q=${encodeURIComponent(inp.value)}">전체 ${L.length}건 보기</a>`:'')||'<div class="no">결과 없음</div>';
     box.hidden=false});
   inp.addEventListener('focus',()=>{if(box.innerHTML&&inp.value)box.hidden=false});

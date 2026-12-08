@@ -77,7 +77,7 @@ function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remo
 // ---------- 유닛 추가 ----------
 function adds(){if(!U)return;const q=nz($('#aq').value),none=$('#anone').checked,inS=new Set(T.series.flatMap(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.pool||[])])),cur=new Set([...T.tiers.flatMap(t=>S()?.tiers[t]||[]),...(S()?.pool||[])]);
   if(!q&&!none){$('#ares').innerHTML='<span style="color:var(--mu);font-size:13px">이름을 입력하거나 "시리즈 없는 유닛만"을 켜 보세요.</span>';return}
-  const L=U.filter(u=>Object.values(u.forms).some(f=>RAR.has(f.rarity))&&!cur.has(u.id)&&(!none||!inS.has(u.id))&&(!q||String(u.id)===q||Object.values(u.forms).some(f=>nz(f.name).includes(q)))).sort((a,b)=>b.id-a.id);
+  const L=U.filter(u=>Object.values(u.forms).some(f=>RAR.has(f.rarity))&&!cur.has(u.id)&&(!none||!inS.has(u.id))&&(!q||String(u.id)===q||Object.values(u.forms).some(f=>nhas(f.name,q)))).sort((a,b)=>b.id-a.id);
   $('#ares').innerHTML=L.slice(0,80).map(u=>{const w=where(u.id);return`<div class="te-c" data-add="${u.id}" title="${esc(w.map(s=>s.name).join(', '))}">${uimg(u)}<span>${esc(uname(u.id))}</span><small>#${u.id}${w.length?' · '+esc(w[0].name):''}</small></div>`}).join('')||'<span style="color:var(--mu);font-size:13px">해당하는 유닛이 없어요.</span>'}
 $('#aq').oninput=adds;$('#anone').onchange=adds;
 $('#ares').onclick=e=>{const c=e.target.closest('[data-add]');if(!c||!S())return;S().pool.push(+c.dataset.add);dirty();draw()};

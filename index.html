@@ -14,7 +14,7 @@ const card=u=>{const k=lastK(u),f=u.forms[k];return`<a class="c" href="unit.html
   document.body.insertAdjacentHTML('afterbegin',header(q0));
   $('#main').innerHTML='<p id="cnt">불러오는 중…</p><div id="grid"></div>';
   const U=await load();if(!U)return;
-  const show=q=>{q=nz(q);const L=U.filter(u=>!q||String(u.id)===q||pad(u.id)===q||Object.values(u.forms).some(f=>nz(f.name).includes(q)));
+  const show=q=>{q=nz(q);const L=U.filter(u=>!q||String(u.id)===q||pad(u.id)===q||Object.values(u.forms).some(f=>nhas(f.name,q)));
     $('#cnt').textContent=`${L.length}종`;$('#grid').innerHTML=L.map(card).join('')};
   show(q0);
   $('.sf input').addEventListener('input',e=>{show(e.target.value);history.replaceState(null,'','?q='+encodeURIComponent(e.target.value))});

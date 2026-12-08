@@ -63,7 +63,7 @@ const fld=(id,l,v,ph,li)=>`<label style="display:block;font-size:13px;margin-top
 function eadd(si,gi){const d=$('#dlg'),g=EP().sections[si].groups[gi];
   d.innerHTML=`<b>유닛 추가</b><input id="aq" type="search" placeholder="이름 또는 번호" autocomplete="off" style="width:100%;margin-top:8px"><div class="ge-res" id="ar"></div><div style="text-align:right;margin-top:10px"><button id="ax" class="te-pri">다 했어요</button></div>`;
   const run=()=>{const q=nz($('#aq').value);if(!q){$('#ar').innerHTML='<span class="ge-n">이름을 입력하세요.</span>';return}
-    const L=[];for(const u of EU){const last=lastK(u);if(String(u.id)===q){L.push([u,last]);continue}for(const k of Object.keys(u.forms))if(nz(u.forms[k].name).includes(q))L.push([u,k])}
+    const L=[];for(const u of EU){const last=lastK(u);if(String(u.id)===q){L.push([u,last]);continue}for(const k of Object.keys(u.forms))if(nhas(u.forms[k].name,q))L.push([u,k])}
     $('#ar').innerHTML=L.slice(0,60).map(([u,k])=>`<div class="te-c" data-add="${u.id}" data-f="${k===lastK(u)?'':k}" style="cursor:pointer">${uimg(u,undefined,k)}<span>${esc(u.forms[k].name)}</span></div>`).join('')||'<span class="ge-n">없어요.</span>'};
   $('#aq').oninput=run;run();
   $('#ar').onclick=e=>{const c=e.target.closest('[data-add]');if(!c)return;const x=c.dataset.f?[+c.dataset.add,+c.dataset.f]:+c.dataset.add;g.ids.push(x);c.remove();edirty();edraw();est(`${ename(x)} 추가했어요. 더 추가하거나 "다 했어요"를 누르세요.`,1)};
@@ -87,7 +87,7 @@ function ecbpick(si){const d=$('#dlg'),s=EP().sections[si],C=[...ECM.values()],S
     $('#cs').innerHTML=SEL.length?`<span class="ge-n">고른 냥콤보 ${SEL.length}개</span>${SEL.map(c=>row(c,1)).join('')}${rel.length?`<span class="ge-n">같은 유닛이 같이 쓸 수 있는 냥콤보</span>${rel.map(c=>row(c,0,'함께')).join('')}`:''}`:'';
     $('#cm').disabled=!SEL.length;$('#cm').textContent=SEL.length>1?`${SEL.length}개로 묶음 만들기`:'묶음 만들기';
     if(!q){$('#cr').innerHTML=SEL.length?'':'<span class="ge-n">검색어를 입력하세요.</span>';return}
-    const L=C.filter(c=>!SEL.includes(c)&&!rel.includes(c)&&(nz(c.n).includes(q)||nz(c.t).includes(q)||c.m.some(([i])=>{const u=EUM.get(i);return u&&Object.values(u.forms).some(f=>nz(f.name).includes(q))})));
+    const L=C.filter(c=>!SEL.includes(c)&&!rel.includes(c)&&(nhas(c.n,q)||nhas(c.t,q)||c.m.some(([i])=>{const u=EUM.get(i);return u&&Object.values(u.forms).some(f=>nhas(f.name,q))})));
     $('#cr').innerHTML=(SEL.length&&L.length?'<span class="ge-n">검색 결과</span>':'')+(L.slice(0,40).map(c=>row(c,0)).join('')||(SEL.length?'':'<span class="ge-n">없어요.</span>'))};
   d.onclick=e=>{const b=e.target.closest('[data-cb]');if(!b)return;const c=ECM.get(+b.dataset.cb),j=SEL.indexOf(c);j<0?SEL.push(c):SEL.splice(j,1);run()};
   $('#cq').oninput=run;run();
