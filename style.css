@@ -532,3 +532,5 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .ocd img{width:20px;height:20px;display:block}
 .ocd:hover{opacity:.8;filter:none}
 .ocd.on{opacity:1;filter:none;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+/* 본능 '냥콤보 해방'(talent 73): 게임 아이콘이 없어 글자 배지로(.npb와 같은 모양) */
+.pt.tcb{background:var(--ac);color:#1d1d1b;border:1.5px solid #1d1d1b;font-weight:900;font-size:9.5px;letter-spacing:-.03em}
