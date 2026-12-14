@@ -41,7 +41,7 @@ let LGN=2;
 function trLog(){const L=T.log||[];if(!L.length){$('#trlog').innerHTML='';return}const D=[...new Set(L.map(x=>x.d))];
   const item=x=>{const u=x.id!=null&&UM.get(x.id);if(!u)return x.m!=null?`<div class="tr-ui m">${trChg(x)}</div>`:'';const sk=x.s||(T.series.find(s=>T.tiers.some(t=>(s.tiers[t]||[]).includes(x.id)))||{}).key||'';
     return`<a class="tr-ui" href="#s-${sk}" data-u="${x.id}" data-s="${sk}">${uimg(u)}<b>${esc(u.forms[lastK(u)].name)}</b>${trChg(x)}</a>`};
-  $('#trlog').innerHTML=`<section class="tr-up"><h2>업데이트 내역</h2>${D.slice(0,LGN).map(d=>`<div class="tr-ud">${esc(d.replace(/-/g,'.'))}</div><div class="tr-ul">${L.filter(x=>x.d===d).map(item).join('')}</div>`).join('')}${D.length>LGN?`<button type="button" class="tr-more" id="lgm">이전 내역 더 보기</button>`:''}</section>`;
+  $('#trlog').innerHTML=`<section class="tr-up"><h2>업데이트 내역</h2>${D.slice(0,LGN).map(d=>`<div class="tr-ud">${esc(d.replace(/-/g,'.'))}</div><div class="tr-ul">${L.filter(x=>x.d===d).map((x,i)=>[x,i]).sort((p,q)=>(p[0].id!=null&&p[0].a==null?0:1)-(q[0].id!=null&&q[0].a==null?0:1)||p[1]-q[1]).map(p=>item(p[0])).join('')}</div>`).join('')}${D.length>LGN?`<button type="button" class="tr-more" id="lgm">이전 내역 더 보기</button>`:''}</section>`;
   $('#lgm')&&($('#lgm').onclick=()=>{LGN+=5;trLog()})}
 function goUnit(id,sk){const d=$('#s-'+sk);if(!d)return;$('#q').value='';filter();d.open=true;OPEN.add(sk);
   const c=d.querySelector(`.tr-c[data-id="${id}"]`)||d;c.scrollIntoView({behavior:'smooth',block:'center'});if(c!==d){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
