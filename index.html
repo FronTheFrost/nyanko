@@ -7,10 +7,14 @@
 const TABS=[['티어표','tier.html'],['육성','growth.html'],['범용덱','deck.html'],['기타순위표','ranking.html'],['도감','units.html']];
 const pad=id=>String(id).padStart(3,'0');
 const card=u=>{const k=lastK(u),f=u.forms[k];return`<a class="c" href="unit.html?id=${u.id}"><div class="top"><div class="pt">${u.id}<img src="img/u/${u.id}/${k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(f.name)}</div><div class="id">#${pad(u.id)}</div></div></div></a>`};
+// 업데이트 소식: data/updates.json 맨 앞 항목(가장 최근 버전)만 보여 줌
+async function upRender(){const d=await fetch('data/updates.json').then(r=>r.json()).catch(()=>null),x=d&&d.updates&&d.updates[0];if(!x)return;
+  const it=x.items.map(i=>{const f=i.f||1,k=[...Array(f-1).keys()].reverse().join(',');return`<a class="up-i" href="unit.html?id=${i.id}${i.f?'&f='+i.f:''}"><div class="pt">${i.id}<img src="img/u/${i.id}/${f-1}.png" data-k="${k}" alt="" loading="lazy" onerror="nextImg(this,${i.id})"></div><span class="up-t${i.tag==='신캐'?' nw':''}">${esc(i.tag)}</span><b>${esc(i.n)}</b></a>`}).join('');
+  const el=$('#up');el.innerHTML=`<div class="up-h"><b>${esc(x.ver)} 업데이트</b><small>${esc(x.region||'')} · ${esc(x.date.replace(/-/g,'.'))}</small></div><div class="up-l">${it}</div>${x.combos&&x.combos.length?`<p class="up-c">새 냥콤보 · ${x.combos.map(esc).join(', ')}</p>`:''}`;el.hidden=false}
 (async()=>{
   const q0=new URLSearchParams(location.search).get('q');
   if(q0===null){
-    $('#main').innerHTML=`<div class="hm"><div class="logo">냥코<span>연구소</span></div><form class="sf big" action="index.html"><input name="q" type="search" placeholder="유닛 이름 검색" autocomplete="off" autofocus></form><nav class="tb5">${TABS.map(([l,h])=>`<a href="${h}">${l}</a>`).join('')}</nav></div>`;attachSuggest($('.sf input'));return}
+    $('#main').innerHTML=`<div class="hm"><div class="logo">냥코<span>연구소</span></div><form class="sf big" action="index.html"><input name="q" type="search" placeholder="유닛 이름 검색" autocomplete="off" autofocus></form><nav class="tb5">${TABS.map(([l,h])=>`<a href="${h}">${l}</a>`).join('')}</nav><section class="up" id="up" hidden></section></div>`;attachSuggest($('.sf input'));upRender();return}
   document.body.insertAdjacentHTML('afterbegin',header(q0));
   $('#main').innerHTML='<p id="cnt">불러오는 중…</p><div id="grid"></div>';
   const U=await load();if(!U)return;
