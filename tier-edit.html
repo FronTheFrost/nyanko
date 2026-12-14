@@ -102,9 +102,17 @@ const H=()=>({Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'})
 async function put(path,content,msg){const g=await fetch(API+path+'?ref=main&t='+Date.now(),{headers:H(),cache:'no-store'});let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
   const p=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content,sha,branch:'main'})});if(!p.ok)throw p.status}
 const ERR={401:'토큰이 틀렸거나 기한이 지났어요. ⚙에서 토큰을 다시 넣어 주세요.',403:'토큰에 쓰기 권한이 없어요. nyanko 저장소에 Contents 읽기/쓰기 권한을 줬는지 확인해 주세요.',404:'저장소를 찾지 못했어요. 토큰의 저장소 선택에 nyanko가 들어 있는지 확인해 주세요.',409:'다른 저장과 겹쳤어요. 한 번 더 눌러 주세요.',422:'GitHub가 요청을 거절했어요. 한 번 더 눌러 주세요.'};
+// 저장 전 바뀐 유닛(신규·티어 변동·제외)을 골라 업데이트 내역에 남김. 같은 유닛이 여러 시리즈에 있으면 가장 높은 티어로 비교
+const best=X=>{const m=new Map();for(const s of X.series)X.tiers.forEach((t,ti)=>{for(const id of s.tiers[t]||[])if(!m.has(id)||m.get(id).i>ti)m.set(id,{i:ti,t,s:s.key})});return m};
+function diffs(){let B;try{B=best(JSON.parse(SERVER))}catch(e){B=new Map()}const A=best(T),R=[];
+  for(const id of new Set([...B.keys(),...A.keys()])){const b=B.get(id),a=A.get(id);if(b?.t!==a?.t)R.push({id,a:b?.t??null,b:a?.t??null,s:(a||b).s})}
+  return R.sort((x,y)=>(x.a==null)-(y.a==null)||x.id-y.id).reverse()}
+function pickLog(R){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<form method="dialog"><b>업데이트 내역에 남길까요?</b><p style="font-size:12px;color:var(--mu);margin:4px 0 8px">티어표 페이지 "업데이트 내역"에 오늘 날짜로 보여요. 빼고 싶은 건 체크를 끄세요.</p>
+  <div class="te-lg">${R.map((x,i)=>{const u=UM.get(x.id);return`<label class="te-li"><input type="checkbox" data-i="${i}" checked>${u?uimg(u):''}<span>${esc(uname(x.id))}</span>${trChg(x)}</label>`}).join('')}</div>
+  <div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button value="no">취소</button><button value="ok" class="te-pri">저장</button></div></form>`;
+  d.onclose=()=>res(d.returnValue==='ok'?R.filter((x,i)=>d.querySelector(`[data-i="${i}"]`).checked):null);d.returnValue='';d.showModal()})}
 $('#save').onclick=async()=>{if(!TOK){settings();return}
-  const memo=await ask('<b>업데이트 내역 메모</b><p style="font-size:13px;color:var(--mu);margin:4px 0 8px">티어표 페이지의 "업데이트 내역"에 오늘 날짜와 함께 보여요. 비워 두면 내역에 안 남기고 저장만 해요.</p>','');if(memo===null)return;
-  if(memo){T.log=T.log||[];T.log.unshift({d:today(),m:memo})}
+  const R=diffs();if(R.length){const k=await pickLog(R);if(k===null)return;if(k.length){T.log=T.log||[];const d=today();T.log.unshift(...k.map(x=>({d,...x})))}}
   $('#save').disabled=true;st('저장 중…');
   try{for(const k of Object.keys(PEND)){const s=T.series.find(x=>x.key===k);if(!s){delete PEND[k];continue}
       await put(`img/banner/${k}.jpeg`,PEND[k].split(',')[1],`배너 이미지: ${s.name}`);s.banner=`img/banner/${k}.jpeg?v=${Date.now().toString(36)}`;delete PEND[k]}
@@ -124,7 +132,7 @@ function settings(){const d=$('#dlg');d.innerHTML=`<form method="dialog"><b>GitH
   d.onclose=()=>{if(d.returnValue==='ok'){TOK=$('#tk').value.trim();ls.set('nyk_tok',TOK);st(TOK?'토큰을 저장했어요. 이제 "GitHub에 저장"을 누를 수 있어요.':'토큰이 비어 있어요.',DIRTY)}
     else if(d.returnValue==='clr'){TOK='';ls.del('nyk_tok');st('토큰을 지웠어요.',DIRTY)}};d.returnValue='';d.showModal()}
 $('#set').onclick=settings;
-$('#lgb').onclick=()=>{const d=$('#dlg'),L=T.log||[];d.innerHTML=`<form method="dialog"><b>업데이트 내역</b><p style="font-size:12px;color:var(--mu);margin:4px 0 8px">새 내역은 "GitHub에 저장"을 누를 때 적어요. ✕로 지운 뒤 저장해야 사이트에서도 지워져요.</p>${L.length?`<ul class="te-lg">${L.map((x,i)=>`<li><time>${esc(x.d)}</time><span>${esc(x.m)}</span><button type="button" data-i="${i}" title="지우기">✕</button></li>`).join('')}</ul>`:'<p style="font-size:13px">아직 내역이 없어요.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:10px"><button value="no">닫기</button></div></form>`;
+$('#lgb').onclick=()=>{const d=$('#dlg'),L=T.log||[];d.innerHTML=`<form method="dialog"><b>업데이트 내역</b><p style="font-size:12px;color:var(--mu);margin:4px 0 8px">내역은 "GitHub에 저장"을 누를 때 바뀐 유닛으로 자동으로 만들어져요. ✕로 지운 뒤 저장해야 사이트에서도 지워져요.</p>${L.length?`<div class="te-lg">${L.map((x,i)=>{const u=x.id!=null&&UM.get(x.id);return`<div class="te-li"><time>${esc(x.d.slice(5))}</time>${u?uimg(u)+`<span>${esc(uname(x.id))}</span>`:''}${trChg(x)}<button type="button" data-i="${i}" title="지우기">✕</button></div>`}).join('')}</div>`:'<p style="font-size:13px">아직 내역이 없어요.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:10px"><button value="no">닫기</button></div></form>`;
   d.querySelector('.te-lg')?.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;T.log.splice(+b.dataset.i,1);dirty();d.close();$('#lgb').click()});d.onclose=null;d.returnValue='';d.showModal()};
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js()],{type:'application/json'}));a.download='tiers.json';a.click()};
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});

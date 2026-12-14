@@ -164,6 +164,9 @@ const TIER_C={SSS:'#6c5ce7',SS:'#b82323',S:'#b8621b',A:'#b89d1b',B:'#337d33',C:'
 // 티어표 배지: Legend는 레전드 레어면 자동, Temp·New는 tiers.json "tags"{"유닛번호":["temp","new"]}에서 사이트 주인이 고름
 const TRTAG=[['temp','Temp'],['new','New']];
 const trBd=(u,tags)=>{const t=(tags&&tags[u.id])||[],L=[];if(u.forms[lastK(u)]?.rarity==='레전드 레어')L.push(['lr','Legend']);for(const[k,n]of TRTAG)if(t.includes(k))L.push([k,n]);return L};
+// 티어표 업데이트 내역 한 줄 {d,id,a:이전 티어|null,b:새 티어|null,s:시리즈키} (예전 메모 {d,m}도 보여 줌)
+const trChg=x=>x.m!=null?`<em class="tr-cg m">${esc(x.m)}</em>`:x.a==null?`<em class="tr-cg nw">NEW → ${esc(x.b)}</em>`:x.b==null?`<em class="tr-cg rm">${esc(x.a)} → 제외</em>`:`<em class="tr-cg ${TRK(x.b)<TRK(x.a)?'up':'dn'}">${esc(x.a)} → ${esc(x.b)} ${TRK(x.b)<TRK(x.a)?'▲':'▼'}</em>`;
+const TRK=t=>['SSS','SS','S','A','B','C','D'].indexOf(t);
 const trBdH=(u,tags)=>{const L=trBd(u,tags);return L.length?`<i class="tr-bd">${L.map(([k,n])=>`<b class="b-${k}">${n}</b>`).join('')}</i>`:''};
 const getTiers=()=>fetch('data/tiers.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('tiers.json '+r.status);return r.json()});
 

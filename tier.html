@@ -4,7 +4,7 @@
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
-<p class="tr-help">울트라 슈퍼 레어 · 레전드 레어를 시리즈별로 평가했어요. 배너를 누르면 펼쳐져요. 같은 티어 안에서는 유닛 번호순이고, 레전드 레어는 맨 뒤에 있어요. <b class="tr-k b-new">New</b> 새로 추가 · <b class="tr-k b-temp">Temp</b> 임시 평가</p>
+<p class="tr-help"><b class="tr-k b-new">New</b> 새로 추가 <b class="tr-k b-temp">Temp</b> 임시 평가 <b class="tr-k b-lr">Legend</b> 레전드 레어</p>
 <div id="trlog"></div>
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
@@ -22,7 +22,7 @@ const trSort=ids=>[...ids].sort((a,b)=>{const la=UM.get(a)?.forms[lastK(UM.get(a
 function trAgg(key,name,list){const best=new Map();for(const s of list)T.tiers.forEach((t,ti)=>{for(const id of s.tiers[t]||[])if(!best.has(id)||best.get(id)>ti)best.set(id,ti)});
   const tiers={};T.tiers.forEach(t=>tiers[t]=[]);for(const [id,ti] of best)tiers[T.tiers[ti]].push(id);return{key,name,tiers,agg:list.length}}
 const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
-  return`<a class="tr-c" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${trBdH(u,T.tags)}</a>`};
+  return`<a class="tr-c" data-id="${id}" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${trBdH(u,T.tags)}</a>`};
 function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
   return`<details class="tr-s${s.agg?' tr-agg':''}" id="s-${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}><summary>${s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg?`시리즈 ${s.agg}개 · `:''}${n}종</small></div></summary>
 <div class="tr-b"><div class="tr-sv"><button type="button" data-png="${s.key}">🖼 이미지로 저장</button></div>${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
@@ -35,6 +35,15 @@ function filter(){const q=nz($('#q').value);
     d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&nhas(c.dataset.n,q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
     d.hidden=!hit;if(q&&hit&&!nhas(d.dataset.n,q))d.open=true});
   document.querySelectorAll('.tr-aggh').forEach(h=>h.hidden=!!q)}
+// ---------- 업데이트 내역: 날짜별 유닛 카드, 누르면 그 시리즈 티어표로 ----------
+let LGN=2;
+function trLog(){const L=T.log||[];if(!L.length){$('#trlog').innerHTML='';return}const D=[...new Set(L.map(x=>x.d))];
+  const item=x=>{const u=x.id!=null&&UM.get(x.id);if(!u)return x.m!=null?`<div class="tr-ui m">${trChg(x)}</div>`:'';const sk=x.s||(T.series.find(s=>T.tiers.some(t=>(s.tiers[t]||[]).includes(x.id)))||{}).key||'';
+    return`<a class="tr-ui" href="#s-${sk}" data-u="${x.id}" data-s="${sk}">${uimg(u)}<b>${esc(u.forms[lastK(u)].name)}</b>${trChg(x)}</a>`};
+  $('#trlog').innerHTML=`<section class="tr-up"><h2>업데이트 내역</h2>${D.slice(0,LGN).map(d=>`<div class="tr-ud">${esc(d.replace(/-/g,'.'))}</div><div class="tr-ul">${L.filter(x=>x.d===d).map(item).join('')}</div>`).join('')}${D.length>LGN?`<button type="button" class="tr-more" id="lgm">이전 내역 더 보기</button>`:''}</section>`;
+  $('#lgm')&&($('#lgm').onclick=()=>{LGN+=5;trLog()})}
+function goUnit(id,sk){const d=$('#s-'+sk);if(!d)return;$('#q').value='';filter();d.open=true;OPEN.add(sk);
+  const c=d.querySelector(`.tr-c[data-id="${id}"]`)||d;c.scrollIntoView({behavior:'smooth',block:'center'});if(c!==d){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
 // ---------- 티어표를 PNG 한 장으로 ----------
 // 유닛 그림: 최종 진화 그림이 없으면 이전 진화 그림(uimg와 같은 규칙)
 const trImg=(u,k=+lastK(u))=>new Promise(r=>{if(k<1)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>trImg(u,k-1).then(r);i.src=`img/u/${u.id}/${k-1}.png`});
@@ -73,10 +82,11 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
  }catch(e){alert('이미지를 만들지 못했어요: '+e.message)}finally{btn.disabled=false;btn.textContent=t0}}
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
-  const LG=T.log||[];if(LG.length)$('#trlog').innerHTML=`<details class="tr-log"><summary><b>업데이트 내역</b><span>${esc(LG[0].d)} · ${esc(LG[0].m)}</span></summary><ul>${LG.map(x=>`<li><time>${esc(x.d)}</time>${esc(x.m)}</li>`).join('')}</ul></details>`;
+  trLog();
   const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));
   draw();if(h)$('#s-'+h.replace(/^s-/,''))?.scrollIntoView();
   $('#q').oninput=filter;
+  $('#trlog').addEventListener('click',e=>{const a=e.target.closest('.tr-ui[data-u]');if(!a)return;e.preventDefault();goUnit(+a.dataset.u,a.dataset.s)});
   $('#list').addEventListener('click',e=>{const b=e.target.closest('[data-png]');if(b){e.preventDefault();trPng(b.dataset.png,b)}});
   $('#all').onclick=()=>{const ds=[...document.querySelectorAll('.tr-s')],o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);$('#all').textContent=o?'모두 접기':'모두 펼치기'};
   $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+e.target.id.slice(2))},true)})()
