@@ -448,9 +448,6 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .ge-cbs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 /* tier.html 모아 보기 */
 .tr-aggh{grid-column:1/-1;font-size:15px;margin:6px 0 2px}
-.tr-agg .tr-sn{border-top:none;background:var(--ac);padding:12px}
-.tr-agg .tr-sn b{font-size:15px}
-.tr-agg .tr-sn small{color:var(--tx)}
 /* ranking.html 수치 순위 설정 */
 .rk-set label{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:700}
 .rk-set input[type=number]{width:72px}
@@ -485,7 +482,7 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 [data-theme=dark] .te-bar .te-st.dirty{color:#f59e0b}
 /* 노랑으로 채운 것 위 글자는 항상 진한 먹색 */
 [data-theme=dark] .seg .on,[data-theme=dark] .rk-cats button.on,[data-theme=dark] .te-pri,[data-theme=dark] .ctl .tab.on,[data-theme=dark] .tab.on,[data-theme=dark] .chip.on,[data-theme=dark] .fs .on,[data-theme=dark] .fr1.on,[data-theme=dark] .fi.on,[data-theme=dark] .tag.r,[data-theme=dark] #app .ft.on,[data-theme=dark] .gd-rk.m1{color:#1d1d1b!important}
-[data-theme=dark] .ge-cbt em,[data-theme=dark] .tr-agg .tr-sn,[data-theme=dark] .tr-agg .tr-sn small{color:#1d1d1b}
+[data-theme=dark] .ge-cbt em,[data-theme=dark] .tr-seg button.on{color:#1d1d1b}
 /* unit.html 본능 필요 NP (2026-12-07) */
 .tnp{display:flex;align-items:center;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:13px;color:var(--mu)}
 .tnp b{color:var(--tx);font-size:14px;font-variant-numeric:tabular-nums}
@@ -571,3 +568,19 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .te-li{display:flex;align-items:center;gap:8px;font-size:13px}.te-li .pt{width:46px;height:35px;font-size:9px;border-radius:6px}.te-li span{flex:1}.te-li time{color:var(--ac2);font-weight:700;font-variant-numeric:tabular-nums}.te-li button{padding:2px 8px}
 .tr-help{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .te-li input[type=checkbox]{width:18px;height:18px;flex:none;margin:0;padding:0}
+
+/* 티어표 모아 보기: 한 카드 + 전체/정규/콜라보 전환 */
+.tr-ag{grid-column:1/-1;margin-bottom:6px}
+.tr-agt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 8px}.tr-agt h2{font-size:15px;margin:0}
+.tr-seg{display:inline-flex;background:var(--well);border:1.5px solid var(--line);border-radius:99px;padding:3px;gap:2px}
+.tr-seg button{border:0;background:transparent;border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;color:var(--mu);cursor:pointer;box-shadow:none}
+.tr-seg button.on{background:var(--ink);color:#fff}
+[data-theme=dark] .tr-seg button.on{background:var(--ac)}
+.tr-agg{margin-bottom:0}
+.tr-agg .tr-sn{border-top:none;padding:4px 14px 12px}.tr-agg .tr-sn b{font-size:15px}
+.tr-pv{display:flex;align-items:center;gap:10px;padding:12px 14px 6px}.tr-pv>.tr-tp{font-size:12px;padding:3px 8px}
+.tr-pa{display:flex;align-items:center}
+.tr-pa span{margin-right:-12px;border-radius:10px;box-shadow:0 0 0 2.5px var(--card);background:var(--card)}
+.tr-pa .pt{width:54px;height:41px;border-radius:9px;font-size:9px}
+.tr-pa .mo{width:41px;height:41px;border-radius:50%;display:grid;place-items:center;background:var(--well);color:var(--mu);font-size:12px;font-weight:800;margin-left:4px}
+@media(max-width:520px){.tr-pa .pt{width:46px;height:35px}.tr-pa .mo{width:35px;height:35px;font-size:11px}}
