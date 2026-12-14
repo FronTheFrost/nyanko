@@ -38,6 +38,8 @@ const where=id=>T.series.filter(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.
 const st=(t,d)=>{$('#st').textContent=t;$('#st').classList.toggle('dirty',!!d)};
 function dirty(){DIRTY=true;T.updated=today();ls.set('nyk_draft',js());st('저장 안 됨 — 바뀐 내용은 이 기기에 임시 보관 중이에요. "GitHub에 저장"을 눌러야 사이트에 반영돼요.',1);drawSel()}
 // ---------- 그리기 ----------
+// 보기 화면(tier.html trSort)과 같은 순서로 보여 줌: 유닛 번호순, 레전드 레어는 맨 뒤
+const teSort=ids=>[...ids].sort((a,b)=>{const la=UM.get(a)?.forms[lastK(UM.get(a))]?.rarity==='레전드 레어',lb=UM.get(b)?.forms[lastK(UM.get(b))]?.rarity==='레전드 레어';return la-lb||a-b});
 const ccard=id=>{const u=UM.get(id);return`<div class="te-c${SEL===id?' sel':''}" data-id="${id}">${u?uimg(u)+trBdH(u,T.tags):`<div class="pt">${id}</div>`}<span>${esc(uname(id))}</span></div>`};
 const hasTag=(id,k)=>((T.tags||{})[id]||[]).includes(k);
 function togTag(id,k){T.tags=T.tags||{};const a=new Set(T.tags[id]||[]);a.has(k)?a.delete(k):a.add(k);if(a.size)T.tags[id]=TRTAG.map(x=>x[0]).filter(x=>a.has(x));else delete T.tags[id];dirty()}
@@ -45,8 +47,8 @@ function drawSel(){const o=$('#ser').value;$('#ser').innerHTML=T.series.map((s,i
 function draw(){if(!T.series.length){$('#board').innerHTML='<p>시리즈가 없어요. "＋ 시리즈"로 만들어 주세요.</p>';$('#bn').innerHTML='';drawSel();return}
   const s=S();s.pool=s.pool||[];drawSel();
   const b=PEND[s.key]||s.banner;$('#bn').innerHTML=b?`<img src="${b}" alt="" style="width:100%;aspect-ratio:860/240;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block">`:'';
-  $('#board').innerHTML=T.tiers.map(t=>`<div class="tr-r te-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs te-z" data-t="${t}">${(s.tiers[t]||[]).map(ccard).join('')}</div></div>`).join('')+
-    `<div class="tr-r te-r pool"><div class="tr-l">미배치</div><div class="tr-cs te-z" data-t="pool">${s.pool.map(ccard).join('')}</div></div>`;
+  $('#board').innerHTML=T.tiers.map(t=>`<div class="tr-r te-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs te-z" data-t="${t}">${teSort(s.tiers[t]||[]).map(ccard).join('')}</div></div>`).join('')+
+    `<div class="tr-r te-r pool"><div class="tr-l">미배치</div><div class="tr-cs te-z" data-t="pool">${teSort(s.pool).map(ccard).join('')}</div></div>`;
   act();adds()}
 function syncDom(){const s=S();document.querySelectorAll('.te-z').forEach(z=>{const ids=[...z.querySelectorAll('.te-c')].map(c=>+c.dataset.id);if(z.dataset.t==='pool')s.pool=ids;else s.tiers[z.dataset.t]=ids});dirty()}
 // ---------- 선택해서 옮기기 ----------
@@ -75,7 +77,7 @@ function begin(){P.drag=true;SEL=null;act();G=P.c.cloneNode(true);G.className='t
 function place(){const el=document.elementFromPoint(LX,LY),z=el&&el.closest('.te-z');document.querySelectorAll('.te-r.over').forEach(r=>r.classList.remove('over'));if(!z)return;z.parentNode.classList.add('over');
   const cs=[...z.querySelectorAll('.te-c:not(.drag)')],bf=cs.find(k=>{const r=k.getBoundingClientRect();return LY<r.top||(LY<r.bottom&&LX<r.left+r.width/2)})||null;
   if(P.c.nextSibling!==bf||P.c.parentNode!==z)z.insertBefore(P.c,bf)}
-function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');document.querySelectorAll('.te-r.over').forEach(r=>r.classList.remove('over'));syncDom()}
+function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');document.querySelectorAll('.te-r.over').forEach(r=>r.classList.remove('over'));syncDom();draw()}
 // ---------- 유닛 추가 ----------
 function adds(){if(!U)return;const q=nz($('#aq').value),none=$('#anone').checked,inS=new Set(T.series.flatMap(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.pool||[])])),cur=new Set([...T.tiers.flatMap(t=>S()?.tiers[t]||[]),...(S()?.pool||[])]);
   if(!q&&!none){$('#ares').innerHTML='<span style="color:var(--mu);font-size:13px">이름을 입력하거나 "시리즈 없는 유닛만"을 켜 보세요.</span>';return}
