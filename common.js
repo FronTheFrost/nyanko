@@ -161,6 +161,10 @@ const uimg=(u,t,k)=>{const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a),
 function nextImg(el,id){const a=(el.dataset.k||'').split(',').filter(Boolean);if(!a.length){el.remove();return}el.dataset.k=a.slice(1).join(',');el.src=`img/u/${id}/${a[0]}.png`}
 // 티어표 공통
 const TIER_C={SSS:'#6c5ce7',SS:'#b82323',S:'#b8621b',A:'#b89d1b',B:'#337d33',C:'#236ab8',D:'#555'};
+// 티어표 배지: Legend는 레전드 레어면 자동, Temp·New는 tiers.json "tags"{"유닛번호":["temp","new"]}에서 사이트 주인이 고름
+const TRTAG=[['temp','Temp'],['new','New']];
+const trBd=(u,tags)=>{const t=(tags&&tags[u.id])||[],L=[];if(u.forms[lastK(u)]?.rarity==='레전드 레어')L.push(['lr','Legend']);for(const[k,n]of TRTAG)if(t.includes(k))L.push([k,n]);return L};
+const trBdH=(u,tags)=>{const L=trBd(u,tags);return L.length?`<i class="tr-bd">${L.map(([k,n])=>`<b class="b-${k}">${n}</b>`).join('')}</i>`:''};
 const getTiers=()=>fetch('data/tiers.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('tiers.json '+r.status);return r.json()});
 
 // ===== 가이드 페이지(육성·범용덱·기타순위표) 공통: data/guides.json =====

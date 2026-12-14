@@ -10,7 +10,7 @@
   <select id="ser"></select>
   <button id="up" title="시리즈 순서 위로">▲</button><button id="dn" title="시리즈 순서 아래로">▼</button>
   <button id="ren">이름</button><button id="ban">배너</button><button id="new">＋ 시리즈</button><button id="del">삭제</button>
-  <button id="save" class="te-pri">GitHub에 저장</button><button id="set" title="저장 설정">⚙</button><button id="dl" title="파일로 내려받기">⬇</button>
+  <button id="save" class="te-pri">GitHub에 저장</button><button id="set" title="저장 설정">⚙</button><button id="dl" title="파일로 내려받기">⬇</button><button id="lgb" title="업데이트 내역 보기·지우기">📝 내역</button>
   <div class="te-st" id="st">불러오는 중…</div>
 </div>
 <div id="bn"></div>
@@ -31,14 +31,16 @@ const REPO='FronTheFrost/nyanko',PATH='data/tiers.json',API=`https://api.github.
 const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 let T,U,UM=new Map(),CUR=0,SEL=null,SERVER='',DIRTY=false,PEND={},TOK=ls.get('nyk_tok')||'';
 const today=()=>new Date(Date.now()+9*36e5).toISOString().slice(0,10);
-const js=()=>'{"updated":'+JSON.stringify(T.updated)+',"tiers":'+JSON.stringify(T.tiers)+',"series":[\n'+T.series.map(s=>JSON.stringify(s)).join(',\n')+'\n]}\n';
+const js=()=>'{"updated":'+JSON.stringify(T.updated)+',"tiers":'+JSON.stringify(T.tiers)+',"tags":'+JSON.stringify(T.tags||{})+',"log":['+(T.log||[]).map(x=>'\n'+JSON.stringify(x)).join(',')+(T.log&&T.log.length?'\n':'')+'],"series":[\n'+T.series.map(s=>JSON.stringify(s)).join(',\n')+'\n]}\n';
 const S=()=>T.series[CUR];
 const uname=id=>{const u=UM.get(id);return u?u.forms[lastK(u)].name:'#'+id};
 const where=id=>T.series.filter(s=>[...T.tiers.flatMap(t=>s.tiers[t]||[]),...(s.pool||[])].includes(id));
 const st=(t,d)=>{$('#st').textContent=t;$('#st').classList.toggle('dirty',!!d)};
 function dirty(){DIRTY=true;T.updated=today();ls.set('nyk_draft',js());st('저장 안 됨 — 바뀐 내용은 이 기기에 임시 보관 중이에요. "GitHub에 저장"을 눌러야 사이트에 반영돼요.',1);drawSel()}
 // ---------- 그리기 ----------
-const ccard=id=>{const u=UM.get(id);return`<div class="te-c${SEL===id?' sel':''}" data-id="${id}">${u?uimg(u):`<div class="pt">${id}</div>`}<span>${esc(uname(id))}</span></div>`};
+const ccard=id=>{const u=UM.get(id);return`<div class="te-c${SEL===id?' sel':''}" data-id="${id}">${u?uimg(u)+trBdH(u,T.tags):`<div class="pt">${id}</div>`}<span>${esc(uname(id))}</span></div>`};
+const hasTag=(id,k)=>((T.tags||{})[id]||[]).includes(k);
+function togTag(id,k){T.tags=T.tags||{};const a=new Set(T.tags[id]||[]);a.has(k)?a.delete(k):a.add(k);if(a.size)T.tags[id]=TRTAG.map(x=>x[0]).filter(x=>a.has(x));else delete T.tags[id];dirty()}
 function drawSel(){const o=$('#ser').value;$('#ser').innerHTML=T.series.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.name)} (${T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0)}${(s.pool||[]).length?' +'+s.pool.length:''})</option>`).join('');$('#ser').value=CUR}
 function draw(){if(!T.series.length){$('#board').innerHTML='<p>시리즈가 없어요. "＋ 시리즈"로 만들어 주세요.</p>';$('#bn').innerHTML='';drawSel();return}
   const s=S();s.pool=s.pool||[];drawSel();
@@ -49,8 +51,8 @@ function draw(){if(!T.series.length){$('#board').innerHTML='<p>시리즈가 없�
 function syncDom(){const s=S();document.querySelectorAll('.te-z').forEach(z=>{const ids=[...z.querySelectorAll('.te-c')].map(c=>+c.dataset.id);if(z.dataset.t==='pool')s.pool=ids;else s.tiers[z.dataset.t]=ids});dirty()}
 // ---------- 선택해서 옮기기 ----------
 function act(){const a=$('#act');if(SEL==null||!$(`#board .te-c[data-id="${SEL}"]`)){a.hidden=true;return}
-  a.innerHTML=`<b>${esc(uname(SEL))} → 어디로?</b>${T.tiers.map(t=>`<button data-to="${t}" style="background:${TIER_C[t]};border-color:${TIER_C[t]}">${t}</button>`).join('')}<button data-to="pool">미배치</button><button data-to="x" class="x">시리즈에서 빼기</button><button data-to="close">닫기</button>`;a.hidden=false}
-$('#act').onclick=e=>{const b=e.target.closest('button');if(!b)return;const to=b.dataset.to,s=S(),id=SEL;
+  a.innerHTML=`<b>${esc(uname(SEL))} → 어디로?</b>${T.tiers.map(t=>`<button data-to="${t}" style="background:${TIER_C[t]};border-color:${TIER_C[t]}">${t}</button>`).join('')}<button data-to="pool">미배치</button><button data-to="x" class="x">시리즈에서 빼기</button><span class="te-tg">배지 ${TRTAG.map(([k,n])=>`<button data-tag="${k}" class="b-${k}${hasTag(SEL,k)?' on':''}">${hasTag(SEL,k)?'✓ ':''}${n}</button>`).join('')}</span><button data-to="close">닫기</button>`;a.hidden=false}
+$('#act').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.tag){togTag(SEL,b.dataset.tag);draw();return}const to=b.dataset.to,s=S(),id=SEL;
   if(to!=='close'){T.tiers.forEach(t=>s.tiers[t]=(s.tiers[t]||[]).filter(x=>x!==id));s.pool=s.pool.filter(x=>x!==id);
     if(to==='pool')s.pool.push(id);else if(to!=='x')s.tiers[to].push(id);dirty()}
   SEL=null;draw()};
@@ -100,7 +102,10 @@ const H=()=>({Authorization:'Bearer '+TOK,Accept:'application/vnd.github+json'})
 async function put(path,content,msg){const g=await fetch(API+path+'?ref=main&t='+Date.now(),{headers:H(),cache:'no-store'});let sha;if(g.ok)sha=(await g.json()).sha;else if(g.status!==404)throw g.status;
   const p=await fetch(API+path,{method:'PUT',headers:H(),body:JSON.stringify({message:msg,content,sha,branch:'main'})});if(!p.ok)throw p.status}
 const ERR={401:'토큰이 틀렸거나 기한이 지났어요. ⚙에서 토큰을 다시 넣어 주세요.',403:'토큰에 쓰기 권한이 없어요. nyanko 저장소에 Contents 읽기/쓰기 권한을 줬는지 확인해 주세요.',404:'저장소를 찾지 못했어요. 토큰의 저장소 선택에 nyanko가 들어 있는지 확인해 주세요.',409:'다른 저장과 겹쳤어요. 한 번 더 눌러 주세요.',422:'GitHub가 요청을 거절했어요. 한 번 더 눌러 주세요.'};
-$('#save').onclick=async()=>{if(!TOK){settings();return}$('#save').disabled=true;st('저장 중…');
+$('#save').onclick=async()=>{if(!TOK){settings();return}
+  const memo=await ask('<b>업데이트 내역 메모</b><p style="font-size:13px;color:var(--mu);margin:4px 0 8px">티어표 페이지의 "업데이트 내역"에 오늘 날짜와 함께 보여요. 비워 두면 내역에 안 남기고 저장만 해요.</p>','');if(memo===null)return;
+  if(memo){T.log=T.log||[];T.log.unshift({d:today(),m:memo})}
+  $('#save').disabled=true;st('저장 중…');
   try{for(const k of Object.keys(PEND)){const s=T.series.find(x=>x.key===k);if(!s){delete PEND[k];continue}
       await put(`img/banner/${k}.jpeg`,PEND[k].split(',')[1],`배너 이미지: ${s.name}`);s.banner=`img/banner/${k}.jpeg?v=${Date.now().toString(36)}`;delete PEND[k]}
     T.updated=today();await put(PATH,b64(js()),`티어표 수정 (${T.updated})`);SERVER=js();ls.del('nyk_draft');DIRTY=false;draw();
@@ -119,6 +124,8 @@ function settings(){const d=$('#dlg');d.innerHTML=`<form method="dialog"><b>GitH
   d.onclose=()=>{if(d.returnValue==='ok'){TOK=$('#tk').value.trim();ls.set('nyk_tok',TOK);st(TOK?'토큰을 저장했어요. 이제 "GitHub에 저장"을 누를 수 있어요.':'토큰이 비어 있어요.',DIRTY)}
     else if(d.returnValue==='clr'){TOK='';ls.del('nyk_tok');st('토큰을 지웠어요.',DIRTY)}};d.returnValue='';d.showModal()}
 $('#set').onclick=settings;
+$('#lgb').onclick=()=>{const d=$('#dlg'),L=T.log||[];d.innerHTML=`<form method="dialog"><b>업데이트 내역</b><p style="font-size:12px;color:var(--mu);margin:4px 0 8px">새 내역은 "GitHub에 저장"을 누를 때 적어요. ✕로 지운 뒤 저장해야 사이트에서도 지워져요.</p>${L.length?`<ul class="te-lg">${L.map((x,i)=>`<li><time>${esc(x.d)}</time><span>${esc(x.m)}</span><button type="button" data-i="${i}" title="지우기">✕</button></li>`).join('')}</ul>`:'<p style="font-size:13px">아직 내역이 없어요.</p>'}<div style="display:flex;justify-content:flex-end;margin-top:10px"><button value="no">닫기</button></div></form>`;
+  d.querySelector('.te-lg')?.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;T.log.splice(+b.dataset.i,1);dirty();d.close();$('#lgb').click()});d.onclose=null;d.returnValue='';d.showModal()};
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([js()],{type:'application/json'}));a.download='tiers.json';a.click()};
 addEventListener('beforeunload',e=>{if(DIRTY){e.preventDefault();e.returnValue=''}});
 // ---------- 시작 ----------
