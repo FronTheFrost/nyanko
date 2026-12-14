@@ -111,7 +111,7 @@ const SM={colossus_slayer:1.6,behemoth_slayer:2.5,witch_killer:5,eva_killer:5},D
 const rg=(v,f,d)=>{const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?f(lo):d?f(hi)+'~'+f(lo):f(lo)+'~'+f(hi)},fx=(a,b,p)=>a+(b-a)*p/300;
 // 과실 보정: 대상 속성마다 과실 0(없음)~300(최대). 선택한 속성이 있으면 그 속성만, 없으면 유닛의 대응 속성 전체
 const FPof=(G,EN)=>{const R=EN.size?G.tr.filter(t=>EN.has(t)):G.tr;return R.length?R.map(t=>FR.includes(t)?300:0):[0]};
-function det(a,P,cb){if(a.txt)return a.txt;const x=[],ch=a.chance??a.dodge_chance,du=a.duration_frames??a.dodge_duration_frames;
+function det(a,P,cb){if(a.txt)return a.txt;if(a.key==='debuff_up')return a._ref;const x=[],ch=a.chance??a.dodge_chance,du=a.duration_frames??a.dodge_duration_frames;
   if(ch>0)x.push(`확률 ${ch}%`);
   if(du>0)x.push((DUR.includes(a.key)?rg(P.map(p=>Math.trunc(Math.floor(du*(1500+p)/1500)*(100+((cb||{})[{slow:18,freeze:19,weaken:20}[a.key]]||0))/100)),v=>+(v/30).toFixed(1)):+(du/30).toFixed(1))+'초');
   if(MR[a.key])x.push(rg(P.map(p=>fx(MR[a.key][0],MR[a.key][1],p)),v=>+v.toFixed(2))+'배');
@@ -121,7 +121,7 @@ function det(a,P,cb){if(a.txt)return a.txt;const x=[],ch=a.chance??a.dodge_chanc
   if(a.level>0&&/wave|surge/.test(a.key))x.push(`Lv.${a.level}`);
   if(/surge|explosion/.test(a.key)&&a.anchor!=null)x.push('생성 '+(a.span>0?`${a.anchor}~${a.anchor+a.span}`:a.anchor));return x.join(' · ')}
 const header=q=>`<header><div class="bar"><a class="brand" href="index.html">냥코<span>연구소</span></a><form class="sf" action="index.html"><input name="q" type="search" value="${esc(q||'')}" placeholder="유닛 이름 검색" autocomplete="off"></form><button type="button" class="thm" onclick="thmTog()" title="${thmGet()==='dark'?'밝은 화면으로':'어두운 화면으로'}">${thmGet()==='dark'?'☀️':'🌙'}</button></div></header>`;
-const TXT={multi_hit:'연',boss_wave_immune:'보',limited_attacks:'1',texp:'폭'};
+const TXT={debuff_up:'강',multi_hit:'연',boss_wave_immune:'보',limited_attacks:'1',texp:'폭'};
 const SPID={colossus:324,behemoth:325,sage:326,villain:384,witch:327,eva:328};
 
 const nz=s=>String(s).toLowerCase().replace(/\s+/g,''),pad3=id=>String(id).padStart(3,'0');
