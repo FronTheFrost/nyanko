@@ -166,7 +166,7 @@ const TRTAG=[['temp','Temp'],['new','New']];
 const trBd=(u,tags)=>{const t=(tags&&tags[u.id])||[],L=[];if(u.forms[lastK(u)]?.rarity==='레전드 레어')L.push(['lr','Legend']);for(const[k,n]of TRTAG)if(t.includes(k))L.push([k,n]);return L};
 // 티어표 업데이트 내역 한 줄 {d,id,a:이전 티어|null,b:새 티어|null,s:시리즈키} (예전 메모 {d,m}도 보여 줌)
 const trT=t=>`<i class="tr-tp" style="background:${TIER_C[t]||'#555'}">${esc(t)}</i>`;
-const trChg=x=>x.m!=null?`<em class="tr-cg m">${esc(x.m)}</em>`:x.a==null?`<em class="tr-cg"><i class="tr-tp nw">NEW</i>→${trT(x.b)}</em>`:x.b==null?`<em class="tr-cg">${trT(x.a)}→<i class="tr-tp rm">제외</i></em>`:`<em class="tr-cg">${trT(x.a)}→${trT(x.b)}<b class="${TRK(x.b)<TRK(x.a)?'tr-au':'tr-ad'}">${TRK(x.b)<TRK(x.a)?'▲':'▼'}</b></em>`;
+const trChg=x=>x.m!=null?`<em class="tr-cg m">${esc(x.m)}</em>`:x.a==null?`<em class="tr-cg">${trT(x.b)}</em>`:x.b==null?`<em class="tr-cg">${trT(x.a)}→<i class="tr-tp rm">제외</i></em>`:`<em class="tr-cg">${trT(x.a)}→${trT(x.b)}<b class="${TRK(x.b)<TRK(x.a)?'tr-au':'tr-ad'}">${TRK(x.b)<TRK(x.a)?'▲':'▼'}</b></em>`;
 const TRK=t=>['SSS','SS','S','A','B','C','D'].indexOf(t);
 const trBdH=(u,tags)=>{const L=trBd(u,tags);return L.length?`<i class="tr-bd">${L.map(([k,n])=>`<b class="b-${k}">${n}</b>`).join('')}</i>`:''};
 const getTiers=()=>fetch('data/tiers.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('tiers.json '+r.status);return r.json()});
