@@ -4,7 +4,7 @@
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
-<p class="tr-help"><b class="tr-k b-new">New</b> 새로 추가 <b class="tr-k b-temp">Temp</b> 임시 평가 <b class="tr-k b-lr">Legend</b> 레전드 레어</p>
+<p class="tr-help"><span><b class="tr-k b-new">New</b> 새로 추가</span><span><b class="tr-k b-temp">Temp</b> 임시 평가</span><span><b class="tr-k b-lr">Legend</b> 레전드 레어</span><span><b class="tr-k b-e3">3rd</b> <b class="tr-k b-e4">4th</b> 진화 추가</span><span><b class="tr-k b-tal">Talent</b> 본능 추가</span></p>
 <div id="trlog"></div>
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
@@ -48,7 +48,7 @@ function goUnit(id,sk){const d=$('#s-'+sk);if(!d)return;$('#q').value='';filter(
 // ---------- 티어표를 PNG 한 장으로 ----------
 // 유닛 그림: 최종 진화 그림이 없으면 이전 진화 그림(uimg와 같은 규칙)
 const trImg=(u,k=+lastK(u))=>new Promise(r=>{if(k<1)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>trImg(u,k-1).then(r);i.src=`img/u/${u.id}/${k-1}.png`});
-const BDC={lr:['#ff5fa2','#ffb347'],new:['#22b8cf','#51cf66'],temp:['#868e96','#b8b2a3']};
+const BDC={lr:['#ff5fa2','#ffb347'],new:['#22b8cf','#51cf66'],temp:['#868e96','#b8b2a3'],e3:['#7048e8','#cc5de8'],e4:['#4c2fd1','#9c36b5'],tal:['#f08c00','#fcc419']};
 const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
  try{await document.fonts?.ready;

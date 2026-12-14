@@ -162,8 +162,9 @@ function nextImg(el,id){const a=(el.dataset.k||'').split(',').filter(Boolean);if
 // 티어표 공통
 const TIER_C={SSS:'#6c5ce7',SS:'#b82323',S:'#b8621b',A:'#b89d1b',B:'#337d33',C:'#236ab8',D:'#555'};
 // 티어표 배지: Legend는 레전드 레어면 자동, Temp·New는 tiers.json "tags"{"유닛번호":["temp","new"]}에서 사이트 주인이 고름
-const TRTAG=[['temp','Temp'],['new','New']];
-const trBd=(u,tags)=>{const t=(tags&&tags[u.id])||[],L=[];if(u.forms[lastK(u)]?.rarity==='레전드 레어')L.push(['lr','Legend']);for(const[k,n]of TRTAG)if(t.includes(k))L.push([k,n]);return L};
+// 순서 = 화면에 보이는 우선순위(Legend 다음). 아이콘을 가리지 않게 한 유닛에 최대 2개만 보임
+const TRTAG=[['e3','3rd'],['e4','4th'],['tal','Talent'],['new','New'],['temp','Temp']];
+const trBd=(u,tags)=>{const t=(tags&&tags[u.id])||[],L=[];if(u.forms[lastK(u)]?.rarity==='레전드 레어')L.push(['lr','Legend']);for(const[k,n]of TRTAG)if(t.includes(k))L.push([k,n]);return L.slice(0,2)};
 // 티어표 업데이트 내역 한 줄 {d,id,a:이전 티어|null,b:새 티어|null,s:시리즈키} (예전 메모 {d,m}도 보여 줌)
 const trT=t=>`<i class="tr-tp" style="background:${TIER_C[t]||'#555'}">${esc(t)}</i>`;
 const trChg=x=>x.m!=null?`<em class="tr-cg m">${esc(x.m)}</em>`:x.a==null?`<em class="tr-cg">${trT(x.b)}</em>`:x.b==null?`<em class="tr-cg">${trT(x.a)}→<i class="tr-tp rm">제외</i></em>`:`<em class="tr-cg">${trT(x.a)}→${trT(x.b)}<b class="${TRK(x.b)<TRK(x.a)?'tr-au':'tr-ad'}">${TRK(x.b)<TRK(x.a)?'▲':'▼'}</b></em>`;
