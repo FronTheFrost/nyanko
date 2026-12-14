@@ -1,8 +1,9 @@
 {"updated":"2026-12-14","tiers":["SSS","SS","S","A","B","C","D"],"tags":{"888":["temp"]},"log":[
+{"d":"2026-12-14","id":71,"a":"SSS","b":"SS","s":"basar"},
 {"d":"2026-12-14","id":888,"a":null,"b":"SS","s":"ultra"}
 ],"series":[
 {"key":"dagun","name":"다이너마이트 군단","banner":"img/banner/dagun.jpeg","tiers":{"SSS":[44],"SS":[],"S":[519],"A":[43,57,617,455],"B":[763],"C":[42,59,143,427,668,869],"D":[]},"pool":[]},
-{"key":"basar","name":"초환수 바사라즈","banner":"img/banner/basar.jpeg","tiers":{"SSS":[71],"SS":[649],"S":[],"A":[72,124,158,496,448],"B":[73,125,338,618],"C":[],"D":[754,850]},"pool":[]},
+{"key":"basar","name":"초환수 바사라즈","banner":"img/banner/basar.jpeg","tiers":{"SSS":[],"SS":[71,649],"S":[],"A":[72,124,158,496,448],"B":[73,125,338,618],"C":[],"D":[754,850]},"pool":[]},
 {"key":"galaxy","name":"사이버 학원 갤럭시 걸즈","banner":"img/banner/galaxy.jpeg","tiers":{"SSS":[],"SS":[76,159,351],"S":[75,106,107,449],"A":[105,619,733,830],"B":[647],"C":[],"D":[502]},"pool":[]},
 {"key":"dragon","name":"초파괴 대제 드래곤 엠퍼러스","banner":"img/banner/dragon.jpeg?v=mxd4ks1y","tiers":{"SSS":[],"SS":[],"S":[],"A":[85,861,450],"B":[620,660],"C":[84,86,87,177,396,505,760],"D":[83]},"pool":[]},
 {"key":"souls","name":"초고대 전설의 용사 울트라 소울즈","banner":"img/banner/souls.jpeg?v=mxd4buec","tiers":{"SSS":[],"SS":[138,137,692],"S":[633,877],"A":[135,322],"B":[525,451],"C":[136,134,203,769],"D":[]},"pool":[]},
