@@ -66,10 +66,10 @@ async function open(id,fi){const[j,img]=await Promise.all([getJ(id),getI(id,fi)]
   const B=[1e9,1e9,-1e9,-1e9],E=[],U={M,C,E,img,A,gimg:M.p.some(a=>a[12]===1||a[12]===3)?gsheet(img):img};for(const a of [A[0],A[1],A[3]]){const n=Math.min(a.max,600);for(let f=0;f<=n;f++){step(M,a,E,f,false);bbox(list(U),B)}}
   U.B=B[0]<B[2]?B:[-50,-100,50,10];return U}
 // 캔버스 c에 U의 a번 동작 f프레임을 그림. 배경 투명
-// v={z:배율, x,y:화면 폭·높이 대비 이동, ux:그림 좌표 단위 가로 이동(넉백)} — 없으면 기본 맞춤. 확대는 몸 가운데를 기준으로
+// v={z:배율, x,y:화면 폭·높이 대비 이동, ux·uy:그림 좌표 단위 이동(넉백)} — 없으면 기본 맞춤. 확대는 몸 가운데를 기준으로
 function draw(c,U,a,f,v){const A=U.A[a];if(f===0||U.la!==a||U.lf!==f-1){for(let i=0;i<=f;i++)step(U.M,A,U.E,i,true)}else step(U.M,A,U.E,f,true);U.la=a;U.lf=f;
   const ctx=c.getContext('2d'),[x0,y0,x1,y1]=U.B,pd=8,s=Math.min(3*c.width/360,.62*Math.min((c.width-pd*2)/(x1-x0),(c.height-pd*2)/(y1-y0)));
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
-  const z=v&&v.z||1,cx=c.width/2+(v&&v.x||0)*c.width+(v&&v.ux||0)*s*z,cy=c.height-pd-(y1-y0)/2*s+(v&&v.y||0)*c.height,S=s*z;
+  const z=v&&v.z||1,cx=c.width/2+(v&&v.x||0)*c.width+(v&&v.ux||0)*s*z,cy=c.height-pd-(y1-y0)/2*s+(v&&v.y||0)*c.height+(v&&v.uy||0)*s*z,S=s*z;
   const T=new DOMMatrix().translate(cx-(x0+x1)/2*S,cy-(y0+y1)/2*S).scale(S);paint(ctx,list(U),U,T)}
 return{open,draw,len:(U,a)=>U.A[a].max+1,size:U=>[U.B[2]-U.B[0],U.B[3]-U.B[1]]}})();
