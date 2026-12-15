@@ -132,13 +132,14 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
 }
 // 움직임 보기(anim.js). 패널이 화면에 보일 때 불러오고, 안 보이면 멈춤. AV.t는 다시 그릴 때(진화 바꿈) 이전 것을 끊는 표시
 const avDl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-// 넉백: 원본은 한 포즈뿐이라 게임처럼 뒤로 밀려나며 통통 튀는 움직임을 화면에서 더함(12프레임 크게 튐 → 7프레임 작게 튐 → 쉬기). 고양이는 왼쪽을 보니 오른쪽으로 밀림
-const KBL=42,kbOff=t=>{t%=KBL;const D=.24,H=.16;let x,y=0;if(t<12){const p=t/12;x=p*.8;y=-Math.sin(Math.PI*p)*H}else if(t<19){const p=(t-12)/7;x=.8+p*.2;y=-Math.sin(Math.PI*p)*H*.3}else x=1;return[(x-.5)*D,y]};
+// 넉백(히트백): 게임 시뮬레이터 BCU(Entity.java KB_TIME/KB_DIS INT_HB) 기준 23프레임 동안 거리 345를 일정한 속도로 뒤로 밀림, 위아래 움직임 없음.
+// 거리 345 → 그림 좌표 138(게임 거리 1 = 그림 0.4로 계산). 그 뒤 22프레임 쉬고 반복. 고양이는 왼쪽을 보니 오른쪽으로 밀림
+const KBT=23,KBD=138,KBL=45,kbOff=t=>{t%=KBL;return[(Math.min(t,KBT)/KBT-.5)*KBD]};
 const AVN=['이동','대기','공격','넉백'],AV={a:1,f:0,on:true,sp:1,U:null,t:0,vis:false,lt:0,acc:0,v:{z:1,x:0,y:0}};
 function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=null;AV.f=0;
   const ui=()=>{$('#avp').textContent=AV.on?'⏸ 멈춤':'▶ 재생';if(AV.U)$('#avf').textContent=`${AV.f+1} / ${L()}`};
   const L=()=>AV.a===3?Math.max(KBL,ANV.len(AV.U,3)):ANV.len(AV.U,AV.a);
-  const dr=()=>{if(AV.U&&!AV.busy){let v=AV.v;if(AV.a===3){const[dx,dy]=kbOff(AV.f);v={z:v.z,x:v.x+dx*v.z,y:v.y+dy*v.z}}ANV.draw(c,AV.U,AV.a,AV.f%ANV.len(AV.U,AV.a),v);ui()}};
+  const dr=()=>{if(AV.U&&!AV.busy){let v=AV.v;if(AV.a===3)v={z:v.z,x:v.x,y:v.y,ux:kbOff(AV.f)[0]};ANV.draw(c,AV.U,AV.a,AV.f%ANV.len(AV.U,AV.a),v);ui()}};
   // 확대·축소·이동: ＋/− 버튼, 휠, 두 손가락 벌리기, 끌기(확대했을 때). 100% 누르면 처음 맞춤으로
   AV.v={z:1,x:0,y:0};const V=AV.v,zr=$('#avzr'),zset=(z,px=.5,py=.5)=>{z=Math.min(8,Math.max(.25,z));const r=z/V.z;V.x=(V.x-(px-.5))*r+(px-.5);V.y=(V.y-(py-.5))*r+(py-.5);V.z=z;zr.textContent=Math.round(z*100)+'%';c.style.touchAction=(z===1&&!V.x&&!V.y)?'pan-y':'none';dr()};
   $('#avzi').onclick=()=>zset(V.z*1.25);$('#avzo').onclick=()=>zset(V.z/1.25);zr.onclick=()=>{V.x=V.y=0;zset(1)};
@@ -163,7 +164,7 @@ function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=
   $('#avg').onclick=async e=>{const B=e.currentTarget,U=AV.U;if(!U||AV.busy)return;AV.busy=true;B.disabled=true;const t0=B.textContent;
     try{const{GIFEncoder,quantize,applyPalette}=await import('./lib/gifenc.esm.js'),a=AV.a,N=Math.min(a===3?Math.max(KBL,ANV.len(U,a)):ANV.len(U,a),300),W=540,H=300,x=document.createElement('canvas'),y=document.createElement('canvas');x.width=y.width=W;x.height=y.height=H;
       const yc=y.getContext('2d',{willReadFrequently:true}),bg=getComputedStyle(c.parentNode).backgroundColor||'#F5EFE1',g=GIFEncoder();
-      for(let i=0;i<N;i++){const V0=AV.v,[dx,dy]=a===3?kbOff(i):[0,0];ANV.draw(x,U,a,i%ANV.len(U,a),{z:V0.z,x:V0.x+dx*V0.z,y:V0.y+dy*V0.z});yc.fillStyle=bg;yc.fillRect(0,0,W,H);yc.drawImage(x,0,0);const d=yc.getImageData(0,0,W,H).data,p=quantize(d,256);
+      for(let i=0;i<N;i++){const V0=AV.v;ANV.draw(x,U,a,i%ANV.len(U,a),{z:V0.z,x:V0.x,y:V0.y,ux:a===3?kbOff(i)[0]:0});yc.fillStyle=bg;yc.fillRect(0,0,W,H);yc.drawImage(x,0,0);const d=yc.getImageData(0,0,W,H).data,p=quantize(d,256);
         g.writeFrame(applyPalette(d,p),W,H,{palette:p,delay:10*(Math.round((i+1)*10/3)-Math.round(i*10/3))});
         if(i%4===3){B.textContent=`만드는 중 ${Math.round(i/N*100)}%`;await new Promise(r=>setTimeout(r))}}
       g.finish();avDl(new Blob([g.bytes()],{type:'image/gif'}),`nyanko-${u.id}-${k}진-${AVN[a]}.gif`);B.textContent=t0}
