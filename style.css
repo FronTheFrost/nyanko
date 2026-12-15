@@ -590,7 +590,7 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .te-tg{flex-wrap:wrap}
 .tr-help span{white-space:nowrap;margin-right:6px}
 /* 움직임 확대·축소 */
-.av-zm{position:absolute;top:8px;right:8px;display:flex;gap:2px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:2px;z-index:1}
+.av-zm{display:inline-flex;gap:2px;background:var(--card);border:1.5px solid var(--line);border-radius:99px;padding:2px}
 .av-zm button{border:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;font-weight:800;min-width:30px;height:28px;border-radius:99px;cursor:pointer;padding:0 6px;box-shadow:none}
 .av-zm button:hover{background:var(--well)}#avzr{font-size:11px;min-width:44px;color:var(--mu)}
 #avc{cursor:grab}#avc:active{cursor:grabbing}
