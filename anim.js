@@ -71,5 +71,7 @@ function draw(c,U,a,f,v){const A=U.A[a];if(f===0||U.la!==a||U.lf!==f-1){for(let 
   const ctx=c.getContext('2d'),[x0,y0,x1,y1]=U.B,pd=8,s=Math.min(3*c.width/360,.62*Math.min((c.width-pd*2)/(x1-x0),(c.height-pd*2)/(y1-y0)));
   ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,c.width,c.height);
   const z=v&&v.z||1,cx=c.width/2+(v&&v.x||0)*c.width+(v&&v.ux||0)*s*z,cy=c.height-pd-(y1-y0)/2*s+(v&&v.y||0)*c.height+(v&&v.uy||0)*s*z,S=s*z;
-  const T=new DOMMatrix().translate(cx-(x0+x1)/2*S,cy-(y0+y1)/2*S).scale(S);paint(ctx,list(U),U,T)}
+  const T=new DOMMatrix().translate(cx-(x0+x1)/2*S,cy-(y0+y1)/2*S).scale(S);paint(ctx,list(U),U,T);
+  // 돌려주는 값: 유닛 위치(그림 원점 = 게임 속 유닛 좌표)의 캔버스 좌표와 배율. 넉백의 위아래(uy)는 빼서 땅 높이로
+  return{ox:cx-(x0+x1)/2*S,oy:cy-(y0+y1)/2*S-(v&&v.uy||0)*s*z,S}}
 return{open,draw,len:(U,a)=>U.A[a].max+1,size:U=>[U.B[2]-U.B[0],U.B[3]-U.B[1]]}})();

@@ -594,3 +594,5 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .av-zm button{border:0;background:transparent;color:var(--tx);font:inherit;font-size:14px;font-weight:800;min-width:30px;height:28px;border-radius:99px;cursor:pointer;padding:0 6px;box-shadow:none}
 .av-zm button:hover{background:var(--well)}#avzr{font-size:11px;min-width:44px;color:var(--mu)}
 #avc{cursor:grab}#avc:active{cursor:grabbing}
+
+.av-rg{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--tx);cursor:pointer;user-select:none}.av-rg input{width:17px;height:17px;accent-color:#FFD43B;margin:0}
