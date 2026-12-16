@@ -145,7 +145,7 @@ function avRange(c,o,F,a,f){const R=F&&F.actualRanges||[];if(!o||!R.length)retur
   if(a===2)R.forEach((r,i)=>{const h=hf[i]??hf.at(-1);if(h==null||f<h||f>=h+RGF)return;const A=px(r.maximum),B=px(r.minimum);if(B-A<1)return;
     const t=f-h<RGH?1:1-(f-h-RGH)/(RGF-RGH),Hh=Math.max(40,W/7),g=x.createLinearGradient(0,gy-Hh,0,gy);g.addColorStop(0,'rgba(255,45,35,0)');g.addColorStop(1,'rgba(255,45,35,.45)');
     x.globalAlpha=t;x.globalCompositeOperation='destination-over';x.fillStyle=g;x.fillRect(A,gy-Hh,B-A,Hh);x.globalCompositeOperation='source-over';
-    x.shadowColor='rgba(255,30,20,1)';x.shadowBlur=22;x.strokeStyle='#ff2a1f';x.lineWidth=th*3.4;x.beginPath();x.moveTo(A+th,gy);x.lineTo(B-th,gy);x.stroke();x.stroke();x.shadowBlur=0;x.globalAlpha=1});
+    x.shadowColor='rgba(255,30,20,1)';x.shadowBlur=14;x.strokeStyle='#ff2a1f';x.lineWidth=th*2.2;x.beginPath();x.moveTo(A+th,gy);x.lineTo(B-th,gy);x.stroke();x.shadowBlur=0;x.globalAlpha=1});
   x.restore()}
 const KBT=23,KBD=138,KBL=45,KBY=[[0,0,-2],[8,-50,2],[16,0,-2],[20,-25,2],[24,0,0]],kbY=t=>{for(let i=0;i<4;i++){const[a,v,p]=KBY[i],[b,w]=KBY[i+1];if(t<b){let o=(t-a)/(b-a);o=p>=0?1-Math.sqrt(1-Math.pow(o,p)):Math.sqrt(1-Math.pow(1-o,-p));return v+(w-v)*o}}return 0},kbOff=t=>{t%=KBL;return[(Math.min(t,KBT)/KBT-.5)*KBD,kbY(t)]};
 const AVN=['이동','대기','공격','넉백'],AV={a:1,f:0,on:true,sp:1,U:null,t:0,vis:false,lt:0,acc:0,v:{z:1,x:0,y:0}};
@@ -153,7 +153,7 @@ function avInit(){const tk=++AV.t,c=$('#avc'),m=$('#avmsg'),id=u.id,fi=k-1;AV.U=
   const ui=()=>{$('#avp').textContent=AV.on?'⏸ 멈춤':'▶ 재생';if(AV.U)$('#avf').textContent=`${AV.f+1} / ${L()}`};
   const L=()=>AV.a===3?Math.max(KBL,ANV.len(AV.U,3)):ANV.len(AV.U,AV.a);
   const dr=()=>{if(AV.U&&!AV.busy){let v=AV.v;if(AV.a===3)v={z:v.z,x:v.x,y:v.y,ux:kbOff(AV.f)[0],uy:kbOff(AV.f)[1]};const o=ANV.draw(c,AV.U,AV.a,AV.f%ANV.len(AV.U,AV.a),v);if(AV.rg)avRange(c,o,u.forms[k],AV.a,AV.f%ANV.len(AV.U,AV.a));ui()}};
-  let rg0=false;try{rg0=localStorage.getItem('nyk_avrg')==='1'}catch(e){}AV.rg=rg0;$('#avr').checked=rg0;$('#avr').onchange=e=>{AV.rg=e.target.checked;try{localStorage.setItem('nyk_avrg',AV.rg?'1':'0')}catch(er){}dr()};
+  $('#avr').checked=AV.rg=false;$('#avr').onchange=e=>{AV.rg=e.target.checked;dr()};
   // 확대·축소·이동: ＋/− 버튼, 휠, 두 손가락 벌리기, 끌기(확대했을 때). 100% 누르면 처음 맞춤으로
   AV.v={z:1,x:0,y:0};const V=AV.v,zr=$('#avzr'),zset=(z,px=.5,py=.5)=>{z=Math.min(8,Math.max(.25,z));const r=z/V.z;V.x=(V.x-(px-.5))*r+(px-.5);V.y=(V.y-(py-.5))*r+(py-.5);V.z=z;zr.textContent=Math.round(z*100)+'%';c.style.touchAction=(z===1&&!V.x&&!V.y)?'pan-y':'none';dr()};
   $('#avzi').onclick=()=>zset(V.z*1.25);$('#avzo').onclick=()=>zset(V.z/1.25);zr.onclick=()=>{V.x=V.y=0;zset(1)};
