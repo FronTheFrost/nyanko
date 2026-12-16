@@ -134,16 +134,18 @@ ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" m
 const avDl=(b,n)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 // 넉백(히트백): BCU 기준. 가로는 23프레임 동안 거리 345를 일정한 속도로(Entity.java KB_TIME/KB_DIS), 위아래 통통은 게임 공용 효과 kb_hb.maanim(유닛 그림을 이 효과에 붙여 움직임: 8f −50, 16f 0, 20f −25, 24f 착지, ease 2). 그림 좌표 가로 138(게임 거리 1 = 그림 0.4, 추정), 쉬었다 반복
 // 타격 범위: 공격이 닿는 범위에만 가는 흰 선(자 모양). 양 끝과 타마다 범위 경계에 세로 눈금 → 1타·2타 범위가 다르면 칸이 나뉨.
-// 공격 움직임에서 타격 프레임(foreswingFrames, 타마다)이 되면 그 타의 범위(actualRanges min~max)가 빨갛게 칠해지고 8프레임 동안 사라짐. 숫자는 안 넣음(사용자 요청)
+// 공격 움직임에서 타격 프레임(foreswingFrames, 타마다)이 되면 그 타의 범위(actualRanges min~max)가 빨갛게 칠해지고(5프레임 그대로, 이후 11프레임 동안 흐려짐) 위로 옅은 빨간 기둥(캐릭터 뒤에 그림: destination-over). 숫자는 안 넣음(사용자 요청)
 // 게임 거리 1 = 그림 0.4(BCU 전투 화면 BattleBox: 위치×ratio(768/2400), 그림×sprite(0.8)). 고양이는 왼쪽을 보므로 앞쪽 = 왼쪽
-const RGF=8;
+const RGF=16,RGH=5;
 function avRange(c,o,F,a,f){const R=F&&F.actualRanges||[];if(!o||!R.length)return;const x=c.getContext('2d'),W=c.width,k=.4*o.S,cl=v=>Math.min(W+20,Math.max(-20,v)),px=d=>cl(o.ox-d*k),gy=Math.min(o.oy+2,c.height-8),hf=F.foreswingFrames||[],th=Math.max(3,W/180),tk=Math.max(8,W/55);
   const P=[...new Set(R.flatMap(r=>[r.minimum,r.maximum]))].sort((p,q)=>p-q),L=px(P.at(-1)),Rr=px(P[0]);
   x.save();x.setTransform(1,0,0,1,0,0);x.lineCap='round';
   const seg=(col,w)=>{x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(L,gy);x.lineTo(Rr,gy);for(const p of P){const X=px(p);x.moveTo(X,gy-tk);x.lineTo(X,gy+tk*.35)}x.stroke()};
   seg('rgba(0,0,0,.28)',th+2.5);seg('#fff',th);
   if(a===2)R.forEach((r,i)=>{const h=hf[i]??hf.at(-1);if(h==null||f<h||f>=h+RGF)return;const A=px(r.maximum),B=px(r.minimum);if(B-A<1)return;
-    x.globalAlpha=1-(f-h)/RGF;x.shadowColor='rgba(255,40,30,.9)';x.shadowBlur=14;x.strokeStyle='#ff3b30';x.lineWidth=th*2.2;x.beginPath();x.moveTo(A+th,gy);x.lineTo(B-th,gy);x.stroke();x.shadowBlur=0;x.globalAlpha=1});
+    const t=f-h<RGH?1:1-(f-h-RGH)/(RGF-RGH),Hh=Math.max(40,W/7),g=x.createLinearGradient(0,gy-Hh,0,gy);g.addColorStop(0,'rgba(255,45,35,0)');g.addColorStop(1,'rgba(255,45,35,.45)');
+    x.globalAlpha=t;x.globalCompositeOperation='destination-over';x.fillStyle=g;x.fillRect(A,gy-Hh,B-A,Hh);x.globalCompositeOperation='source-over';
+    x.shadowColor='rgba(255,30,20,1)';x.shadowBlur=22;x.strokeStyle='#ff2a1f';x.lineWidth=th*3.4;x.beginPath();x.moveTo(A+th,gy);x.lineTo(B-th,gy);x.stroke();x.stroke();x.shadowBlur=0;x.globalAlpha=1});
   x.restore()}
 const KBT=23,KBD=138,KBL=45,KBY=[[0,0,-2],[8,-50,2],[16,0,-2],[20,-25,2],[24,0,0]],kbY=t=>{for(let i=0;i<4;i++){const[a,v,p]=KBY[i],[b,w]=KBY[i+1];if(t<b){let o=(t-a)/(b-a);o=p>=0?1-Math.sqrt(1-Math.pow(o,p)):Math.sqrt(1-Math.pow(1-o,-p));return v+(w-v)*o}}return 0},kbOff=t=>{t%=KBL;return[(Math.min(t,KBT)/KBT-.5)*KBD,kbY(t)]};
 const AVN=['이동','대기','공격','넉백'],AV={a:1,f:0,on:true,sp:1,U:null,t:0,vis:false,lt:0,acc:0,v:{z:1,x:0,y:0}};
