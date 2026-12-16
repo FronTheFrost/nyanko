@@ -6,7 +6,7 @@
 <dialog id="cbd" class="cbd"></dialog>
 <script src="common.js"></script><script src="anim.js"></script>
 <script>
-let CDON=false,COSTON=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
+let CDON=false,COSTON=false,CSHON=false,OP={tl:0,en:0,cb:0,ob:0},UF='s',PCT=null,KLAB={},ORBC=null,ORBSEL=[null,null],K18=false,ORBN=[],ORBQ=[],CBSEL=new Set(),CBL=[],CBT={},CBS={q:'',in:false,e:new Set()},UM=new Map(),U,u,k,f,G,B,P,D,TPK={},STR=false,MODE='dps',EN=new Set(),FX={},ST={TN:false,TU:false,TL:{}},CH;
 const BA=['red','floating','black','metal','angel','alien','zombie','relic','aku','traitless'],FRM=x=>`${(x/30).toFixed(2)}초`;
 const pad=id=>String(id).padStart(3,'0');
 const img=(src,t,fb)=>`<div class="pt">${t}<img src="${src}" ${fb?`data-f="${fb}" `:''}alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()"></div>`;
@@ -44,8 +44,8 @@ function orbRows(){for(const r of ORBQ){if(r.c<=4)continue;const rk=ORBRES[r.c];
   if(rk){const ik=IMMK[rk];if(G.ab.some(x=>x.key===ik))continue;const a=G.ab.find(x=>x.key===rk),tot=(a?.pct||0)+r.v[0];
     if(tot>=100){G.ab=G.ab.filter(x=>x.key!==rk);G.ab.push({key:ik,label_ko:KLAB[ik]||ik,src:'orb'})}
     else if(a){a.pct=tot;a.txt=tot+'% 경감';a.src='orb'}else G.ab.push({key:rk,label_ko:r.con.label,pct:tot,txt:tot+'% 경감',src:'orb'})}
-  else{const ak=ORBAB[r.c]||'orb'+r.c;if(!G.ab.some(x=>x.key===ak))G.ab.push({key:ak,label_ko:r.con.label,src:'orb',txt:orbTxt(r)})}}}
-const orbTxt=r=>{const v=r.v,c=r.c;return c===0?`원래 공격력의 +${v[0]}%`:c===1?`받는 피해 −${v[0]}%`:c===2?`배율 +${v[0]/1000} · 받는 피해 −${v[1]}%`:c===3?`배율 +${+(v[0]/300).toFixed(2)}`:c===4?`받는 피해 −${v[0]}%`:c===10?`${v[0]/100}배 · 받는 피해 ${v[1]/100}배`:c===22?`코스트 −${v[0]}%`:c===18?`공격력 +${v[0]}%`:[6,8,12,14,15,20,21,23,25].includes(c)?`${v[0]}% 경감`:c===19?`생산 시간 −${v[0]}% (2번에 1번)`:c===5?`확률 ${v[0]}%`:c===17?`확률 ${v[0]}%`:c===13?`${v[0]}% 확률로 ${v[1]/30}초 공격 무효`:c===9||c===16?`체력 +${v[0]}% · 공격력 +${v[1]}%`:c===11?`대포 충전 +${v[0]}%`:c===7||c===24?`+${v[0]}%`:'수치 '+v.join('/')};
+  else{const ak=ORBAB[r.c]||'orb'+r.c;if(!G.ab.some(x=>x.key===ak))G.ab.push({key:ak,label_ko:r.con.label,src:'orb',txt:r.c===7?`쓰러지면 코스트의 ${cashV()}% 돌려받음 (2번에 1번)`:orbTxt(r)})}}}
+const orbTxt=r=>{const v=r.v,c=r.c;return c===0?`원래 공격력의 +${v[0]}%`:c===1?`받는 피해 −${v[0]}%`:c===2?`배율 +${v[0]/1000} · 받는 피해 −${v[1]}%`:c===3?`배율 +${+(v[0]/300).toFixed(2)}`:c===4?`받는 피해 −${v[0]}%`:c===10?`${v[0]/100}배 · 받는 피해 ${v[1]/100}배`:c===22?`코스트 −${v[0]}%`:c===18?`공격력 +${v[0]}%`:[6,8,12,14,15,20,21,23,25].includes(c)?`${v[0]}% 경감`:c===19?`생산 시간 −${v[0]}% (2번에 1번)`:c===5?`확률 ${v[0]}%`:c===17?`확률 ${v[0]}%`:c===13?`${v[0]}% 확률로 ${v[1]/30}초 공격 무효`:c===9||c===16?`체력 +${v[0]}% · 공격력 +${v[1]}%`:c===11?`대포 충전 +${v[0]}%`:c===7?`쓰러지면 코스트의 ${v[0]}% 돌려받음 (2번에 1번)`:c===24?`+${v[0]}%`:'수치 '+v.join('/')};
 const orbRecOf=s=>{if(!s||s.a==null||s.c==null||s.g==null||!ORBC)return null;const it=ORBC.items.find(i=>i[1]===s.c&&i[2]===s.a&&i[3]===s.g);return it?{id:it[0],c:s.c,a:ORBC.attributes.find(x=>x.id===s.a),con:ORBC.contents.find(x=>x.id===s.c),g:s.g,v:it[4]}:null};
 const orbKeyOk=(con,aid)=>!con.abilityKey||!G||(G.ab.some(x=>x.key===con.abilityKey)&&(t=>t.length&&t.every(x=>G.tr.includes(x)))(ORBC.attributes.find(x=>x.id===aid).traitKeys));
 function orbEquipped(){if(!ORBC||+k<3||!G)return[];const out=[],seen=new Set();
@@ -192,10 +192,16 @@ function cdRow(kv2){const own=G.ab.find(a=>a.key==='production_speed')?.producti
   const b=`<button type="button" class="ocd${CDON?' on':''}" data-t="cd" title="생산 시간 단축 −${v}% ${CDON?'빼기':'반영'}"><img src="img/i/${ICON.production_speed}.png" alt="생산 시간 단축"></button>`;
   return kv2('재생산'+b,tm(CDON?G.cd-Math.floor(G.cd*v/100):G.cd),CDON?`생산 시간 단축 −${v}% 반영 · 2번 생산에 1번 (원래 ${tm(G.cd)})`:`아이콘을 누르면 생산 시간 단축 −${v}% 반영`)}
 // 코스트 옆 '생산 코스트 할인'(짝수번째 생산만 할인) 효과 아이콘: 본능 구슬 칸에서 그 구슬(내용 22)을 골랐을 때만 보임. 본능 '생산 코스트 다운'(talent 25)은 항상 깎이는 값이라 derive()에서 이미 반영
-function costRow(kv2){const v=ORBQ.find(r=>r.c===22)?.v[0]||0;if(!v)return kv2('코스트',n(G.cost)+'원');
-  const b=`<button type="button" class="ocd${COSTON?' on':''}" data-t="cost" title="생산 코스트 할인 −${v}% ${COSTON?'빼기':'반영'}"><img src="img/i/${ICONID[25]}.png" alt="생산 코스트 할인"></button>`;
-  return kv2('코스트'+b,n(COSTON?Math.floor(G.cost*(100-v)/100+1e-9):G.cost)+'원',COSTON?`생산 코스트 할인 −${v}% 반영 · 2번 생산에 1번 (원래 ${n(G.cost)}원)`:`아이콘을 누르면 생산 코스트 할인 −${v}% 반영`)}
-document.addEventListener('click',e=>{const b=e.target.closest('.ocd');if(!b)return;if(b.dataset.t==='cost')COSTON=!COSTON;else CDON=!CDON;update()});
+// '캐시백'(내용 7, D 5%·C 10%·B 20%·A 30%·S 50%) 구슬을 끼면 코스트 옆에 그 구슬 그림 아이콘. 누르면(CSHON) 쓰러질 때 돌려받는 머니 = floor(실제로 낸 코스트×v/100) 표시. 2번 생산에 1번. 겹쳐 끼면 합산(최대 100%)
+const cashV=()=>Math.min(100,ORBQ.filter(r=>r.c===7).reduce((t,r)=>t+r.v[0],0));
+function costRow(kv2){const v=ORBQ.find(r=>r.c===22)?.v[0]||0,cv=cashV(),co=ORBQ.find(r=>r.c===7);if(!v&&!cv)return kv2('코스트',n(G.cost)+'원');
+  const c1=COSTON&&v?Math.floor(G.cost*(100-v)/100+1e-9):G.cost,rf=Math.floor(c1*cv/100+1e-9),sub=[];
+  const b=v?`<button type="button" class="ocd${COSTON?' on':''}" data-t="cost" title="생산 코스트 할인 −${v}% ${COSTON?'빼기':'반영'}"><img src="img/i/${ICONID[25]}.png" alt="생산 코스트 할인"></button>`:'';
+  const bc=cv?`<button type="button" class="ocd${CSHON?' on':''}" data-t="cash" title="캐시백 ${cv}% ${CSHON?'빼기':'보기'}"><img src="img/orb/${30000+co.id}.png" alt="캐시백"></button>`:'';
+  if(v)sub.push(COSTON?`<span>생산 코스트 할인 −${v}% 반영 · 2번 생산에 1번 (원래 ${n(G.cost)}원)</span>`:`<span>아이콘을 누르면 생산 코스트 할인 −${v}% 반영</span>`);
+  if(cv)sub.push(CSHON?`<span>쓰러지면 돌려받음 · 캐시백 ${cv}% · 2번 생산에 1번</span><b class="csh">+${n(rf)}원</b>`:`<span>아이콘을 누르면 캐시백 ${cv}% 돌려받는 머니 보기</span>`);
+  return`<div class="kv"><div class="kl">코스트${b}${bc}</div><div class="kn">${n(c1)}원</div>${sub.map(x=>`<div class="ks">${x}</div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('.ocd');if(!b)return;const t=b.dataset.t;if(t==='cost')COSTON=!COSTON;else if(t==='cash')CSHON=!CSHON;else CDON=!CDON;update()});
 function update(){
   CBT=cbTotals(cbActive(),CBL,u.id);ST.CB=CBT;G=derive(u,k,f,ST);ORBQ=orbEquipped();ORBN=ORBQ.filter(r=>!(r.c===18&&!K18));orbRows();
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;

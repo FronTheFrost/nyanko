@@ -610,3 +610,9 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* 마지막 칸이 줄에 혼자 남으면 줄 끝까지 늘림(unit.html이 칸 수를 세어 fl2·fl3·fs2 클래스를 붙임) */
 @media(max-width:699px){#app .g .kv.fl2{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}#app .g .kv.fl2 .kn{margin:0}}
 @media(min-width:700px){#app .g .kv.fl3{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}#app .g .kv.fl3 .kn{margin:0}#app .g .kv.fs2{grid-column:span 2}}
+
+/* 캐시백 구슬: 돌려받는 머니 (unit.html costRow) */
+#app .kv .ks b.csh{color:var(--ac2);font-size:15px}
+/* 띠(fl2·fl3)로 늘어난 칸에 보조 줄(.ks)이 있으면 '이름 ― 숫자' 아래에 한 줄씩 (코스트 할인·캐시백) */
+@media(max-width:699px){#app .g .kv.fl2{flex-wrap:wrap}#app .g .kv.fl2 .ks{flex:1 0 100%;margin-top:2px}#app .g .kv.fl2 .kl{white-space:nowrap}}
+@media(min-width:700px){#app .g .kv.fl3{flex-wrap:wrap}#app .g .kv.fl3 .ks{flex:1 0 100%;margin-top:2px}#app .g .kv.fl3 .kl{white-space:nowrap}}
