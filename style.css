@@ -596,3 +596,17 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 #avc{cursor:grab}#avc:active{cursor:grabbing}
 
 .av-rg{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--tx);cursor:pointer;user-select:none}.av-rg input{width:17px;height:17px;accent-color:#FFD43B;margin:0}
+/* 2026-12-16 유닛 스펙 글자 크기 정리(피드백: 큰 숫자와 작은 이름표 차이가 커서 조화롭지 않음)
+   단계: 이름표 13px · 보조 줄 13~14px · 주요 숫자 24~28px. 사거리 줄 숫자는 보조 단계로 낮춤 */
+#app .kv .kl{font-size:13px}
+#app .kv .kn{font-size:clamp(22px,5.4vw,26px);font-weight:800;letter-spacing:-.01em;line-height:1.2;margin:6px 0 4px}
+#app .kv .pc{font-size:11.5px;margin-top:2px}
+#app .kv .ks{font-size:13px;margin-top:6px}#app .kv .ks b{font-size:14px;font-weight:700}
+#app .kv .ks.or{font-size:13px}
+#app .rl2{padding:6px 0}#app .rl2 span{font-size:13px}#app .rl2 b{font-size:16px;font-weight:700}
+#app .kv .lg{font-size:12px;gap:4px 10px;margin-top:6px}#app .kv .lg b{font-size:13px;font-weight:700;margin:0 0 0 2px}
+#app .kv .more{font-size:14px;padding-top:10px;margin-top:10px}
+#app .kv .tl{height:10px;margin-top:18px}
+/* 마지막 칸이 줄에 혼자 남으면 줄 끝까지 늘림(unit.html이 칸 수를 세어 fl2·fl3·fs2 클래스를 붙임) */
+@media(max-width:699px){#app .g .kv.fl2{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}#app .g .kv.fl2 .kn{margin:0}}
+@media(min-width:700px){#app .g .kv.fl3{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px}#app .g .kv.fl3 .kn{margin:0}#app .g .kv.fs2{grid-column:span 2}}

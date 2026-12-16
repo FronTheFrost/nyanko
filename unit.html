@@ -225,6 +225,7 @@ function update(){
   $('#gx').innerHTML=`<div class="kv"><div class="kl">공격 주기</div><div class="kn">${tm(G.cyc)}</div><div class="lg"><span class="lgi"><span class="d a"></span>선딜 <b>${tm(s1)}</b></span><span class="lgi"><span class="d b"></span>후딜 <b>${tm(G.bk)}</b></span>${G.tba>0?`<span class="lgi"><span class="d iv"></span>공격 간격 <b>${tm(G.tba)}</b></span>`:''}</div><div class="tl"><i class="a" style="width:${w(s1)}%"></i><i class="b" style="width:${w(s2)}%"></i>${G.tba>0?`<i class="iv" style="width:${w(s3)}%"></i>`:''}${fs.map(x=>`<u style="left:${w(x)}%">▼</u>`).join('')}</div></div>`
    +`<div class="kv"><div class="kl">사거리</div><div class="rl2"><span>인식</span><b>${f.recognitionRange}</b></div>${f.actualRanges.map(r=>`<div class="rl2"><span>${r.hit}타</span><b>${r.minimum}~${r.maximum}</b></div>`).join('')}</div>`
    +kv2('이동속도',G.spd)+cdRow(kv2)+costRow(kv2);
+  {const gk=[...$('#gx').children],t=2+gk.length,l=gk.at(-1);if(l){l.classList.toggle('fl2',t%2===1);l.classList.toggle('fl3',t%3===1);l.classList.toggle('fs2',t%3===2)}}
   const fxs=[['critical','크리티컬'],['savage_blow','혼신의 일격'],['wave','파동'],['mini_wave','소파동'],['surge','열파'],['mini_surge','소열파'],['explosion','폭파']].filter(([x])=>A(x));
   const st=A('strengthen');
   $('#fx').innerHTML=fxs.map(([x,l])=>`<label><input type="checkbox" data-fx="${x}" ${FX[x]?'checked':''}> ${l}</label>`).join('')+(st?`<label><input type="checkbox" data-fx="STR" ${STR?'checked':''}> 공격력 업 (체력 ${st.threshold_percent}% 이하)</label>`:'');
