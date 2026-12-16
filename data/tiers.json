@@ -1,4 +1,5 @@
 {"updated":"2026-12-16","tiers":["SSS","SS","S","A","B","C","D"],"tags":{"316":["tal"],"451":["e3"],"888":["new"]},"log":[
+{"d":"2026-12-16","id":810,"a":"SSS","b":"SS","s":"festival"},
 {"d":"2026-12-14","id":316,"a":"B","b":"A","s":"zeus"},
 {"d":"2026-12-14","id":690,"a":"S","b":"A","s":"ultra"},
 {"d":"2026-12-14","id":763,"a":"B","b":"C","s":"dagun"},
@@ -38,7 +39,7 @@
 {"key":"dslayer","name":"귀멸의 칼날 콜라보","banner":"img/banner/dslayer.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[840],"B":[841,844,846],"C":[842,843],"D":[845]},"pool":[]},
 {"key":"monsters","name":"절명 미소녀 걸즈 몬스터즈","banner":"img/banner/monsters.jpeg?v=mxd4l3c9","tiers":{"SSS":[358],"SS":[607,544],"S":[334,336],"A":[335],"B":[],"C":[682,824],"D":[357,725]},"pool":[]},
 {"key":"luga","name":"전설의 고양이 루가족","banner":"img/banner/luga.jpeg?v=mxd4lbs0","tiers":{"SSS":[],"SS":[712],"S":[],"A":[],"B":[169,170,625],"C":[34,168,171,461],"D":[240,436,546,781]},"pool":[]},
-{"key":"festival","name":"인기 축제","banner":"img/banner/festival.jpeg","tiers":{"SSS":[810],"SS":[],"S":[],"A":[758,783,886],"B":[873],"C":[],"D":[435,484]},"pool":[]},
+{"key":"festival","name":"인기 축제","banner":"img/banner/festival.jpeg","tiers":{"SSS":[],"SS":[810],"S":[],"A":[758,783,886],"B":[873],"C":[],"D":[435,484]},"pool":[]},
 {"key":"busters","name":"바스터즈 축제","banner":"img/banner/busters.jpeg?v=mxd4ll7a","tiers":{"SSS":[],"SS":[],"S":[283],"A":[397,559],"B":[286,686],"C":[],"D":[]},"pool":[]},
 {"key":"ultra","name":"울트라 고양이 축제","banner":"img/banner/ultra.jpeg","tiers":{"SSS":[779,731],"SS":[837,888],"S":[],"A":[690],"B":[318,529,585],"C":[380,641],"D":[269]},"pool":[]},
 {"key":"hyper","name":"하이퍼 고양이 축제","banner":"img/banner/hyper.jpeg","tiers":{"SSS":[],"SS":[441,787,859],"S":[543,705],"A":[333,738],"B":[378,657],"C":[609],"D":[]},"pool":[]}
