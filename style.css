@@ -674,3 +674,9 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
 .mn-stp b{color:var(--tx)}.mn-stp em{grid-column:1/-1;color:var(--mu);font-weight:600;font-size:12px}
 @media(max-width:520px){.mn-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 도감 필터: 고른 아이콘이 티가 안 난다는 피드백(2026-12-19) → 노랑 두꺼운 테두리 + 아이콘을 줄여 노랑 바탕이 보이게 + ✓ 표시, 같은 칸의 안 고른 아이콘은 흐리게 */
+#fb .fi,#fb .tc{position:relative;transition:transform .1s,opacity .1s}
+#fb .fi.on,#fb .tc.on{box-shadow:0 0 0 3px var(--ac),0 0 0 5px var(--ink)!important;transform:scale(1.06);z-index:1;opacity:1}
+#fb .fi.on img{width:74%;height:74%}
+#fb .fi.on::after,#fb .tc.on::after{content:"✓";position:absolute;top:1px;right:1px;width:14px;height:14px;border-radius:50%;background:#1d1d1b;color:#FFD43B;font-size:10px;font-weight:900;display:grid;place-items:center;line-height:1}
+#fb .fsec:has(.fi.on) .fi:not(.on),#fb .fsec:has(.tc.on) .tc:not(.on){opacity:.4}
