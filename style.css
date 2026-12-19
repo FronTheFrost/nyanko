@@ -667,3 +667,6 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* 내 캐릭: hidden 속성이 display:flex에 덮여 보유/미보유 거르기가 안 보이던 것 수정 */
 .mn-c[hidden],.mn-s[hidden]{display:none!important}
 .mn-rsm{font-size:13px;color:var(--mu);align-self:center}.mn-rsm button{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--ac2);text-decoration:underline;cursor:pointer;padding:0 0 0 4px}
+/* 내 캐릭 도감순: 24개씩 페이지 구분 */
+.mn-pg+.mn-pg{margin-top:12px}.mn-pg[hidden]{display:none!important}
+.mn-pgh{font-size:13px;font-weight:800;margin:0 0 6px;display:flex;align-items:baseline;gap:6px}.mn-pgh small{font-weight:600;color:var(--mu);font-size:12px}
