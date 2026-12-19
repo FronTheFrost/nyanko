@@ -749,3 +749,14 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-sts .mn-st .mn-pb{grid-column:1/-1;grid-row:3;height:6px}
 .mn-sts .mn-st em{grid-column:1/-1;grid-row:4;text-align:left;font-size:13px;min-width:0}
 @media(max-width:640px){.mn-sts{flex-direction:unset;gap:5px}.mn-sts .mn-st{padding:6px 8px}.mn-sts .mn-st small{font-size:10.5px}.mn-sts .mn-st b{font-size:16px}.mn-sts .mn-st em{font-size:11px}}
+/* 내 캐릭 등급표(접었다 펴기) */
+.mn-rt{margin:-2px 0 12px}.mn-rt summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ac2);list-style:none;display:inline-block}.mn-rt summary::-webkit-details-marker{display:none}
+.mn-rt summary::after{content:" ▾"}.mn-rt[open] summary::after{content:" ▴"}
+.mn-rtl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:8px}
+.mn-rtr{position:relative;display:grid;grid-template-columns:36px 1fr;grid-template-rows:auto auto auto;column-gap:8px;align-items:center;padding:6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.mn-rtr .mn-emb{grid-row:1/4;width:36px;height:42px;animation:none!important}
+.mn-rtr b{font-size:14px;font-weight:900}.mn-rtr span{font-size:12px;color:var(--mu);font-weight:700}.mn-rtr em{font-style:normal;font-size:11px;color:var(--mu)}
+.mn-rtr.on{border:2px solid #1d1d1b;background:linear-gradient(120deg,var(--r1),var(--r2));box-shadow:0 2px 0 #1d1d1b}
+.mn-rtr.on b,.mn-rtr.on span,.mn-rtr.on em{color:#1d1d1b}
+.mn-rtr.done{opacity:.6}
+.mn-rtr i{position:absolute;top:-8px;right:8px;font-style:normal;font-size:10px;font-weight:900;background:#1d1d1b;color:#FFD43B;border-radius:99px;padding:1px 7px}

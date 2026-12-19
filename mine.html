@@ -1,11 +1,12 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219d"></head><body>
+<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219e"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <h1 class="rk-h">내 캐릭</h1>
 <p class="mn-help">가진 울트라 슈퍼 레어·레전드 레어를 눌러서 체크하세요. 체크한 내용은 이 기기의 브라우저에 저장돼요.</p>
 <div class="mn-sum" id="sum"></div>
+<details class="mn-rt" id="rt"><summary>등급표 보기</summary><div class="mn-rtl" id="rtl"></div></details>
 <div class="mn-ctl"><div class="mn-seg" id="vw"><button type="button" data-v="all" class="on">전체</button><button type="button" data-v="own">보유</button><button type="button" data-v="no">미보유</button></div><button type="button" id="ck" class="mn-ckb">체크 모드</button><button type="button" id="rs" class="mn-ckb">초기화</button><span id="rsm" class="mn-rsm"></span></div>
 <div class="mn-ctl"><div class="mn-seg" id="so"><button type="button" data-s="gd">도감순</button><button type="button" data-s="num">번호순</button><button type="button" data-s="nm">이름순</button><button type="button" data-s="ser">시리즈별</button></div><div class="mn-seg" id="bg"><button type="button" data-b="1">아이콘만 크게</button><button type="button" data-b="0">이름 같이</button></div></div>
 <div class="mn-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"></div>
@@ -17,7 +18,7 @@
 <div class="mn-bkr"><button type="button" id="bkl">코드 불러오기</button><span id="bke"></span></div>
 </details>
 </main>
-<script src="common.js?v=20261219d"></script>
+<script src="common.js?v=20261219e"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 내 캐릭: 울트라 슈퍼 레어·레전드 레어(정령 제외) 보유 체크. 저장은 localStorage nyk_own = [유닛번호...]
@@ -38,11 +39,15 @@ const MRK=[[0,'입문','#e9e4d8','#b5ad9c','#1d1d1b'],[1,'브론즈','#f0b47e','
 // 훈장 그림(사이트 전용 디자인): 리본 + 원형 메달 + 고양이 발바닥. 마스터부터 월계수, 레전드부터 왕관
 function mnEmb(i){const r=MRK[i],c1=r[2],c2=r[3],lf=i>=7?`<g>${[-1,1].flatMap(x=>[0,1,2,3].map(j=>{const g=(j*26+12)*Math.PI/180,cx=(32+x*27*Math.cos(g)).toFixed(1),cy=(31+27*Math.sin(g)).toFixed(1);return`<ellipse cx="${cx}" cy="${cy}" rx="5" ry="2.4" transform="rotate(${x*(j*26+102)} ${cx} ${cy})" fill="${c1}" stroke="${c2}" stroke-width="1.2"/>`})).join('')}</g>`:'',cr=i>=10?`<path d="M20 9 L24 1 L28 7 L32 -1 L36 7 L40 1 L44 9 Z" transform="translate(0 -2)" fill="${i>=11?'#ffd43b':c1}" stroke="#1d1d1b" stroke-width="1.6" stroke-linejoin="round"/>`:'';
   return`<svg class="mn-emb" viewBox="-4 -6 72 82" width="64" height="73" aria-hidden="true"><defs><linearGradient id="mng${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs><path d="M18 48 L10 72 L20 66 L26 74 L32 52 Z M46 48 L54 72 L44 66 L38 74 L32 52 Z" fill="${c2}" stroke="#1d1d1b" stroke-width="1.8" stroke-linejoin="round"/>${lf}<circle cx="32" cy="31" r="21" fill="url(#mng${i})" stroke="#1d1d1b" stroke-width="2.2"/><circle cx="32" cy="31" r="16" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5"/><g fill="#1d1d1b" fill-opacity=".82"><ellipse cx="32" cy="36" rx="7" ry="5.6"/><circle cx="23.5" cy="29" r="2.9"/><circle cx="28.5" cy="24" r="2.9"/><circle cx="35.5" cy="24" r="2.9"/><circle cx="40.5" cy="29" r="2.9"/></g>${cr}</svg>`}
+// 등급표: 등급마다 페이지 구간·필요 개수, 지금 등급 강조
+function mnRtab(n){const pg=Math.ceil(n/MPG),cur=MRK.reduce((a,r,k)=>pg>=r[0]?k:a,0);
+  $('#rtl').innerHTML=MRK.map((r,i)=>{const nx=MRK[i+1],p0=r[0],p1=nx?nx[0]-1:p0,pr=p0===0?'0페이지':p0===p1?`${p0}페이지`:nx?`${p0}~${p1}페이지`:`${p0}페이지 이상`,need=p0?(p0-1)*MPG+1:0;
+    return`<div class="mn-rtr${i===cur?' on':''}${i<cur?' done':''}" style="--r1:${r[2]};--r2:${r[3]}">${mnEmb(i)}<b>${r[1]}</b><span>${pr}</span><em>${p0?`${need}개부터`:'시작'}</em>${i===cur?'<i>지금</i>':''}</div>`}).join('')}
 function mnRank(n){const pg=Math.ceil(n/MPG),i=MRK.reduce((a,r,k)=>pg>=r[0]?k:a,0),r=MRK[i],nx=MRK[i+1],need=nx?(nx[0]-1)*MPG+1-n:0,lo=(r[0]?(r[0]-1)*MPG:0),hi=nx?(nx[0]-1)*MPG+1:n,pct=nx?Math.max(0,Math.min(100,(n-lo)*100/(hi-lo))):100;
   const sp=i>=6?Array.from({length:4+(i-6)*2},(_,k)=>`<i class="mn-spk" style="left:${(k*37+11)%96}%;top:${(k*53+7)%88}%;animation-delay:${(k*0.37%2).toFixed(2)}s"></i>`).join(''):'';
   return`<div class="mn-rk rk${i}" style="--r1:${r[2]};--r2:${r[3]};--rt:${r[4]}">${sp}<div class="mn-rke">${i>=9?'<i class="mn-ray"></i>':''}${mnEmb(i)}</div><div class="mn-rki"><small>내 도감 등급</small><b>${r[1]}</b><span>${pg}페이지${n?` · 마지막 페이지 ${n-(pg-1)*MPG}개`:''}</span><i class="mn-rkb"><i style="width:${pct.toFixed(1)}%"></i></i><em>${nx?`다음 등급 <b>${nx[1]}</b>까지 ${need}개`:'최고 등급!'}</em></div></div>`}
 function mnSum(){const all=[...MU.values()],lr=all.filter(mnLR),ub=all.filter(u=>!mnLR(u)),c=L=>L.filter(u=>OWN.has(u.id)).length;
-  $('#sum').innerHTML=mnRank(c(all))+`<div class="mn-sts">${mnBar('전체',c(all),all.length)+mnBar('울트라 슈퍼 레어',c(ub),ub.length)+mnBar('레전드 레어',c(lr),lr.length)}</div>`;
+  mnRtab(c(all));$('#sum').innerHTML=mnRank(c(all))+`<div class="mn-sts">${mnBar('전체',c(all),all.length)+mnBar('울트라 슈퍼 레어',c(ub),ub.length)+mnBar('레전드 레어',c(lr),lr.length)}</div>`;
   document.querySelectorAll('.mn-s').forEach(s=>{const ids=MS.find(x=>x.key===s.dataset.k).ids,n=ids.filter(id=>OWN.has(id)).length;
     s.querySelector('.mn-sh small').textContent=`${n}/${ids.length}`;s.querySelector('.mn-sh .mn-pb i').style.width=mnPct(n,ids.length)+'%';
     const ab=s.querySelector('[data-all]');if(ab)ab.textContent=n===ids.length?'전부 해제':'전부 체크'})}
