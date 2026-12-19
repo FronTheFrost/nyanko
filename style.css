@@ -798,3 +798,15 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-rca{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:stretch;margin-bottom:6px}
 .mn-rcn{font-size:12px;font-weight:700;padding:4px 10px}.mn-rcn.on{background:#1d1d1b;color:#FFD43B}
 #rco:disabled{opacity:.5;cursor:default}
+/* 내 캐릭 저장칸(부계정) */
+.mn-sl{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.mn-slt{font-size:13px;font-weight:800;color:var(--mu)}
+.mn-sls{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.mn-sls::-webkit-scrollbar{display:none}
+.mn-sls button{font:inherit;flex:1 0 auto;min-width:64px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:5px 10px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--tx);cursor:pointer;line-height:1.2}
+.mn-sls button b{font-size:13px;white-space:nowrap}
+.mn-sls button small{font-size:11px;color:var(--mu);font-weight:700}
+.mn-sls button.on{background:var(--ac);border-width:2px}
+.mn-sls button.on b,.mn-sls button.on small{color:#1d1d1b}
+#sln{border:1.5px solid var(--ink);border-radius:99px;padding:5px 12px}
+@media(max-width:600px){.mn-sl{justify-content:space-between}.mn-sls{order:3;flex:1 0 100%}.mn-sls button{flex:1 1 0;min-width:0;padding:5px 2px}.mn-sls button b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
