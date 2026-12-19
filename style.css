@@ -664,3 +664,6 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-big .mn-ck{top:-5px;left:-5px;width:20px;height:20px}
 @media(max-width:520px){.mn-big .mn-g{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}}
 .mn-c .pt{color:transparent}/* 미보유 아이콘이 흐릴 때 뒤의 번호 글자가 비쳐 보이지 않게 (아이콘은 전부 있음) */
+/* 내 캐릭: hidden 속성이 display:flex에 덮여 보유/미보유 거르기가 안 보이던 것 수정 */
+.mn-c[hidden],.mn-s[hidden]{display:none!important}
+.mn-rsm{font-size:13px;color:var(--mu);align-self:center}.mn-rsm button{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--ac2);text-decoration:underline;cursor:pointer;padding:0 0 0 4px}
