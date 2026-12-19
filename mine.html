@@ -155,26 +155,31 @@ $('#rco').onclick=()=>{const add=[...MRC.found.keys()].filter(id=>MRC.found.get(
 const mnImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function mnIcon(u){const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a);for(const k of ks){const i=await mnImg(`img/u/${u.id}/${k-1}.png`);if(i)return i}return null}
 const mnRR=(x,X,Y,w,h,rr)=>{x.beginPath();x.roundRect(X,Y,w,h,rr)};
+// 공유 이미지 글꼴: 본문은 사이트와 같은 Pretendard Variable(이름이 'Pretendard'가 아님 주의 — 예전엔 이름이 달라 맑은 고딕으로 그려졌음), 제목류는 MCF
+let MCF='';const MCFS={};
+async function mnFontLoad(){const t='0123456789/%·.,!님의도감입문브론즈실버골드플래티넘에메랄드다이아마스터그랜드챌린저레전냥신페이지마지막개다음등급까지최고달성전체울트라슈퍼레어대표캐릭아직체크한캐릭터가없어요'+($('#mdn').value||'');
+  try{await Promise.all([400,600,700,800,900].map(w=>document.fonts.load(`${w} 20px 'Pretendard Variable'`,t)))}catch(e){}
+  if(MCF){try{await document.fonts.load(`20px '${MCF}'`,t)}catch(e){}}}
 async function mnCardCanvas(){const n=[...OWN].filter(id=>MU.has(id)).length,pg=Math.ceil(n/MPG),i=MRK.reduce((a,r,k)=>pg>=r[0]?k:a,0),R=MRK[i],nx=MRK[i+1];
   const W=900,H=620,S=2,c=document.createElement('canvas');c.width=W*S;c.height=H*S;const x=c.getContext('2d');x.scale(S,S);
-  try{await document.fonts.ready}catch(e){}const F=(w,z)=>`${w} ${z}px Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif`;
+  await mnFontLoad();const FB="'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif",F=(w,z,d)=>d&&MCF?`${z}px '${MCF}', ${FB}`:`${w} ${z}px ${FB}`;
   const dk=i>=7&&i<=10,g=x.createLinearGradient(0,0,W,H*.8);g.addColorStop(0,dk?R[3]:R[2]);g.addColorStop(1,dk?R[2]:R[3]);
   mnRR(x,0,0,W,H,28);x.fillStyle=g;x.fill();x.lineWidth=6;x.strokeStyle='#1d1d1b';x.stroke();
   if(i>=6){x.fillStyle='rgba(255,255,255,.85)';const SP=[[40,90],[250,110],[30,300],[262,320],[840,120],[860,250],[820,330],[180,70],[870,70],[20,200],[275,220],[800,200]];for(let k=0;k<Math.min(12,4+(i-6)*2);k++){const [px,py]=SP[k],z=5+(k%3)*3;x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z*.3,py-z*.3);x.lineTo(px+z,py);x.lineTo(px+z*.3,py+z*.3);x.lineTo(px,py+z);x.lineTo(px-z*.3,py+z*.3);x.lineTo(px-z,py);x.lineTo(px-z*.3,py-z*.3);x.fill()}}
   const tc=R[4];x.fillStyle=tc;x.font=F(800,18);x.textAlign='right';x.font=F(600,15);x.fillText(new Date().toLocaleDateString('ko-KR'),W-34,46);x.textAlign='left';
-  const cx=150,cy=200;if(i>=9){x.save();x.translate(cx,cy);for(let k=0;k<24;k++){x.rotate(Math.PI/12);x.fillStyle=i===10?['#ff5f6d','#38b6ff','#ffc371'][k%3]:'rgba(255,255,255,.8)';x.globalAlpha=.55;x.beginPath();x.moveTo(0,0);x.lineTo(150,-9);x.lineTo(150,9);x.fill()}x.restore();x.globalAlpha=1}
-  const em=await mnImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mnEmb(i).replace('width="64" height="73"','width="220" height="250"')));if(em)x.drawImage(em,cx-110,cy-118,220,250);
-  const nk=($('#mdn').value||'').trim();let ty=nk?118:140;if(nk){x.fillStyle=tc;x.font=F(700,26);x.fillText(nk+'님의 도감',300,ty);ty+=0}
-  x.fillStyle=tc;x.font=F(900,76);if(dk||i===8)x.shadowColor='rgba(0,0,0,.35)',x.shadowOffsetY=3;x.fillText(R[1],296,ty+78);x.shadowColor='transparent';
-  x.font=F(800,24);x.fillText(`${pg}페이지${n?` · 마지막 페이지 ${n-(pg-1)*MPG}개`:''}`,300,ty+122);
+  const cx=150,cy=168;if(i>=9){x.save();x.translate(cx,cy);for(let k=0;k<24;k++){x.rotate(Math.PI/12);x.fillStyle=i===10?['#ff5f6d','#38b6ff','#ffc371'][k%3]:'rgba(255,255,255,.8)';x.globalAlpha=.55;x.beginPath();x.moveTo(0,0);x.lineTo(150,-9);x.lineTo(150,9);x.fill()}x.restore();x.globalAlpha=1}
+  const em=await mnImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mnEmb(i).replace('width="64" height="73"','width="220" height="250"')));if(em)x.drawImage(em,cx-122,cy-132,244,277);
+  const nk=($('#mdn').value||'').trim();let ty=nk?90:70;if(nk){x.fillStyle=tc;x.font=F(700,28,1);x.fillText(nk+'님의 도감',300,ty);ty+=0}
+  x.fillStyle=tc;x.font=F(900,MCF?84:76,1);if(dk||i===8)x.shadowColor='rgba(0,0,0,.35)',x.shadowOffsetY=3;x.fillText(R[1],296,ty+78);x.shadowColor='transparent';
+  x.font=F(800,MCF?26:24,1);x.fillText(`${pg}페이지${n?` · 마지막 페이지 ${n-(pg-1)*MPG}개`:''}`,300,ty+122);
   const lo=R[0]?(R[0]-1)*MPG:0,hi=nx?(nx[0]-1)*MPG+1:n,pc=nx?Math.max(0,Math.min(1,(n-lo)/(hi-lo))):1;
   mnRR(x,300,ty+140,560,14,7);x.fillStyle='rgba(0,0,0,.2)';x.fill();mnRR(x,300,ty+140,Math.max(14,560*pc),14,7);x.fillStyle='#fff';x.fill();
-  x.fillStyle=tc;x.font=F(700,19);x.fillText(nx?`다음 등급 ${nx[1]}까지 ${(nx[0]-1)*MPG+1-n}개`:'최고 등급 달성!',300,ty+182);
+  x.fillStyle=tc;x.font=F(700,MCF?21:19,1);x.fillText(nx?`다음 등급 ${nx[1]}까지 ${(nx[0]-1)*MPG+1-n}개`:'최고 등급 달성!',300,ty+182);
   // 아래 흰 칸
   const py=360;mnRR(x,28,py,W-56,232,22);x.fillStyle='#fffdf7';x.fill();x.lineWidth=3;x.strokeStyle='#1d1d1b';x.stroke();
   const all=[...MU.values()],lr=all.filter(mnLR),ub=all.filter(u=>!mnLR(u)),cn=L=>L.filter(u=>OWN.has(u.id)).length;
   [['전체',cn(all),all.length],['울트라 슈퍼 레어',cn(ub),ub.length],['레전드 레어',cn(lr),lr.length]].forEach(([l,a,b],k)=>{const bx=52+k*276;x.fillStyle='#6f6a5e';x.font=F(700,15);x.fillText(l,bx,py+34);
-    x.fillStyle='#1d1d1b';x.font=F(900,28);x.fillText(String(a),bx,py+68);const aw=x.measureText(String(a)).width;x.font=F(700,16);x.fillStyle='#6f6a5e';x.fillText('/'+b,bx+aw+3,py+68);
+    x.fillStyle='#1d1d1b';x.font=F(900,MCF?32:28,1);x.fillText(String(a),bx,py+68);const aw=x.measureText(String(a)).width;x.font=F(700,16);x.fillStyle='#6f6a5e';x.fillText('/'+b,bx+aw+3,py+68);
     x.textAlign='right';x.fillStyle='#8a6d00';x.font=F(800,16);x.fillText((b?Math.round(a*100/b):0)+'%',bx+244,py+68);x.textAlign='left';
     mnRR(x,bx,py+80,244,8,4);x.fillStyle='#efe9da';x.fill();mnRR(x,bx,py+80,Math.max(8,244*(b?a/b:0)),8,4);x.fillStyle='#FFD43B';x.fill()});
   x.fillStyle='#6f6a5e';x.font=F(700,15);x.fillText('대표 캐릭',52,py+124);
