@@ -810,3 +810,9 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-sls button.on b,.mn-sls button.on small{color:#1d1d1b}
 #sln{border:1.5px solid var(--ink);border-radius:99px;padding:5px 12px}
 @media(max-width:600px){.mn-sl{justify-content:space-between}.mn-sls{order:3;flex:1 0 100%}.mn-sls button{flex:1 1 0;min-width:0;padding:5px 2px}.mn-sls button b{font-size:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}}
+/* 스크린샷 올리는 방법 */
+.mn-rcg2{margin:8px 0 10px;padding-left:22px;font-size:14px;line-height:1.6}
+.mn-rcg2 li{margin:3px 0}
+.mn-rct{margin:0;padding:10px 12px 10px 26px;background:var(--well);border-radius:10px;font-size:12.5px;line-height:1.55;color:var(--mu)}
+.mn-rct b{color:var(--tx)}
+.mn-rch2{margin-top:10px;font-size:13px}.mn-rch2 summary{cursor:pointer;font-weight:700;color:var(--mu)}

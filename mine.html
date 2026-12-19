@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219i"></head><body>
+<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219j"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <h1 class="rk-h">내 캐릭</h1>
@@ -29,7 +29,7 @@
 <div id="rcb2"></div>
 <div class="mn-mdr" id="rcr" hidden><button type="button" id="rcm" class="mn-ckb">사진 더 올리기</button><button type="button" id="rcv2" class="mn-ckb">📋 붙여넣기</button><button type="button" id="rco" class="mn-shb">체크하기</button></div></div></div>
 </main>
-<script src="common.js?v=20261219i"></script>
+<script src="common.js?v=20261219j"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 내 캐릭: 울트라 슈퍼 레어·레전드 레어(정령 제외) 보유 체크. 저장은 localStorage nyk_own = [유닛번호...]
@@ -126,11 +126,14 @@ function mnRcDraw(){const box=$('#rcb2'),F=[...MRC.found.keys()],nw=F.filter(id=
   ${MRC.amb.length?`<h4 class="mn-rch">헷갈려요 — 맞는 캐릭을 눌러 주세요</h4>${MRC.amb.map((a,k)=>`<div class="mn-rca" data-k="${k}">${a.c.map(id=>`<button type="button" class="mn-rcp${a.pick===id?' on':''}" data-id="${id}">${mnIc(id)}</button>`).join('')}<button type="button" class="mn-rcn${a.pick===0?' on':''}" data-id="0">둘 다 아님</button></div>`).join('')}`:''}
   ${nw.length?`<h4 class="mn-rch">새로 체크할 캐릭 <small>눌러서 빼거나 다시 넣기</small></h4><div class="mn-rcg">${nw.map(id=>`<button type="button" class="mn-rcq${MRC.found.get(id)?' on':''}" data-id="${id}">${mnIc(id)}</button>`).join('')}</div>`:F.length?'<p class="mn-rcw">찾은 캐릭은 이미 전부 체크돼 있어요.</p>':''}
   ${!F.length&&!MRC.amb.length?'<p class="mn-rcw">캐릭터를 찾지 못했어요. 게임의 냥코 도감 화면을 그대로 캡처한 사진인지 확인해 주세요.</p>':''}`;
-  $('#rco').textContent=`체크하기 (${on}개)`;$('#rco').disabled=!on;$('#rcr').hidden=false}
+  box.insertAdjacentHTML('beforeend',`<details class="mn-rch2"><summary>올리는 방법</summary>${MRCH}</details>`);$('#rco').hidden=false;$('#rcm').textContent='사진 더 올리기';$('#rco').textContent=`체크하기 (${on}개)`;$('#rco').disabled=!on;$('#rcr').hidden=false}
 $('#rcb2').onclick=e=>{const q=e.target.closest('.mn-rcq');if(q){const id=+q.dataset.id;MRC.found.set(id,!MRC.found.get(id));mnRcDraw();return}
   const p=e.target.closest('.mn-rcp,.mn-rcn');if(p){const a=MRC.amb[+p.closest('.mn-rca').dataset.k],id=+p.dataset.id;a.pick=a.pick===id?null:id;mnRcDraw()}};
 const mnRcOpen=()=>{$('#rc').hidden=false;document.body.style.overflow='hidden'},mnRcClose=()=>{$('#rc').hidden=true;document.body.style.overflow=''};
-$('#rcb').onclick=()=>{MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};$('#rcf').value='';$('#rcf').click()};
+// 처음 누르면 올리는 방법 안내부터(결과 화면에선 맨 아래 접힌 '올리는 방법')
+const MRCH=`<ol class="mn-rcg2"><li><b>게임에서 냥코 도감</b>을 열어요.</li><li>등급 선택에서 <b>울트라 슈퍼 레어</b>와 <b>레전드 레어</b>만 보이게 골라요.</li><li>도감 <b>첫 페이지부터 마지막 페이지까지</b> 한 페이지씩 스크린샷을 찍어요.</li><li>아래 <b>📷 사진 고르기</b>로 찍은 사진을 <b>한꺼번에 여러 장</b> 골라요. 복사한 사진은 <b>📋 붙여넣기</b>로 넣어도 돼요.</li><li>찾은 캐릭을 확인하고 <b>체크하기</b>를 누르면 끝!</li></ol>
+<ul class="mn-rct"><li>스크린샷을 <b>자르거나 꾸미지 말고</b> 그대로 올려 주세요. 다른 기기로 화면을 찍은 사진은 잘 안 될 수 있어요.</li><li>다른 등급 캐릭이 섞여 있어도 자동으로 건너뛰어요.</li><li>닮은 캐릭은 '헷갈려요'로 물어볼 테니 맞는 걸 골라 주세요.</li><li>사진은 이 기기 안에서만 분석하고 어디에도 올라가지 않아요.</li></ul>`;
+$('#rcb').onclick=()=>{MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};$('#rcb2').innerHTML=`<p class="mn-rcs">'${esc(mnSlName())}' 칸에 체크돼요.</p>`+MRCH;$('#rco').hidden=true;$('#rcm').textContent='📷 사진 고르기';$('#rcr').hidden=false;mnRcOpen()};
 $('#rcm').onclick=()=>{$('#rcf').value='';$('#rcf').click()};
 $('#rcf').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;mnRcOpen();mnRecog(fs)};
 // 붙여넣기: Ctrl+V(페이지 어디서나), 📋 버튼(클립보드 읽기), 사진 끌어다 놓기. 창이 열려 있으면 이어서 추가
