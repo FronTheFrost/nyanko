@@ -774,3 +774,14 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-mdi img{width:100%;height:auto;border-radius:12px;display:block}
 .mn-mdi p{position:absolute;color:var(--mu);font-size:13px;margin:0}.mn-mdi p[hidden]{display:none}
 .mn-mdr{display:flex;gap:8px;justify-content:flex-end}
+/* 공유 창: 대표 캐릭 직접 고르기 */
+.mn-rph{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.mn-rph b{font-size:14px}
+.mn-rpp{display:flex;flex-direction:column;gap:6px;border:1.5px dashed var(--line);border-radius:12px;padding:8px}.mn-rpp[hidden]{display:none!important}
+.mn-rpt{display:flex;justify-content:space-between;align-items:center;margin:0;font-size:12px;color:var(--mu);gap:8px}
+.mn-rpt button{font:inherit;font-size:12px;font-weight:700;border:0;background:none;color:var(--ac2);text-decoration:underline;cursor:pointer;white-space:nowrap}
+.mn-rpp input{font:inherit;font-size:13px;padding:6px 10px}
+.mn-rpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px;max-height:210px;overflow:auto;padding:4px}
+.mn-rpi{position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:8px}
+.mn-rpi .pt{width:100%;height:auto;aspect-ratio:104/79;border-radius:7px;border:2px solid var(--line);box-sizing:border-box;color:transparent}
+.mn-rpi.on .pt{border-color:#1d1d1b;box-shadow:0 0 0 2px #FFD43B}
+.mn-rpi i{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#1d1d1b;color:#FFD43B;font-style:normal;font-size:11px;font-weight:900;display:grid;place-items:center}

@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219f"></head><body>
+<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219g"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <h1 class="rk-h">내 캐릭</h1>
@@ -20,10 +20,12 @@
 </details>
 <div class="mn-md" id="md" hidden><div class="mn-mdb"><div class="mn-mdh"><b>공유 이미지</b><button type="button" id="mdx" aria-label="닫기">✕</button></div>
 <input id="mdn" type="text" maxlength="16" placeholder="닉네임 (선택, 이미지에 표시)" autocomplete="off">
+<div class="mn-rph"><b>대표 캐릭</b><div class="mn-seg" id="rpm"><button type="button" data-m="auto">티어순 자동</button><button type="button" data-m="me">직접 고르기</button></div></div>
+<div class="mn-rpp" id="rpp" hidden><p class="mn-rpt"><span id="rpn"></span><button type="button" id="rpc">모두 빼기</button></p><input id="rpq" type="search" placeholder="이름으로 찾기" autocomplete="off"><div class="mn-rpg" id="rpg"></div></div>
 <div class="mn-mdi"><img id="mdi" alt="공유 이미지 미리보기"><p id="mdw">만드는 중…</p></div>
 <div class="mn-mdr"><button type="button" id="mds" class="mn-shb">공유하기</button><button type="button" id="mdd" class="mn-ckb">이미지 저장</button></div></div></div>
 </main>
-<script src="common.js?v=20261219f"></script>
+<script src="common.js?v=20261219g"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 내 캐릭: 울트라 슈퍼 레어·레전드 레어(정령 제외) 보유 체크. 저장은 localStorage nyk_own = [유닛번호...]
@@ -101,14 +103,27 @@ async function mnCardCanvas(){const n=[...OWN].filter(id=>MU.has(id)).length,pg=
     x.textAlign='right';x.fillStyle='#8a6d00';x.font=F(800,16);x.fillText((b?Math.round(a*100/b):0)+'%',bx+244,py+68);x.textAlign='left';
     mnRR(x,bx,py+80,244,8,4);x.fillStyle='#efe9da';x.fill();mnRR(x,bx,py+80,Math.max(8,244*(b?a/b:0)),8,4);x.fillStyle='#FFD43B';x.fill()});
   x.fillStyle='#6f6a5e';x.font=F(700,15);x.fillText('대표 캐릭',52,py+124);
-  const top=[...OWN].filter(id=>MU.has(id)).sort((a,b)=>(MTI.has(a)?MTI.get(a):99)-(MTI.has(b)?MTI.get(b):99)||mnLR(MU.get(b))-mnLR(MU.get(a))||b-a).slice(0,9);
+  const mine=MREP.filter(id=>OWN.has(id)&&MU.has(id)).slice(0,9),top=MRPM==='me'&&mine.length?mine:[...OWN].filter(id=>MU.has(id)).sort((a,b)=>(MTI.has(a)?MTI.get(a):99)-(MTI.has(b)?MTI.get(b):99)||mnLR(MU.get(b))-mnLR(MU.get(a))||b-a).slice(0,9);
   if(!top.length){x.fillStyle='#9a9384';x.font=F(600,16);x.fillText('아직 체크한 캐릭터가 없어요',52,py+170)}
   for(let k=0;k<top.length;k++){const im=await mnIcon(MU.get(top[k])),ix=52+k*88,iy=py+138;mnRR(x,ix,iy,80,61,8);x.save();x.clip();x.fillStyle='#e8e2d2';x.fillRect(ix,iy,80,61);if(im)x.drawImage(im,ix,iy,80,61);x.restore();mnRR(x,ix,iy,80,61,8);x.lineWidth=2;x.strokeStyle='#1d1d1b';x.stroke()}
   x.textAlign='right';x.fillStyle=tc;x.font=F(700,14);x.fillText('fronthefrost.github.io/nyanko',W-34,H-12);x.textAlign='left';return c}
 let MBLOB=null;
+// 대표 캐릭 직접 고르기: nyk_repm('auto'|'me'), nyk_rep=[유닛번호...] 고른 순서대로 최대 9개(보유 중인 것만 이미지에 들어감)
+let MRPM='auto',MREP=[];try{MRPM=localStorage.getItem('nyk_repm')==='me'?'me':'auto';MREP=JSON.parse(localStorage.getItem('nyk_rep')||'[]').map(Number).filter(Number.isFinite)}catch(e){}
+const mnRpSave=()=>{try{localStorage.setItem('nyk_repm',MRPM);localStorage.setItem('nyk_rep',JSON.stringify(MREP))}catch(e){}};
+function mnRpp(){$('#rpm').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.m===MRPM));$('#rpp').hidden=MRPM!=='me';if(MRPM!=='me')return;
+  MREP=MREP.filter(id=>OWN.has(id));const q=nz($('#rpq').value),ord=(MSG[0]?MSG[0].ids:[...MU.keys()]).filter(id=>OWN.has(id)&&(!q||nhas(Object.values(MU.get(id).forms).map(f=>f.name).join('|'),q)));
+  $('#rpn').textContent=`${MREP.length}/9 고름 · 고른 순서대로 들어가요`+(MREP.length?'':' (안 고르면 티어순)');
+  $('#rpg').innerHTML=ord.length?ord.map(id=>{const k=MREP.indexOf(id);return`<button type="button" class="mn-rpi${k>=0?' on':''}" data-id="${id}" title="${esc(MU.get(id).forms[lastK(MU.get(id))].name)}">${uimg(MU.get(id))}${k>=0?`<i>${k+1}</i>`:''}</button>`}).join(''):`<p class="mn-emp">${OWN.size?'찾는 캐릭터가 없어요':'먼저 가진 캐릭터를 체크해 주세요'}</p>`}
+$('#rpm').onclick=e=>{const b=e.target.closest('button');if(!b)return;MRPM=b.dataset.m;mnRpSave();mnRpp();mnPreview()};
+$('#rpq').oninput=mnRpp;
+$('#rpc').onclick=()=>{MREP=[];mnRpSave();mnRpp();mnPreview()};
+let mnRT;$('#rpg').onclick=e=>{const b=e.target.closest('.mn-rpi');if(!b)return;const id=+b.dataset.id,k=MREP.indexOf(id);
+  if(k>=0)MREP.splice(k,1);else{if(MREP.length>=9){$('#rpn').textContent='9개까지 고를 수 있어요. 하나를 빼고 다시 골라 주세요';return}MREP.push(id)}
+  mnRpSave();mnRpp();clearTimeout(mnRT);mnRT=setTimeout(mnPreview,300)};
 async function mnPreview(){$('#mdw').hidden=false;const c=await mnCardCanvas();MBLOB=await new Promise(r=>c.toBlob(r,'image/png'));$('#mdi').src=URL.createObjectURL(MBLOB);$('#mdw').hidden=true}
 try{$('#mdn').value=localStorage.getItem('nyk_nick')||''}catch(e){}
-$('#shb').onclick=()=>{$('#md').hidden=false;document.body.style.overflow='hidden';mnPreview()};
+$('#shb').onclick=()=>{$('#md').hidden=false;document.body.style.overflow='hidden';mnRpp();mnPreview()};
 const mnClose=()=>{$('#md').hidden=true;document.body.style.overflow=''};$('#mdx').onclick=mnClose;$('#md').onclick=e=>{if(e.target.id==='md')mnClose()};
 let mnT;$('#mdn').oninput=()=>{try{localStorage.setItem('nyk_nick',$('#mdn').value.trim())}catch(e){}clearTimeout(mnT);mnT=setTimeout(mnPreview,400)};
 const mnFN=()=>`냥코연구소 내 도감${$('#mdn').value.trim()?' - '+$('#mdn').value.trim().replace(/[\\/:*?"<>|]/g,''):''}.png`;
