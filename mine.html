@@ -7,7 +7,7 @@
 <p class="mn-help">가진 울트라 슈퍼 레어·레전드 레어를 눌러서 체크하세요. 체크한 내용은 이 기기의 브라우저에 저장돼요. 부계정은 저장칸을 바꿔서 따로 체크할 수 있어요.</p>
 <div class="mn-sl" id="sl"></div>
 <div class="mn-sum" id="sum"></div>
-<div class="mn-acts"><button type="button" id="rcb" class="mn-ckb">📷 스크린샷으로 체크</button><button type="button" id="shb" class="mn-shb">📤 공유 이미지 만들기</button><input type="file" id="rcf" accept="image/*" multiple hidden></div>
+<div class="mn-acts"><button type="button" id="rcb" class="mn-ckb">📷 스크린샷으로 체크</button><button type="button" id="rcv" class="mn-ckb">📋 붙여넣기</button><button type="button" id="shb" class="mn-shb">📤 공유 이미지 만들기</button><input type="file" id="rcf" accept="image/*" multiple hidden></div>
 <details class="mn-rt" id="rt"><summary>등급표 보기</summary><div class="mn-rtl" id="rtl"></div></details>
 <div class="mn-ctl"><div class="mn-seg" id="vw"><button type="button" data-v="all" class="on">전체</button><button type="button" data-v="own">보유</button><button type="button" data-v="no">미보유</button></div><button type="button" id="ck" class="mn-ckb">체크 모드</button><button type="button" id="rs" class="mn-ckb">초기화</button><span id="rsm" class="mn-rsm"></span></div>
 <div class="mn-ctl"><div class="mn-seg" id="so"><button type="button" data-s="gd">도감순</button><button type="button" data-s="num">번호순</button><button type="button" data-s="nm">이름순</button><button type="button" data-s="ser">시리즈별</button></div><div class="mn-seg" id="bg"><button type="button" data-b="1">아이콘만 크게</button><button type="button" data-b="0">이름 같이</button></div></div>
@@ -27,7 +27,7 @@
 <div class="mn-mdr"><button type="button" id="mds" class="mn-shb">공유하기</button><button type="button" id="mdd" class="mn-ckb">이미지 저장</button></div></div></div>
 <div class="mn-md" id="rc" hidden><div class="mn-mdb"><div class="mn-mdh"><b>스크린샷으로 체크</b><button type="button" id="rcx" aria-label="닫기">✕</button></div>
 <div id="rcb2"></div>
-<div class="mn-mdr" id="rcr" hidden><button type="button" id="rcm" class="mn-ckb">사진 더 올리기</button><button type="button" id="rco" class="mn-shb">체크하기</button></div></div></div>
+<div class="mn-mdr" id="rcr" hidden><button type="button" id="rcm" class="mn-ckb">사진 더 올리기</button><button type="button" id="rcv2" class="mn-ckb">📋 붙여넣기</button><button type="button" id="rco" class="mn-shb">체크하기</button></div></div></div>
 </main>
 <script src="common.js?v=20261219i"></script>
 <script>
@@ -133,6 +133,16 @@ const mnRcOpen=()=>{$('#rc').hidden=false;document.body.style.overflow='hidden'}
 $('#rcb').onclick=()=>{MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};$('#rcf').value='';$('#rcf').click()};
 $('#rcm').onclick=()=>{$('#rcf').value='';$('#rcf').click()};
 $('#rcf').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;mnRcOpen();mnRecog(fs)};
+// 붙여넣기: Ctrl+V(페이지 어디서나), 📋 버튼(클립보드 읽기), 사진 끌어다 놓기. 창이 열려 있으면 이어서 추가
+const mnRcGo=fs=>{fs=fs.filter(f=>f&&/^image\//.test(f.type));if(!fs.length)return false;if($('#rc').hidden){MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};mnRcOpen()}mnRecog(fs);return true};
+document.addEventListener('paste',e=>{const t=e.target;if(t&&t.matches&&t.matches('input,textarea')&&!e.clipboardData?.files?.length)return;if(mnRcGo([...(e.clipboardData?.files||[])]))e.preventDefault()});
+async function mnClip(){const no=m=>{const el=$('#rsm');if(!$('#rc').hidden){$('#rcb2').insertAdjacentHTML('afterbegin',`<p class="mn-rcw">${m}</p>`)}else if(el)el.textContent=m};
+  if(!navigator.clipboard?.read){no(/Mac|iPhone|iPad/.test(navigator.userAgent)?'이 브라우저는 버튼으로 붙여넣기가 안 돼요. ⌘+V를 눌러 주세요':'이 브라우저는 버튼으로 붙여넣기가 안 돼요. Ctrl+V를 눌러 주세요');return}
+  try{const its=await navigator.clipboard.read(),fs=[];for(const it of its){const ty=it.types.find(t=>t.startsWith('image/'));if(ty){const b=await it.getType(ty);fs.push(new File([b],'clip.png',{type:ty}))}}
+    if(!mnRcGo(fs))no('복사된 사진이 없어요. 도감 스크린샷을 복사한 뒤 눌러 주세요')}catch(e){no('붙여넣기를 허용하지 않았거나 복사된 사진이 없어요')}}
+$('#rcv').onclick=mnClip;$('#rcv2').onclick=mnClip;
+document.addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault()});
+document.addEventListener('drop',e=>{const fs=[...(e.dataTransfer?.files||[])];if(fs.length){e.preventDefault();mnRcGo(fs)}});
 $('#rcx').onclick=mnRcClose;$('#rc').onclick=e=>{if(e.target.id==='rc')mnRcClose()};
 $('#rco').onclick=()=>{const add=[...MRC.found.keys()].filter(id=>MRC.found.get(id)),pk=MRC.amb.map(a=>a.pick).filter(id=>id);const ids=[...add,...pk].filter(id=>!OWN.has(id));if(!ids.length)return;mnSet(ids,true);mnRcClose();
   const t=$('#rsm');if(t)t.textContent=`스크린샷으로 ${ids.length}개 체크했어요`};
