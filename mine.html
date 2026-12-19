@@ -1,12 +1,12 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219g"></head><body>
+<title>내 캐릭 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219h"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <h1 class="rk-h">내 캐릭</h1>
 <p class="mn-help">가진 울트라 슈퍼 레어·레전드 레어를 눌러서 체크하세요. 체크한 내용은 이 기기의 브라우저에 저장돼요.</p>
 <div class="mn-sum" id="sum"></div>
-<div class="mn-acts"><button type="button" id="shb" class="mn-shb">📤 공유 이미지 만들기</button></div>
+<div class="mn-acts"><button type="button" id="rcb" class="mn-ckb">📷 스크린샷으로 체크</button><button type="button" id="shb" class="mn-shb">📤 공유 이미지 만들기</button><input type="file" id="rcf" accept="image/*" multiple hidden></div>
 <details class="mn-rt" id="rt"><summary>등급표 보기</summary><div class="mn-rtl" id="rtl"></div></details>
 <div class="mn-ctl"><div class="mn-seg" id="vw"><button type="button" data-v="all" class="on">전체</button><button type="button" data-v="own">보유</button><button type="button" data-v="no">미보유</button></div><button type="button" id="ck" class="mn-ckb">체크 모드</button><button type="button" id="rs" class="mn-ckb">초기화</button><span id="rsm" class="mn-rsm"></span></div>
 <div class="mn-ctl"><div class="mn-seg" id="so"><button type="button" data-s="gd">도감순</button><button type="button" data-s="num">번호순</button><button type="button" data-s="nm">이름순</button><button type="button" data-s="ser">시리즈별</button></div><div class="mn-seg" id="bg"><button type="button" data-b="1">아이콘만 크게</button><button type="button" data-b="0">이름 같이</button></div></div>
@@ -24,8 +24,11 @@
 <div class="mn-rpp" id="rpp" hidden><p class="mn-rpt"><span id="rpn"></span><button type="button" id="rpc">모두 빼기</button></p><input id="rpq" type="search" placeholder="이름으로 찾기" autocomplete="off"><div class="mn-rpg" id="rpg"></div></div>
 <div class="mn-mdi"><img id="mdi" alt="공유 이미지 미리보기"><p id="mdw">만드는 중…</p></div>
 <div class="mn-mdr"><button type="button" id="mds" class="mn-shb">공유하기</button><button type="button" id="mdd" class="mn-ckb">이미지 저장</button></div></div></div>
+<div class="mn-md" id="rc" hidden><div class="mn-mdb"><div class="mn-mdh"><b>스크린샷으로 체크</b><button type="button" id="rcx" aria-label="닫기">✕</button></div>
+<div id="rcb2"></div>
+<div class="mn-mdr" id="rcr" hidden><button type="button" id="rcm" class="mn-ckb">사진 더 올리기</button><button type="button" id="rco" class="mn-shb">체크하기</button></div></div></div>
 </main>
-<script src="common.js?v=20261219g"></script>
+<script src="common.js?v=20261219h"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 내 캐릭: 울트라 슈퍼 레어·레전드 레어(정령 제외) 보유 체크. 저장은 localStorage nyk_own = [유닛번호...]
@@ -76,6 +79,53 @@ $('#vw').onclick=e=>{const b=e.target.closest('button');if(!b)return;MV=b.datase
 const mnCk=()=>{$('#ck').classList.toggle('on',MCK);$('#ck').textContent=MCK?'체크 모드 켜짐':'체크 모드 꺼짐 · 누르면 상세로';document.body.classList.toggle('mn-ckon',MCK)};
 $('#ck').onclick=()=>{MCK=!MCK;try{localStorage.setItem('nyk_ownck',MCK?'1':'0')}catch(e){}mnCk()};mnCk();
 $('#q').oninput=mnFilter;
+// ===== 스크린샷으로 체크: 게임 도감 캡처 → 칸 찾기(검은 테두리 덩어리) → 사이트 아이콘 지문(data/icon_fp.json)과 비교 → 확인 후 체크 =====
+// 점수 = 회색 모양 0.75 + 색 0.25(상관계수). 0.8 미만은 버림, 1·2등(다른 유닛) 차이가 0.04 미만이면 '헷갈려요'로 직접 고르게. 사진은 브라우저 안에서만 처리
+let MFP=null,MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};
+async function mnFp(){if(MFP)return MFP;const d=await fetch('data/icon_fp.json').then(r=>r.json());const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),n=d.ids.length,gl=d.gw*d.gh,cl=d.cw*d.ch*3;
+  const G8=new Int8Array(b(d.g).buffer),C8=b(d.c),G=new Float32Array(n*gl),C=new Float32Array(n*cl);
+  for(let i=0;i<n;i++){let s=0;for(let j=0;j<gl;j++){const v=G8[i*gl+j];G[i*gl+j]=v;s+=v*v}s=Math.sqrt(s)||1;for(let j=0;j<gl;j++)G[i*gl+j]/=s;
+    let m=0;for(let j=0;j<cl;j++)m+=C8[i*cl+j];m/=cl;let q=0;for(let j=0;j<cl;j++){const v=C8[i*cl+j]-m;C[i*cl+j]=v;q+=v*v}q=Math.sqrt(q)||1;for(let j=0;j<cl;j++)C[i*cl+j]/=q}
+  return MFP={...d,n,gl,cl,G,C}}
+const mnBmp=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)});
+function mnCells(img){const W=Math.min(1200,img.naturalWidth),sc=W/img.naturalWidth,H=Math.round(img.naturalHeight*sc),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0,W,H);
+  const d=x.getImageData(0,0,W,H).data,L=new Int32Array(W*H).fill(-1),out=[],st=new Int32Array(W*H);
+  const dark=i=>d[i*4]*.299+d[i*4+1]*.587+d[i*4+2]*.114<50;
+  for(let p=0;p<W*H;p++){if(L[p]>=0||!dark(p))continue;let sp=0,x0=W,y0=H,x1=0,y1=0,a=0;st[sp++]=p;L[p]=1;
+    while(sp){const q=st[--sp],qx=q%W,qy=(q-qx)/W;a++;if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qy<y0)y0=qy;if(qy>y1)y1=qy;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const nx=qx+dx,ny=qy+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const r=ny*W+nx;if(L[r]<0&&dark(r)){L[r]=1;st[sp++]=r}}}
+    const w=x1-x0+1,h=y1-y0+1;if(w>W*.04&&w<W*.3&&w/h>1.15&&w/h<1.55&&a<w*h*.6)out.push({x:x0/sc,y:y0/sc,w:w/sc,h:h/sc})}
+  return out}
+function mnVec(img,r,F){const ix=r.w*.05+1,iy=r.h*.06+1,t=document.createElement('canvas');t.width=80;t.height=60;const tx=t.getContext('2d',{willReadFrequently:true});tx.imageSmoothingQuality='high';tx.drawImage(img,r.x+ix,r.y+iy,r.w-2*ix,r.h-2*iy,0,0,80,60);
+  const sm=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const cx=c.getContext('2d',{willReadFrequently:true});cx.imageSmoothingQuality='high';cx.drawImage(t,0,0,w,h);return cx.getImageData(0,0,w,h).data};
+  const g=sm(F.gw,F.gh),gv=new Float32Array(F.gl);let m=0;for(let j=0;j<F.gl;j++){gv[j]=g[j*4]*.299+g[j*4+1]*.587+g[j*4+2]*.114;m+=gv[j]}m/=F.gl;let s=0;for(let j=0;j<F.gl;j++){gv[j]-=m;s+=gv[j]*gv[j]}s=Math.sqrt(s)||1;for(let j=0;j<F.gl;j++)gv[j]/=s;
+  const c=sm(F.cw,F.ch),cv=new Float32Array(F.cl);let k=0;for(let j=0;j<F.cw*F.ch;j++)for(let z=0;z<3;z++)cv[k++]=c[j*4+z];m=0;for(let j=0;j<F.cl;j++)m+=cv[j];m/=F.cl;s=0;for(let j=0;j<F.cl;j++){cv[j]-=m;s+=cv[j]*cv[j]}s=Math.sqrt(s)||1;for(let j=0;j<F.cl;j++)cv[j]/=s;
+  return[gv,cv]}
+function mnMatch([gv,cv],F){let b1=-9,i1=-1;const sc=new Float32Array(F.n);for(let i=0;i<F.n;i++){let a=0,b=0;for(let j=0;j<F.gl;j++)a+=F.G[i*F.gl+j]*gv[j];for(let j=0;j<F.cl;j++)b+=F.C[i*F.cl+j]*cv[j];sc[i]=.75*a+.25*b;if(sc[i]>b1){b1=sc[i];i1=i}}
+  const u1=F.ids[i1][0];let b2=-9,i2=-1;for(let i=0;i<F.n;i++)if(F.ids[i][0]!==u1&&sc[i]>b2){b2=sc[i];i2=i}return{u1,s1:b1,u2:i2>=0?F.ids[i2][0]:null,s2:b2}}
+async function mnRecog(files){const box=$('#rcb2');$('#rcr').hidden=true;box.innerHTML='<p class="mn-rcw">아이콘 자료를 불러오는 중…</p>';let F;try{F=await mnFp()}catch(e){box.innerHTML='<p class="mn-rcw">자료를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>';return}
+  for(const f of files){MRC.files++;box.innerHTML=`<p class="mn-rcw">${MRC.files}번째 사진 분석 중…</p>`;await new Promise(r=>setTimeout(r,30));let img;try{img=await mnBmp(f)}catch(e){continue}
+    const cells=mnCells(img);if(!cells.length)MRC.miss++;
+    for(const r of cells){const m=mnMatch(mnVec(img,r,F),F);if(m.s1<.8)continue;if(!MU.has(m.u1)){MRC.skip++;continue}
+      if(m.u2!=null&&MU.has(m.u2)&&m.s1-m.s2<.04){if(!MRC.found.has(m.u1)&&!MRC.found.has(m.u2)&&!MRC.amb.some(a=>a.c.includes(m.u1)))MRC.amb.push({c:[m.u1,m.u2],pick:null})}
+      else if(!MRC.found.has(m.u1))MRC.found.set(m.u1,true)}}
+  MRC.amb=MRC.amb.filter(a=>!a.c.some(id=>MRC.found.has(id)));mnRcDraw()}
+const mnIc=id=>{const u=MU.get(id);return`<span class="mn-rci" title="${esc(u.forms[lastK(u)].name)}">${uimg(u)}<em>${esc(u.forms[lastK(u)].name)}</em></span>`};
+function mnRcDraw(){const box=$('#rcb2'),F=[...MRC.found.keys()],nw=F.filter(id=>!OWN.has(id)),on=F.filter(id=>MRC.found.get(id)&&!OWN.has(id)).length+MRC.amb.filter(a=>a.pick&&!OWN.has(a.pick)).length;
+  box.innerHTML=`<p class="mn-rcs">사진 ${MRC.files}장에서 <b>${F.length+MRC.amb.length}개</b>를 찾았어요${F.length-nw.length?` · 이미 체크된 ${F.length-nw.length}개는 그대로`:''}${MRC.skip?` · 울슈레·레전드가 아닌 ${MRC.skip}칸은 건너뜀`:''}${MRC.miss?` · 칸을 못 찾은 사진 ${MRC.miss}장(게임 도감 화면을 캡처해 주세요)`:''}</p>
+  ${MRC.amb.length?`<h4 class="mn-rch">헷갈려요 — 맞는 캐릭을 눌러 주세요</h4>${MRC.amb.map((a,k)=>`<div class="mn-rca" data-k="${k}">${a.c.map(id=>`<button type="button" class="mn-rcp${a.pick===id?' on':''}" data-id="${id}">${mnIc(id)}</button>`).join('')}<button type="button" class="mn-rcn${a.pick===0?' on':''}" data-id="0">둘 다 아님</button></div>`).join('')}`:''}
+  ${nw.length?`<h4 class="mn-rch">새로 체크할 캐릭 <small>눌러서 빼거나 다시 넣기</small></h4><div class="mn-rcg">${nw.map(id=>`<button type="button" class="mn-rcq${MRC.found.get(id)?' on':''}" data-id="${id}">${mnIc(id)}</button>`).join('')}</div>`:F.length?'<p class="mn-rcw">찾은 캐릭은 이미 전부 체크돼 있어요.</p>':''}
+  ${!F.length&&!MRC.amb.length?'<p class="mn-rcw">캐릭터를 찾지 못했어요. 게임의 냥코 도감 화면을 그대로 캡처한 사진인지 확인해 주세요.</p>':''}`;
+  $('#rco').textContent=`체크하기 (${on}개)`;$('#rco').disabled=!on;$('#rcr').hidden=false}
+$('#rcb2').onclick=e=>{const q=e.target.closest('.mn-rcq');if(q){const id=+q.dataset.id;MRC.found.set(id,!MRC.found.get(id));mnRcDraw();return}
+  const p=e.target.closest('.mn-rcp,.mn-rcn');if(p){const a=MRC.amb[+p.closest('.mn-rca').dataset.k],id=+p.dataset.id;a.pick=a.pick===id?null:id;mnRcDraw()}};
+const mnRcOpen=()=>{$('#rc').hidden=false;document.body.style.overflow='hidden'},mnRcClose=()=>{$('#rc').hidden=true;document.body.style.overflow=''};
+$('#rcb').onclick=()=>{MRC={found:new Map(),amb:[],skip:0,miss:0,files:0};$('#rcf').value='';$('#rcf').click()};
+$('#rcm').onclick=()=>{$('#rcf').value='';$('#rcf').click()};
+$('#rcf').onchange=e=>{const fs=[...e.target.files];if(!fs.length)return;mnRcOpen();mnRecog(fs)};
+$('#rcx').onclick=mnRcClose;$('#rc').onclick=e=>{if(e.target.id==='rc')mnRcClose()};
+$('#rco').onclick=()=>{const add=[...MRC.found.keys()].filter(id=>MRC.found.get(id)),pk=MRC.amb.map(a=>a.pick).filter(id=>id);const ids=[...add,...pk].filter(id=>!OWN.has(id));if(!ids.length)return;mnSet(ids,true);mnRcClose();
+  const t=$('#rsm');if(t)t.textContent=`스크린샷으로 ${ids.length}개 체크했어요`};
 // ===== 공유 이미지(canvas 900×620, 2배 해상도): 등급 색 바탕 + 훈장 + 등급·페이지 + 보유 3칸 + 대표 캐릭(보유 중 티어 높은 순 9개) + 사이트 주소 =====
 const mnImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function mnIcon(u){const ks=Object.keys(u.forms).map(Number).sort((a,b)=>b-a);for(const k of ks){const i=await mnImg(`img/u/${u.id}/${k-1}.png`);if(i)return i}return null}
