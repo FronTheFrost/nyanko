@@ -706,3 +706,36 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-rk.rk7,.mn-rk.rk8,.mn-rk.rk9{background:linear-gradient(120deg,var(--r2) 35%,var(--r1))}
 .mn-rk.rk10{background:linear-gradient(120deg,var(--r2) 35%,var(--r1)) padding-box,linear-gradient(90deg,#ff5f6d,#ffc371,#47e891,#38b6ff,#a66bff,#ff5f6d) border-box;background-size:100% 100%,300% 100%}
 .mn-rk.rk7 .mn-rki,.mn-rk.rk8 .mn-rki,.mn-rk.rk9 .mn-rki,.mn-rk.rk10 .mn-rki{text-shadow:0 1px 2px rgba(0,0,0,.55)}
+/* 내 캐릭 현황 2차(2026-12-19): 왼쪽 등급 카드 + 오른쪽 보유 3줄 쌓기, 휴대폰은 위아래. 고티어 효과 강화 */
+.mn-sum{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:10px;align-items:stretch}
+.mn-rk{grid-column:auto}
+.mn-rke{position:relative;flex:none;display:grid;place-items:center;width:72px;height:80px}
+.mn-emb{width:64px;height:73px}
+.mn-sts{display:flex;flex-direction:column;gap:6px;min-width:0}
+.mn-sts .mn-st{flex:1;display:grid;grid-template-columns:1fr auto auto;align-items:baseline;gap:2px 8px;padding:7px 12px}
+.mn-sts .mn-st small{grid-column:auto;font-size:12px}
+.mn-sts .mn-st b{font-size:17px}.mn-sts .mn-st b i{font-size:12px}
+.mn-sts .mn-st em{font-size:12px;min-width:34px;text-align:right}
+.mn-sts .mn-st .mn-pb{grid-column:1/-1;height:5px}
+@media(max-width:640px){.mn-sum{grid-template-columns:1fr}.mn-sts{flex-direction:row;gap:6px}.mn-sts .mn-st{grid-template-columns:1fr auto;padding:6px 8px}.mn-sts .mn-st small{grid-column:1/-1;font-size:10.5px}.mn-sts .mn-st em{font-size:11px;min-width:0}.mn-sts .mn-st b{font-size:15px}}
+/* 반짝이(다이아부터, 등급이 오를수록 개수 늘어남) */
+.mn-spk{position:absolute;width:10px;height:10px;z-index:0;pointer-events:none;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);opacity:0;animation:mnTw 2.2s ease-in-out infinite}
+@keyframes mnTw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.95;transform:scale(1) rotate(45deg)}}
+/* 훈장 뒤 도는 빛살(챌린저부터) */
+.mn-ray{position:absolute;inset:-14px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.75) 0 8deg,transparent 8deg 30deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);animation:mnRot 8s linear infinite}
+@keyframes mnRot{to{transform:rotate(360deg)}}
+.mn-rk.rk10 .mn-ray{background:repeating-conic-gradient(from 0deg,#ff5f6d 0 8deg,transparent 8deg 20deg,#38b6ff 20deg 28deg,transparent 28deg 40deg,#ffc371 40deg 48deg,transparent 48deg 60deg)}
+.mn-rk.rk11 .mn-ray{inset:-20px;background:repeating-conic-gradient(from 0deg,#fff 0 6deg,#ffd43b 6deg 12deg,transparent 12deg 24deg);animation-duration:5s}
+/* 마스터부터 훈장이 숨 쉬듯 빛남, 레전드부터 둥실 */
+.mn-rk.rk7 .mn-emb,.mn-rk.rk8 .mn-emb,.mn-rk.rk9 .mn-emb{animation:mnEg 2.4s ease-in-out infinite}
+@keyframes mnEg{50%{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 2px 2px rgba(0,0,0,.25))}}
+.mn-rk.rk10 .mn-emb,.mn-rk.rk11 .mn-emb{animation:mnBob 2.6s ease-in-out infinite}
+@keyframes mnBob{0%,100%{transform:translateY(0);filter:drop-shadow(0 0 6px #fff)}50%{transform:translateY(-4px);filter:drop-shadow(0 0 14px #fff)}}
+/* 냥신 이름 글자에 금빛이 흐름 */
+.mn-rk.rk11 .mn-rki>b{background:linear-gradient(90deg,#7a3d00,#ff8a00,#fff6b0,#ff8a00,#7a3d00);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:mnTx 2.5s linear infinite}
+@keyframes mnTx{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.mn-spk,.mn-ray,.mn-emb,.mn-rk .mn-rki>b{animation:none!important}.mn-spk{opacity:.7}}
+/* 냥신 이름: 바탕(노랑)과 구분되게 진한 갈색 글자 + 가는 금빛이 지나감 */
+.mn-rk.rk11 .mn-rki>b{background:linear-gradient(100deg,#5e2c00 0%,#5e2c00 38%,#fff6b0 50%,#5e2c00 62%,#5e2c00 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
+.mn-rk.rk11 .mn-rki>b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#5e2c00;filter:none;animation:mnNy 2.4s ease-in-out infinite;text-shadow:0 0 6px #fff,0 0 14px #fff6b0}
+@keyframes mnNy{50%{text-shadow:0 0 10px #fff,0 0 24px #ffd43b}}
