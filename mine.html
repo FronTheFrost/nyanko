@@ -86,7 +86,7 @@ async function mnCardCanvas(){const n=[...OWN].filter(id=>MU.has(id)).length,pg=
   const dk=i>=7&&i<=10,g=x.createLinearGradient(0,0,W,H*.8);g.addColorStop(0,dk?R[3]:R[2]);g.addColorStop(1,dk?R[2]:R[3]);
   mnRR(x,0,0,W,H,28);x.fillStyle=g;x.fill();x.lineWidth=6;x.strokeStyle='#1d1d1b';x.stroke();
   if(i>=6){x.fillStyle='rgba(255,255,255,.85)';const SP=[[40,90],[250,110],[30,300],[262,320],[840,120],[860,250],[820,330],[180,70],[870,70],[20,200],[275,220],[800,200]];for(let k=0;k<Math.min(12,4+(i-6)*2);k++){const [px,py]=SP[k],z=5+(k%3)*3;x.beginPath();x.moveTo(px,py-z);x.lineTo(px+z*.3,py-z*.3);x.lineTo(px+z,py);x.lineTo(px+z*.3,py+z*.3);x.lineTo(px,py+z);x.lineTo(px-z*.3,py+z*.3);x.lineTo(px-z,py);x.lineTo(px-z*.3,py-z*.3);x.fill()}}
-  const tc=R[4];x.fillStyle=tc;x.font=F(800,18);x.fillText('냥코연구소 · 내 도감',34,46);x.textAlign='right';x.font=F(600,15);x.fillText(new Date().toLocaleDateString('ko-KR'),W-34,46);x.textAlign='left';
+  const tc=R[4];x.fillStyle=tc;x.font=F(800,18);x.textAlign='right';x.font=F(600,15);x.fillText(new Date().toLocaleDateString('ko-KR'),W-34,46);x.textAlign='left';
   const cx=150,cy=200;if(i>=9){x.save();x.translate(cx,cy);for(let k=0;k<24;k++){x.rotate(Math.PI/12);x.fillStyle=i===10?['#ff5f6d','#38b6ff','#ffc371'][k%3]:'rgba(255,255,255,.8)';x.globalAlpha=.55;x.beginPath();x.moveTo(0,0);x.lineTo(150,-9);x.lineTo(150,9);x.fill()}x.restore();x.globalAlpha=1}
   const em=await mnImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(mnEmb(i).replace('width="64" height="73"','width="220" height="250"')));if(em)x.drawImage(em,cx-110,cy-118,220,250);
   const nk=($('#mdn').value||'').trim();let ty=nk?118:140;if(nk){x.fillStyle=tc;x.font=F(700,26);x.fillText(nk+'님의 도감',300,ty);ty+=0}
