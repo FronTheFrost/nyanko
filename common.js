@@ -241,3 +241,14 @@ function ZD(root,{onDrop,onTap}){let P=null,G=null,LX=0,LY=0,RAF=0;
   function end(){cancelAnimationFrame(RAF);G&&G.remove();G=null;P.c.classList.remove('drag');document.body.classList.remove('te-dragging');root.querySelectorAll('.zd-over').forEach(r=>r.classList.remove('zd-over'));onDrop&&onDrop()}}
 // 사이트 맨 아래 작은 표기(모든 페이지 자동). 게임 그림 권리는 PONOS, 데이터 출처 battlecatsinfo는 MIT 라이선스 조건이라 빼지 말 것(전문은 NOTICE.md)
 addEventListener('DOMContentLoaded',()=>{if(!document.querySelector('.sitef'))document.body.insertAdjacentHTML('beforeend','<footer class="sitef">냥코연구소 · 비공식 팬 사이트<br>게임 그림 © PONOS Corp. · 데이터 <a href="https://github.com/battlecatsinfo" target="_blank" rel="noopener">battlecatsinfo</a></footer>')});
+// 이미지 저장·공유(2026-12-20): 휴대폰에서 '지원하지 않는 형식'으로 저장이 안 되던 문제 → 파일 이름은 영문(nyanko-...png), 공유는 파일만(제목·글 안 붙임),
+// 저장은 공유 창 대신 내려받기. 카카오톡 같은 앱 안 브라우저는 내려받기가 막혀 있을 수 있어서 미리보기 창에 그림을 띄워 '길게 눌러 저장'도 되게 함(imgSheet)
+const imgName=k=>{const d=new Date(),z=v=>String(v).padStart(2,'0');return`nyanko-${k}-${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}.png`};
+const imgDown=(b,fn)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+async function imgShr(b,fn){const f=new File([b],fn,{type:'image/png'});if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){return e.name==='AbortError'}}return false}
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function imgSheet(b,fn,title){document.querySelector('.ims')?.remove();const u=URL.createObjectURL(b),mob=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||isIOS();
+  document.body.insertAdjacentHTML('beforeend',`<div class="ims"><div class="ims-b"><div class="ims-h"><b>${esc(title||'이미지')}</b><button type="button" class="ims-x" aria-label="닫기">✕</button></div><img src="${u}" alt=""><p class="ims-t">${mob?'저장이 안 되면 그림을 <b>길게 눌러</b> 저장하세요.':''}</p><div class="ims-r">${navigator.canShare?'<button type="button" class="ims-s mn-ckb">공유하기</button>':''}<button type="button" class="ims-d mn-shb">${isIOS()?'사진에 저장':'이미지 저장'}</button></div></div></div>`);
+  const m=document.querySelector('.ims'),cl=()=>{m.remove();URL.revokeObjectURL(u)};m.onclick=async e=>{if(e.target===m||e.target.closest('.ims-x'))return cl();
+    if(e.target.closest('.ims-s'))await imgShr(b,fn);
+    if(e.target.closest('.ims-d')){if(isIOS()){if(!await imgShr(b,fn))imgDown(b,fn)}else imgDown(b,fn)}}}

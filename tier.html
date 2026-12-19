@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261219j"></head><body>
+<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261220a"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
@@ -9,7 +9,7 @@
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 </main>
-<script src="common.js?v=20261219j"></script>
+<script src="common.js?v=20261220a"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let T,UM=new Map(),OPEN=new Set(),SMAP=new Map(),AGS='all';
@@ -76,10 +76,8 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
     if(u){let by=yy;for(const[k,nm]of trBd(u,T.tags)){g.font=`800 10px ${F}`;const bw=g.measureText(nm).width+10;{const gr=g.createLinearGradient(x+CW-bw-2,0,x+CW-2,0);gr.addColorStop(0,BDC[k][0]);gr.addColorStop(1,BDC[k][1]);g.fillStyle=gr}g.beginPath();g.roundRect?g.roundRect(x+CW-bw-2,by,bw,15,7):g.rect(x+CW-bw-2,by,bw,15);g.fill();g.fillStyle='#fff';g.fillText(nm,x+CW-bw/2-2,by+8);by+=16}}});
    g.textAlign='left';y+=h+6}
   g.fillStyle='#8a8170';g.font=`600 12px ${F}`;g.textAlign='right';g.fillText('냥코연구소 · fronthefrost.github.io/nyanko',W-P,H-16);
-  const b=await new Promise(r=>c.toBlob(r,'image/png'));const fn=`냥코연구소 티어표 - ${s.name.replace(/[\\/:*?"<>|]/g,'')}.png`;
-  const file=new File([b],fn,{type:'image/png'});
-  if(navigator.canShare?.({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){try{await navigator.share({files:[file],title:s.name});return}catch(e){if(e.name==='AbortError')return}}
-  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  const b=await new Promise(r=>c.toBlob(r,'image/png'));
+  imgSheet(b,imgName('tier-'+key),/티어표/.test(s.name)?s.name:s.name+' 티어표');
  }catch(e){alert('이미지를 만들지 못했어요: '+e.message)}finally{btn.disabled=false;btn.textContent=t0}}
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';

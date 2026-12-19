@@ -15,7 +15,7 @@
 - 코드 스타일: 압축된 한 줄 위주 스타일(짧은 변수명, 템플릿 문자열로 HTML 생성). 기존 스타일을 따른다.
 - 폰트: Pretendard(CDN). **밝은 "냥코 도감" 테마**(A안): 종이색 바탕 `--bg #FBF8F1`, 흰 카드, 검은 선 `--ink`, 노랑 `--ac #FFD43B`는 **채우기 전용**(글자에 쓰면 안 보임), 강조 글자는 `--ac2`(진한 황토), 움푹한 칸은 `--well`. 최종 값은 style.css **맨 끝의 A안 블록**이 정한다(앞쪽의 다크 테마 규칙은 예전 것이 남아 있고 뒤에서 덮어씀).
 - **어두운 테마(2026-12-07)**: 헤더 오른쪽 🌙/☀️ 버튼(`.thm`)으로 전환. `<html data-theme=dark|light>`, 저장은 localStorage `nyk_theme`, 저장값이 없으면 기기 설정(prefers-color-scheme)을 따름. 코드는 common.js 맨 위 `thmGet thmSet thmTog`, CSS는 style.css **맨 끝 `[data-theme=dark]` 블록**(먹색 바탕 + 노랑, 남색/주황 안 씀). 어두운 테마에서 `--ink`는 '선 색'(#6b6455)이라 **노랑 위 글자는 `#1d1d1b`로 직접 지정**해야 함. 새 스타일에 `#fff` 같은 밝은 색을 직접 쓰면 어두운 테마 블록에도 덮어쓰기를 추가할 것(가능하면 `var(--card)` 등 변수 사용). 2026-12-07 가독성 보강: 보조 글씨 `--mu` #c4bdab(카드 위 대비 약 9:1), 선 `--line` #4b463b·`--ink` #8a826e, 바탕 #131210·카드 #25231e로 칸 구분을 키움. 확인 방법: 헤드리스 크롬 color_scheme='dark'로 각 페이지 글자색·바탕색 대비(WCAG 4.5:1)를 계산
-- **캐시 버전(2026-12-19)**: 모든 HTML이 `style.css?v=날짜`·`common.js?v=날짜`로 불러옴(사용자 휴대폰이 옛 style.css를 계속 써서 새 화면이 깨져 보였던 일). **style.css나 common.js를 고치면 모든 HTML의 `?v=` 값을 새로 바꿀 것**(지금 `20261219j`)
+- **캐시 버전(2026-12-19)**: 모든 HTML이 `style.css?v=날짜`·`common.js?v=날짜`로 불러옴(사용자 휴대폰이 옛 style.css를 계속 써서 새 화면이 깨져 보였던 일). **style.css나 common.js를 고치면 모든 HTML의 `?v=` 값을 새로 바꿀 것**(지금 `20261220a`)
 - 로컬 확인: `python3 -m http.server`로 띄워야 한다(fetch 때문에 파일 직접 열기는 안 됨).
 
 ## 파일 구조
@@ -38,6 +38,7 @@
 | `NOTICE.md` | 사용 자료·라이선스 안내(PONOS 권리, battlecatsinfo MIT 전문). **battlecatsinfo 데이터를 쓰는 동안은 지우지 말 것**(MIT 조건) |
 | `lib/gifenc.esm.js` | GIF 인코더(gifenc 1.0.3, MIT, npm에서 받은 그대로 + 맨 위 출처 주석). 라이선스 전문은 NOTICE.md |
 | `common.js` | 공통 함수: `$ esc n`, **`nhas(이름,검색어)`**(이름 검색은 전부 이걸로: 띄어쓰기·대소문자 무시, 초성 검색 `ㄷㄹㄱ`, 섞어 쓰기 `드ㄹ곤`, 입력 중 받침 `드랙`·`드래고`도 '드래곤'에 맞음. 쓰는 곳: 검색 자동완성·홈 검색·티어표·티어/가이드 편집기·유닛 상세 냥콤보 검색), `load()`(units.json), `stats()`(레벨별 체력·공격력·DPS, 보물 2.5배 포함), `derive()`(본능·콤보 반영), `mkctx/ehit/dps`(대항·크리·파동·열파·폭파 기대 DPS), `header()`, `attachSuggest()`(검색 자동완성), 아이콘 매핑 `ICON ICONID TXT SPID`. 뒤쪽에 공용 도구: `uimg(u,t,k)`(아이콘, 없는 그림은 다른 진화로 대체), 티어 `getTiers`, 가이드 `getG gdPage gdRender gdCard gid gfk`, GitHub 저장 `GH`(토큰·put·raw·설정 안내문), 끌어서 옮기기 `ZD(root,{onDrop,onTap})`. 맨 끝에서 모든 페이지 아래에 작은 표기 `<footer class="sitef">`(비공식 팬 사이트 · 게임 그림 © PONOS Corp. · 데이터 battlecatsinfo)를 자동으로 붙임. `load()`는 한 페이지에서 units.json을 한 번만 받음 |
+| (common.js) 이미지 저장 | `imgName imgDown imgShr isIOS imgSheet`(2026-12-20): 휴대폰에서 티어표·공유 이미지 저장 시 '지원하지 않는 형식'이 나와 저장이 안 되던 문제 → 파일 이름을 영문 `nyanko-{종류}-{날짜}.png`로(한글·공백·`·` 들어간 이름), 공유는 **파일만**(title을 같이 보내면 일부 앱이 글로 받아 거부), 저장 버튼은 공유 창 대신 **내려받기**(iOS만 공유 창 → '이미지 저장'). 티어표는 미리보기 창(`.ims`)을 띄워 저장·공유 버튼과 '길게 눌러 저장' 안내(카카오톡 등 앱 안 브라우저는 내려받기가 막힐 수 있음). 내 캐릭 공유 창에도 같은 안내(`#mdh2`) |
 | `style.css` | 전체 스타일(한 파일) |
 | `data/units.json` | 유닛 892종 배열(16.1) |
 | `data/combos.json` | 냥콤보 목록 `{id,n(이름),e(효과 종류),v(값),m(멤버),x(적용 유닛 제한)}` |
