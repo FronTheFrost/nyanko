@@ -39,7 +39,7 @@ function mnSum(){const all=[...MU.values()],lr=all.filter(mnLR),ub=all.filter(u=
     s.querySelector('.mn-sh small').textContent=`${n}/${ids.length}`+(s.dataset.k==='gd'?` · 총 ${Math.ceil(ids.length/MPG)}페이지`:'');s.querySelector('.mn-sh .mn-pb i').style.width=mnPct(n,ids.length)+'%';
     const ab=s.querySelector('[data-all]');if(ab)ab.textContent=n===ids.length?'전부 해제':'전부 체크'})}
 // 도감순은 게임 도감처럼 24개씩 한 페이지: n번째 유닛은 ceil(n/24)페이지
-const MPG=24,mnPages=ids=>{let h='';for(let i=0;i<ids.length;i+=MPG)h+=`<div class="mn-pg"><div class="mn-pgh">${i/MPG+1}페이지<small>${i+1}~${Math.min(i+MPG,ids.length)}</small></div><div class="mn-g">${ids.slice(i,i+MPG).map(id=>mnCard(MU.get(id))).join('')}</div></div>`;return h};
+const MPG=24,mnPages=ids=>{let h='';for(let i=0;i<ids.length;i+=MPG)h+=`<div class="mn-pg"><div class="mn-pgh">${i/MPG+1}페이지</div><div class="mn-g">${ids.slice(i,i+MPG).map(id=>mnCard(MU.get(id))).join('')}</div></div>`;return h};
 function mnDraw(){MS=MSO==='num'?MSN:MSO==='gd'?MSG:MSS;$('#list').classList.toggle('mn-big',MBG);mnBtns();$('#list').innerHTML=MS.map(s=>`<section class="mn-s" data-k="${s.key}" data-n="${esc(nz(s.name))}"><div class="mn-sh"><b>${esc(s.name)}</b><small></small><span class="mn-pb"><i></i></span>${s.key==="num"||s.key==="gd"?"":`<button type="button" data-all="${s.key}"></button>`}</div>${s.key==="gd"?mnPages(s.ids):`<div class="mn-g">${s.ids.map(id=>mnCard(MU.get(id))).join('')}</div>`}</section>`).join('');
   mnSum();mnFilter()}
 function mnFilter(){const q=nz($('#q').value);let vis=0;
@@ -84,7 +84,9 @@ $('#bkl').onclick=()=>{const t=$('#bki').value.trim(),m=/^NYK1\.?([0-9a-z.]*)$/i
   const etc=[...MU.keys()].filter(id=>!done.has(id));if(etc.length)MS.push({key:'etc',name:'기타 (계절·이벤트 등)',ids:srt(etc)});
   MSS=MS;MSN=[{key:'num',name:'울슈레·레전드 (번호순)',ids:[...MU.keys()].sort((a,b)=>a-b)}];
   // 도감순: 게임 도감 순서(data/guide_order.json). 목록에 없는 유닛(새 유닛 등)은 맨 뒤 번호순
-  const gi=((G&&G.ids)||[]).filter(id=>MU.has(id)),gs=new Set(gi);MSG=[{key:'gd',name:'울슈레·레전드 (도감순)',ids:[...gi,...[...MU.keys()].filter(id=>!gs.has(id)).sort((a,b)=>a-b)]}];
+  // 목록에 없는 울슈레(#53 에반젤리스트 등)는 맨 끝 레전드 묶음 바로 앞에 끼움
+  const gi=((G&&G.ids)||[]).filter(id=>MU.has(id)),gs=new Set(gi),ex=[...MU.keys()].filter(id=>!gs.has(id)).sort((a,b)=>a-b);let li=gi.length;while(li>0&&mnLR(MU.get(gi[li-1])))li--;
+  MSG=[{key:'gd',name:'울슈레·레전드 (도감순)',ids:[...gi.slice(0,li),...ex.filter(id=>!mnLR(MU.get(id))),...gi.slice(li),...ex.filter(id=>mnLR(MU.get(id)))]}];
   mnDraw()})();
 </script>
 </body></html>
