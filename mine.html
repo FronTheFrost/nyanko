@@ -162,7 +162,7 @@ let MCF='';const MCFS={};
 function mnGd(){const K=MGD.kr||{},ko=(K.kr_only||[]).map(Number),ka=K.kr_after||{},jo=new Set(K.jp_only||[]);let gi=[...(MGD.ids||[])],out=[];
   // 끼워 넣기는 전체 도감 순서(다른 등급 포함)에서 먼저 하고 나서 울슈레·레전드만 거름(#53의 기준 #52는 울슈레가 아님)
   if(MGV==='kr'){gi=gi.filter(id=>!jo.has(id));for(const id of ko){if(gi.includes(id)||ka[id]==null)continue;const p=gi.indexOf(+ka[id]);if(p>=0)gi.splice(p+1,0,id)}out=[...jo].filter(id=>MU.has(id))}
-  else out=ko.filter(id=>MU.has(id)&&!gi.includes(id));
+  else{const k=new Set(ko);gi=gi.filter(id=>!k.has(id));out=ko.filter(id=>MU.has(id))}
   gi=gi.filter(id=>MU.has(id));
   const gs=new Set([...gi,...out]),ex=[...MU.keys()].filter(id=>!gs.has(id)).sort((a,b)=>a-b);let li=gi.length;while(li>0&&mnLR(MU.get(gi[li-1])))li--;
   // 목록에 없는 새 유닛: 울슈레는 레전드 묶음 바로 앞, 레전드는 맨 뒤
