@@ -739,3 +739,13 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .mn-rk.rk11 .mn-rki>b{background:linear-gradient(100deg,#5e2c00 0%,#5e2c00 38%,#fff6b0 50%,#5e2c00 62%,#5e2c00 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 rgba(255,255,255,.7))}
 .mn-rk.rk11 .mn-rki>b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#5e2c00;filter:none;animation:mnNy 2.4s ease-in-out infinite;text-shadow:0 0 6px #fff,0 0 14px #fff6b0}
 @keyframes mnNy{50%{text-shadow:0 0 10px #fff,0 0 24px #ffd43b}}
+/* 내 캐릭 현황 배치 되돌림(2026-12-19, 사용자: 위 등급 카드 한 줄 + 아래 보유 3칸 배치가 더 좋음). 효과는 유지 */
+.mn-sum{grid-template-columns:1fr}
+.mn-rk{grid-column:1/-1}
+.mn-sts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mn-sts .mn-st{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:2px 6px;padding:8px 10px}
+.mn-sts .mn-st small{grid-column:1/-1;font-size:12px}
+.mn-sts .mn-st b{grid-column:1/-1;font-size:20px}.mn-sts .mn-st b i{font-size:13px}
+.mn-sts .mn-st .mn-pb{grid-column:1/-1;grid-row:3;height:6px}
+.mn-sts .mn-st em{grid-column:1/-1;grid-row:4;text-align:left;font-size:13px;min-width:0}
+@media(max-width:640px){.mn-sts{flex-direction:unset;gap:5px}.mn-sts .mn-st{padding:6px 8px}.mn-sts .mn-st small{font-size:10.5px}.mn-sts .mn-st b{font-size:16px}.mn-sts .mn-st em{font-size:11px}}
