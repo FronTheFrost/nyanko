@@ -670,3 +670,7 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 /* 내 캐릭 도감순: 24개씩 페이지 구분 */
 .mn-pg+.mn-pg{margin-top:12px}.mn-pg[hidden]{display:none!important}
 .mn-pgh{font-size:13px;font-weight:800;margin:0 0 6px;display:flex;align-items:baseline;gap:6px}.mn-pgh small{font-weight:600;color:var(--mu);font-size:12px}
+/* 내 캐릭 현황 4칸(전체·울슈레·레전드·내 도감 페이지), 휴대폰은 2×2 */
+.mn-sum{grid-template-columns:repeat(4,minmax(0,1fr))}
+.mn-stp b{color:var(--tx)}.mn-stp em{grid-column:1/-1;color:var(--mu);font-weight:600;font-size:12px}
+@media(max-width:520px){.mn-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
