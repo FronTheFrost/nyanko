@@ -4,7 +4,7 @@
 <main id="main"></main>
 <script src="common.js"></script>
 <script>
-const TABS=[['티어표','tier.html'],['육성','growth.html'],['범용덱','deck.html'],['기타순위표','ranking.html'],['도감','units.html']];
+const TABS=[['티어표','tier.html'],['육성','growth.html'],['범용덱','deck.html'],['기타순위표','ranking.html'],['도감','units.html'],['내 캐릭','mine.html']];
 const pad=id=>String(id).padStart(3,'0');
 const card=u=>{const k=lastK(u),f=u.forms[k];return`<a class="c" href="unit.html?id=${u.id}"><div class="top"><div class="pt">${u.id}<img src="img/u/${u.id}/${k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(f.name)}</div><div class="id">#${pad(u.id)}</div></div></div></a>`};
 // 업데이트 소식: data/updates.json 맨 앞 항목(가장 최근 버전)만 보여 줌
