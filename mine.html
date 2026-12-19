@@ -7,7 +7,7 @@
 <p class="mn-help">가진 울트라 슈퍼 레어·레전드 레어를 눌러서 체크하세요. 체크한 내용은 이 기기의 브라우저에 저장돼요.</p>
 <div class="mn-sum" id="sum"></div>
 <div class="mn-ctl"><div class="mn-seg" id="vw"><button type="button" data-v="all" class="on">전체</button><button type="button" data-v="own">보유</button><button type="button" data-v="no">미보유</button></div><button type="button" id="ck" class="mn-ckb">체크 모드</button></div>
-<div class="mn-ctl"><div class="mn-seg" id="so"><button type="button" data-s="num">번호순</button><button type="button" data-s="ser">시리즈별</button></div><div class="mn-seg" id="bg"><button type="button" data-b="1">아이콘만 크게</button><button type="button" data-b="0">이름 같이</button></div></div>
+<div class="mn-ctl"><div class="mn-seg" id="so"><button type="button" data-s="gd">도감순</button><button type="button" data-s="num">번호순</button><button type="button" data-s="ser">시리즈별</button></div><div class="mn-seg" id="bg"><button type="button" data-b="1">아이콘만 크게</button><button type="button" data-b="0">이름 같이</button></div></div>
 <div class="mn-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 <details class="mn-bk"><summary>백업·다른 기기로 옮기기</summary>
@@ -23,9 +23,9 @@ $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 내 캐릭: 울트라 슈퍼 레어·레전드 레어(정령 제외) 보유 체크. 저장은 localStorage nyk_own = [유닛번호...]
 // 묶음은 티어표(tiers.json) 시리즈 순서. 같은 유닛이 여러 시리즈에 있으면 처음 나온 시리즈에만, 티어표에 없는 유닛은 맨 끝 '기타'
 const MNR=['울트라 슈퍼 레어','레전드 레어'],MNK='nyk_own';
-let MU=new Map(),MS=[],MSS=[],MSN=[],OWN=new Set(),MV='all',MCK=true,MSO='num',MBG=true;
+let MU=new Map(),MS=[],MSS=[],MSN=[],MSG=[],OWN=new Set(),MV='all',MCK=true,MSO='gd',MBG=true;
 try{OWN=new Set((JSON.parse(localStorage.getItem(MNK)||'[]')||[]).map(Number).filter(Number.isFinite))}catch(e){}
-try{MCK=localStorage.getItem('nyk_ownck')!=='0';MSO=localStorage.getItem('nyk_ownso')==='ser'?'ser':'num';MBG=localStorage.getItem('nyk_ownbg')!=='0'}catch(e){}
+try{MCK=localStorage.getItem('nyk_ownck')!=='0';MSO=['ser','num'].includes(localStorage.getItem('nyk_ownso'))?localStorage.getItem('nyk_ownso'):'gd';MBG=localStorage.getItem('nyk_ownbg')!=='0'}catch(e){}
 const mnSave=()=>{try{localStorage.setItem(MNK,JSON.stringify([...OWN].filter(id=>MU.has(id)).sort((a,b)=>a-b)))}catch(e){}};
 const mnLR=u=>u.forms[lastK(u)].rarity==='레전드 레어';
 const mnCard=u=>`<a class="mn-c${OWN.has(u.id)?' on':''}" data-id="${u.id}" href="unit.html?id=${u.id}" title="${esc(u.forms[lastK(u)].name)}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(u.forms[lastK(u)].name)}</span><i class="mn-ck">✓</i>${trBdH(u,null)}</a>`;
@@ -36,7 +36,7 @@ function mnSum(){const all=[...MU.values()],lr=all.filter(mnLR),ub=all.filter(u=
   document.querySelectorAll('.mn-s').forEach(s=>{const ids=MS.find(x=>x.key===s.dataset.k).ids,n=ids.filter(id=>OWN.has(id)).length;
     s.querySelector('.mn-sh small').textContent=`${n}/${ids.length}`;s.querySelector('.mn-sh .mn-pb i').style.width=mnPct(n,ids.length)+'%';
     const ab=s.querySelector('[data-all]');if(ab)ab.textContent=n===ids.length?'전부 해제':'전부 체크'})}
-function mnDraw(){MS=MSO==='num'?MSN:MSS;$('#list').classList.toggle('mn-big',MBG);mnBtns();$('#list').innerHTML=MS.map(s=>`<section class="mn-s" data-k="${s.key}" data-n="${esc(nz(s.name))}"><div class="mn-sh"><b>${esc(s.name)}</b><small></small><span class="mn-pb"><i></i></span>${s.key==="num"?"":`<button type="button" data-all="${s.key}"></button>`}</div><div class="mn-g">${s.ids.map(id=>mnCard(MU.get(id))).join('')}</div></section>`).join('');
+function mnDraw(){MS=MSO==='num'?MSN:MSO==='gd'?MSG:MSS;$('#list').classList.toggle('mn-big',MBG);mnBtns();$('#list').innerHTML=MS.map(s=>`<section class="mn-s" data-k="${s.key}" data-n="${esc(nz(s.name))}"><div class="mn-sh"><b>${esc(s.name)}</b><small></small><span class="mn-pb"><i></i></span>${s.key==="num"||s.key==="gd"?"":`<button type="button" data-all="${s.key}"></button>`}</div><div class="mn-g">${s.ids.map(id=>mnCard(MU.get(id))).join('')}</div></section>`).join('');
   mnSum();mnFilter()}
 function mnFilter(){const q=nz($('#q').value);let vis=0;
   document.querySelectorAll('.mn-s').forEach(s=>{const sh=!q||nhas(s.dataset.n,q);let n=0;
@@ -66,7 +66,7 @@ $('#bkl').onclick=()=>{const t=$('#bki').value.trim(),m=/^NYK1\.?([0-9a-z.]*)$/i
   const ids=m[1].split('.').filter(Boolean).map(x=>parseInt(x,36)).filter(id=>MU.has(id));
   if(!confirm(`코드의 ${ids.length}개로 지금 체크(${OWN.size}개)를 바꿀까요?`))return;
   OWN=new Set(ids);mnSave();mnDraw();$('#bke').textContent=`불러왔어요 (${ids.length}개)`;$('#bki').value=''};
-(async()=>{const [U,T]=await Promise.all([load(),getTiers().catch(()=>null)]);if(!U){$('#cnt').textContent='데이터를 불러오지 못했어요.';return}
+(async()=>{const [U,T,G]=await Promise.all([load(),getTiers().catch(()=>null),fetch('data/guide_order.json').then(r=>r.json()).catch(()=>null)]);if(!U){$('#cnt').textContent='데이터를 불러오지 못했어요.';return}
   const SPI=new Set(U.flatMap(u=>Object.values(u.forms).flatMap(f=>f.abilities.filter(a=>a.spirit_unit_id!=null).map(a=>a.spirit_unit_id))));
   for(const u of U)if(MNR.includes(u.forms[lastK(u)].rarity)&&!SPI.has(u.id))MU.set(u.id,u);
   const done=new Set(),srt=ids=>ids.sort((a,b)=>mnLR(MU.get(a))-mnLR(MU.get(b))||a-b);
@@ -74,6 +74,8 @@ $('#bkl').onclick=()=>{const t=$('#bki').value.trim(),m=/^NYK1\.?([0-9a-z.]*)$/i
     if(ids.length)MS.push({key:s.key,name:s.name,ids:srt(ids)})}
   const etc=[...MU.keys()].filter(id=>!done.has(id));if(etc.length)MS.push({key:'etc',name:'기타 (계절·이벤트 등)',ids:srt(etc)});
   MSS=MS;MSN=[{key:'num',name:'울슈레·레전드 (번호순)',ids:[...MU.keys()].sort((a,b)=>a-b)}];
+  // 도감순: 게임 도감 순서(data/guide_order.json). 목록에 없는 유닛(새 유닛 등)은 맨 뒤 번호순
+  const gi=((G&&G.ids)||[]).filter(id=>MU.has(id)),gs=new Set(gi);MSG=[{key:'gd',name:'울슈레·레전드 (도감순)',ids:[...gi,...[...MU.keys()].filter(id=>!gs.has(id)).sort((a,b)=>a-b)]}];
   mnDraw()})();
 </script>
 </body></html>
