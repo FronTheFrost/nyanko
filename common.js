@@ -193,7 +193,7 @@ function tIco(t){const id=t.abilityId,k=TKEY2[id]||TK[id]||'t'+id;return ICONID[
 // 추천 우선 본능 한 줄: 순서 번호 + 유닛 카드 + 고른 본능(고른 순서대로) — guides.json 섹션 type:'talent', groups:[{ids:[유닛],tal:[tkey...]}]
 function gdTal(UM,g,n){const x=g.ids[0],u=UM.get(gid(x));if(!u)return'';const M=new Map((u.talents||[]).map(t=>[tkey(t),t]));
   const ch=(g.tal||[]).map(k=>M.get(k)).filter(Boolean).map((t,j)=>{const [a,b]=tIco(t);return`<span class="gd-tk${t.kind==='ultra'?' u':''}"><b>${j+1}</b><img src="${a}" data-f="${b}" alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()">${esc(t.label)}${t.kind==='ultra'?'<em>초본능</em>':''}</span>`}).join('');
-  return`<div class="gd-tr"><i class="gd-tn">${n}</i>${gdCard(UM,x)}<div class="gd-tt">${ch||'<span class="gd-e">본능 준비 중</span>'}</div></div>`}
+  return`<div class="gd-trw"><i class="gd-tn">${n}</i>${gdCard(UM,x)}<div class="gd-tt">${ch||'<span class="gd-e">본능 준비 중</span>'}</div></div>`}
 function gdRender(P,UM,CM){return`${P.sections.map(s=>`<section class="gd-s"><h2>${esc(s.title)}</h2>${s.desc?`<p class="gd-d">${esc(s.desc)}</p>`:''}${
   s.type==='rank'?`<div class="gd-cs">${(s.groups[0]?.ids||[]).map((id,i)=>gdCard(UM,id,i+1)).join('')}</div>`
   :s.type==='talent'?`<div class="gd-tl">${s.groups.filter(g=>g.ids&&g.ids.length).map((g,i)=>gdTal(UM,g,i+1)).join('')||'<span class="gd-e">준비 중이에요.</span>'}</div>`
