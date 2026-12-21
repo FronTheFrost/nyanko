@@ -19,7 +19,7 @@
 {"key":"pixies","name":"대정령 엘리멘탈 픽시즈","banner":"img/banner/pixies.jpeg?v=mxd4gdp1","tiers":{"SSS":[],"SS":[],"S":[],"A":[401,631],"B":[359,360,569,478],"C":[361,655,719],"D":[817]},"pool":[]},
 {"key":"sweet","name":"발차기공주 돌격대","banner":"img/banner/sweet.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[337],"D":[66,161,485,530]},"pool":[]},
 {"key":"million","name":"밀리언 아서","banner":"img/banner/million.jpeg?v=97ff171b","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[89],"collab":true},
-{"key":"dpoker","name":"드래곤 포커","banner":"img/banner/dpoker.jpeg?v=97ff171b","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[90],"collab":true},
+{"key":"dpoker","name":"드래곤 포커","banner":"img/banner/dpoker.jpeg?v=97ff171b","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[90]},"pool":[],"collab":true},
 {"key":"merc","name":"메르크 스토리아","banner":"img/banner/merc.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[187,345,506],"B":[119],"C":[185,188,768],"D":[186,346]},"pool":[]},
 {"key":"mambo","name":"살아남아라! 개복치","banner":"img/banner/mambo.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[174]},"pool":[]},
 {"key":"shoumetsu","name":"소멸도시","banner":"img/banner/shoumetsu.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[180,270,341],"D":[482]},"pool":[]},
