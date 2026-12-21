@@ -84,7 +84,7 @@ const BDC={lr:['#ff5fa2','#ffb347'],new:['#22b8cf','#51cf66'],temp:['#868e96','#
 const ldImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.textContent;btn.disabled=true;btn.textContent='만드는 중…';
  try{await document.fonts?.ready;
-  const W=880,P=16,LW=54,CW=82,CH=92,per=Math.floor((W-P*2-LW-8)/CW),F='Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const W=880,P=16,LW=54,CW=82,CH=66,per=Math.floor((W-P*2-LW-8)/CW),F='Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const rows=T.tiers.map(t=>({t,ids:trSort(s.tiers[t]||[])})).filter(r=>r.ids.length);
   const ban=s.banner?await ldImg(s.banner):null,bh=ban?Math.round(ban.height*W/ban.width):0,TH=56;
   const rh=r=>Math.max(1,Math.ceil(r.ids.length/per))*CH+8,H=bh+TH+rows.reduce((a,r)=>a+rh(r)+6,0)+P+30;
@@ -104,7 +104,6 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
    g.fillStyle='#fff';g.font=`900 ${r.t.length>2?17:20}px ${F}`;g.textAlign='center';g.fillText(r.t,P+LW/2,y+h/2);
    r.ids.forEach((id,i)=>{const u=UM.get(id),x=P+LW+8+(i%per)*CW,yy=y+6+Math.floor(i/per)*CH,im=imgs.get(id);
     if(im)g.drawImage(im,x+1,yy+2,78,59);
-    const f=u?.forms[lastK(u)];g.fillStyle='#1d1d1b';g.font=`600 11px ${F}`;g.fillText(cut(f?.name||'#'+id,CW-4),x+CW/2,yy+72);
     if(u){let by=yy;for(const[k,nm]of trBd(u,T.tags)){g.font=`800 10px ${F}`;const bw=g.measureText(nm).width+10;{const gr=g.createLinearGradient(x+CW-bw-2,0,x+CW-2,0);gr.addColorStop(0,BDC[k][0]);gr.addColorStop(1,BDC[k][1]);g.fillStyle=gr}g.beginPath();g.roundRect?g.roundRect(x+CW-bw-2,by,bw,15,7):g.rect(x+CW-bw-2,by,bw,15);g.fill();g.fillStyle='#fff';g.fillText(nm,x+CW-bw/2-2,by+8);by+=16}}});
    g.textAlign='left';y+=h+6}
   g.fillStyle='#8a8170';g.font=`600 12px ${F}`;g.textAlign='right';g.fillText('냥코연구소 · fronthefrost.github.io/nyanko',W-P,H-16);
