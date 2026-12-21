@@ -1,18 +1,22 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221i"></head><body>
+<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221j"></head><body>
 <div id="hd"></div>
 <main class="wide">
+<div class="rk-tabs"><span class="seg" id="bd"><button type="button" data-bd="all" class="on">종합</button><button type="button" data-bd="late">후반용</button></span></div>
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
 <p class="tr-help"><span><b class="tr-k b-new">New</b> 새로 추가</span><span><b class="tr-k b-temp">Temp</b> 임시 평가</span><span><b class="tr-k b-lr">Legend</b> 레전드 레어</span><span><b class="tr-k b-e3">3rd</b> <b class="tr-k b-e4">4th</b> 진화 추가</span><span><b class="tr-k b-tal">Talent</b> 본능 추가</span></p>
 <div id="trlog"></div>
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 </main>
-<script src="common.js?v=20261221i"></script>
+<script src="common.js?v=20261221j"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let T,UM=new Map(),OPEN=new Set(),SMAP=new Map(),AGS='all';
+// 티어표 종류(2026-12-21 사용자: 종합 + 후반용). BD='all' 종합(시리즈별·모아 보기), 'late' 후반용(전체 하나, tiers.json late). 업데이트 내역도 종류별로(후반용 기록은 k:'late')
+let BD='all';
+const trLate=()=>{const L=T.late||{},tiers={};T.tiers.forEach(t=>tiers[t]=[...(L.tiers?.[t]||[])]);return{key:'late',name:'후반용 티어표',tiers,pick:1}};
 // 묶어 보기(내가 고른 시리즈만 모아서 한 티어표, MYS=시리즈 키) · 선택해 보기(내가 고른 캐릭만 티어별로, MYP=유닛 번호). 브라우저에 기억, 주소 #mine=키,키 / #pick=36진수.36진수 로 공유
 let MYS=[],MYP=[];
 // 내 캐릭(2026-12-21): mine.html에 체크한 보유 캐릭(nyk_own, 저장칸 2~5는 nyk_own_N)만 각자 가장 높은 티어에. 저장칸은 여기서만 바꿔 보고 mine.html의 지금 칸은 안 건드림
@@ -38,7 +42,11 @@ const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
 function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
   return`<details class="tr-s${s.agg||s.key==='mine'?' tr-agg':''}" id="s-${s.key}" data-k="${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}${(s.agg||s.key==='mine')&&s.key!==AGS?' hidden':''}><summary>${s.agg?(()=>{const t0=T.tiers.find(t=>(s.tiers[t]||[]).length);if(!t0)return'';const L=trSort(s.tiers[t0]),k=6;return`<div class="tr-pv">${trT(t0)}<div class="tr-pa">${L.slice(0,k).map(id=>UM.get(id)?`<span>${uimg(UM.get(id))}</span>`:'').join('')}${L.length>k?`<span class="mo">+${L.length-k}</span>`:''}</div></div>`})():s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg&&!s.pick?`시리즈 ${s.agg}개 · `:''}${n}종${s.pick&&!n?' · 위에서 캐릭을 골라 주세요':''}${s.key==='mine'&&!s.agg?' · 위에서 시리즈를 골라 주세요':''}</small></div></summary>
 <div class="tr-b"><div class="tr-sv"><button type="button" data-png="${s.key}">🖼 이미지로 저장</button></div>${T.tiers.filter(t=>!s.pick||(s.tiers[t]||[]).length).map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
-function draw(){const S=T.series,reg=S.filter(s=>trKind(s)==='reg'),sea=S.filter(s=>trKind(s)==='season'),col=S.filter(s=>trKind(s)==='collab');
+function draw(){document.querySelectorAll('#bd button').forEach(b=>b.classList.toggle('on',b.dataset.bd===BD));
+  if(BD==='late'){const s=trLate(),n=T.tiers.reduce((a,t)=>a+s.tiers[t].length,0);SMAP=new Map([['late',s]]);OPEN.add('late');
+    $('#list').innerHTML=n?secH(s):'<p class="tr-pkh" style="padding:18px 4px">후반용 티어표는 아직 준비 중이에요.</p>';$('#q').placeholder='유닛 이름으로 찾기';return}
+  $('#q').placeholder='유닛·시리즈 이름으로 찾기';
+  const S=T.series,reg=S.filter(s=>trKind(s)==='reg'),sea=S.filter(s=>trKind(s)==='season'),col=S.filter(s=>trKind(s)==='collab');
   const A=[trAgg('all','전체 티어표',S),trAgg('regular','정규 전체 티어표',reg),trAgg('season','계절 전체 티어표',sea),trAgg('collab','콜라보 전체 티어표',col),trMine(),trPick(),trOwn()];
   SMAP=new Map([...A,...S].map(x=>[x.key,x]));
   $('#list').innerHTML=S.length?`<section class="tr-ag"><div class="tr-agt"><h2>모아 보기</h2><div class="tr-seg">${[['all','전체'],['regular','정규'],['season','계절'],['collab','콜라보'],['mine','묶어 보기'],['pick','선택해 보기'],['own','내 캐릭']].map(([k,l])=>`<button type="button" data-ag="${k}"${k===AGS?' class="on"':''}>${l}</button>`).join('')}</div></div><div id="trpk"></div>${A.map(secH).join('')}</section><h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
@@ -70,10 +78,10 @@ function filter(){const q=nz($('#q').value);
   document.querySelectorAll('.tr-aggh,.tr-ag').forEach(h=>h.hidden=!!q);pkDraw()}
 // ---------- 업데이트 내역: 날짜별 유닛 카드, 누르면 그 시리즈 티어표로 ----------
 let LGN=2;
-function trLog(){const L=T.log||[];if(!L.length){$('#trlog').innerHTML='';return}const D=[...new Set(L.map(x=>x.d))];
-  const item=x=>{const u=x.id!=null&&UM.get(x.id);if(!u)return x.m!=null?`<div class="tr-ui m">${trChg(x)}</div>`:'';const sk=x.s||(T.series.find(s=>T.tiers.some(t=>(s.tiers[t]||[]).includes(x.id)))||{}).key||'';
+function trLog(){const L=(T.log||[]).filter(x=>BD==='late'?x.k==='late':x.k!=='late');if(!L.length){$('#trlog').innerHTML='';return}const D=[...new Set(L.map(x=>x.d))];
+  const item=x=>{const u=x.id!=null&&UM.get(x.id);if(!u)return x.m!=null?`<div class="tr-ui m">${trChg(x)}</div>`:'';const sk=x.k==='late'?'late':x.s||(T.series.find(s=>T.tiers.some(t=>(s.tiers[t]||[]).includes(x.id)))||{}).key||'';
     return`<a class="tr-ui" href="#s-${sk}" data-u="${x.id}" data-s="${sk}">${uimg(u)}<b>${esc(u.forms[lastK(u)].name)}</b>${trChg(x)}</a>`};
-  $('#trlog').innerHTML=`<section class="tr-up"><h2>업데이트 내역</h2>${D.slice(0,LGN).map(d=>`<div class="tr-ud">${esc(d.replace(/-/g,'.'))}</div><div class="tr-ul">${L.filter(x=>x.d===d).map((x,i)=>[x,i]).sort((p,q)=>(p[0].id!=null&&p[0].a==null?0:1)-(q[0].id!=null&&q[0].a==null?0:1)||p[1]-q[1]).map(p=>item(p[0])).join('')}</div>`).join('')}${D.length>LGN?`<button type="button" class="tr-more" id="lgm">이전 내역 더 보기</button>`:''}</section>`;
+  $('#trlog').innerHTML=`<section class="tr-up"><h2>${BD==='late'?'후반용 ':''}업데이트 내역</h2>${D.slice(0,LGN).map(d=>`<div class="tr-ud">${esc(d.replace(/-/g,'.'))}</div><div class="tr-ul">${L.filter(x=>x.d===d).map((x,i)=>[x,i]).sort((p,q)=>(p[0].id!=null&&p[0].a==null?0:1)-(q[0].id!=null&&q[0].a==null?0:1)||p[1]-q[1]).map(p=>item(p[0])).join('')}</div>`).join('')}${D.length>LGN?`<button type="button" class="tr-more" id="lgm">이전 내역 더 보기</button>`:''}</section>`;
   $('#lgm')&&($('#lgm').onclick=()=>{LGN+=5;trLog()})}
 function goUnit(id,sk){const d=$('#s-'+sk);if(!d)return;$('#q').value='';filter();d.open=true;OPEN.add(sk);
   const c=d.querySelector(`.tr-c[data-id="${id}"]`)||d;c.scrollIntoView({behavior:'smooth',block:'center'});if(c!==d){c.classList.remove('flash');void c.offsetWidth;c.classList.add('flash')}}
@@ -112,13 +120,14 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
  }catch(e){alert('이미지를 만들지 못했어요: '+e.message)}finally{btn.disabled=false;btn.textContent=t0}}
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
-  trLog();
-  const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));if(['all','regular','season','collab','mine','pick','own'].includes(h.replace(/^s-/,'')))AGS=h.replace(/^s-/,'');{const m=h.match(/^(mine|pick)=(.+)$/);if(m){AGS=m[1];OPEN.add(m[1]);if(m[1]==='mine')MYS=decodeURIComponent(m[2]).split(',').filter(Boolean);else MYP=m[2].split('.').map(x=>parseInt(x,36)).filter(Number.isFinite);trSave()}}
+  const h0=location.hash.slice(1);if(h0==='late'||h0==='s-late')BD='late';const h=BD==='late'?'':h0;
+  trLog();if(h)OPEN.add(h.replace(/^s-/,''));if(['all','regular','season','collab','mine','pick','own'].includes(h.replace(/^s-/,'')))AGS=h.replace(/^s-/,'');{const m=h.match(/^(mine|pick)=(.+)$/);if(m){AGS=m[1];OPEN.add(m[1]);if(m[1]==='mine')MYS=decodeURIComponent(m[2]).split(',').filter(Boolean);else MYP=m[2].split('.').map(x=>parseInt(x,36)).filter(Number.isFinite);trSave()}}
   draw();{const m=h.match(/^u=(\d+)(?:\.(.+))?$/);if(m){const id=+m[1];let sk=m[2]&&decodeURIComponent(m[2]);
     // 유닛 상세의 '티어표' 버튼에서 옴: 그 시리즈(없으면 가장 높은 티어의 시리즈)를 펼치고 캐릭으로 스크롤·반짝임
     if(!sk||!T.series.some(s=>s.key===sk)){let b=99;for(const s of T.series)T.tiers.forEach((t,ti)=>{if((s.tiers[t]||[]).includes(id)&&ti<b){b=ti;sk=s.key}})}
     if(sk)setTimeout(()=>goUnit(id,sk),50)}else if(h)document.getElementById('s-'+h.replace(/^s-/,'').replace(/=.*/,''))?.scrollIntoView()}
   $('#q').oninput=filter;
+  $('#bd').onclick=e=>{const b=e.target.closest('[data-bd]');if(!b||b.dataset.bd===BD)return;BD=b.dataset.bd;LGN=2;$('#q').value='';trLog();draw();filter();$('#all').textContent='모두 펼치기';history.replaceState(null,'',BD==='late'?'#late':location.pathname+location.search)};
   $('#trlog').addEventListener('click',e=>{const a=e.target.closest('.tr-ui[data-u]');if(!a)return;e.preventDefault();goUnit(+a.dataset.u,a.dataset.s)});
   const ownRf=()=>{if(AGS==='own'&&T){pkDraw();pkRe('own')}};addEventListener('storage',e=>{if(/^nyk_own|^nyk_slotn/.test(e.key||''))ownRf()});addEventListener('pageshow',e=>{if(e.persisted)ownRf()});
   $('#list').addEventListener('click',e=>{const g=e.target.closest('[data-ag]');if(g){agSel(g.dataset.ag);return}
