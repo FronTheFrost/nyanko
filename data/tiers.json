@@ -98,5 +98,5 @@
 {"key":"sunshine","name":"섬머 걸즈","banner":"img/banner/sunshine.jpeg?v=97f80d03","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[274,275,563,714,759],"D":[354,438,494,564,614,666,820,872]},"pool":[]},
 {"key":"halloween","name":"할로윈 뽑기","banner":"img/banner/halloween.jpeg?v=97f80d03","tiers":{"SSS":[],"SS":[],"S":[],"A":[683],"B":[570],"C":[302],"D":[229,230,772]},"pool":[]},
 {"key":"xmas","name":"크리스마스 걸즈","banner":"img/banner/xmas.jpeg?v=97f80d03","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[241,310,526,584],"D":[777,242,243,687]},"pool":[]},
-{"key":"etc","name":"기타","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[53,836]},"pool":[]}
+{"key":"etc","name":"기타","banner":"img/banner/etc.jpeg?v=980cdc75","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[53,836]},"pool":[]}
 ]}
