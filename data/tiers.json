@@ -25,7 +25,7 @@
 {"key":"metal","name":"메탈슬러그","banner":"img/banner/metal.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[222,225],"D":[223,224,727]},"pool":[]},
 {"key":"yuru","name":"유루드라실","banner":"img/banner/yuru.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[236],"D":[]},"pool":[]},
 {"key":"madoka","name":"마도카 콜라보","banner":"img/banner/madoka.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[288,291],"B":[],"C":[289,440,778],"D":[290,292]},"pool":[]},
-{"key":"crash","name":"크래시 피버","banner":"img/banner/crash.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[326],"D":[]},"pool":[]},
+{"key":"crash","name":"크래시 피버","banner":"img/banner/crash.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[326]},"pool":[]},
 {"key":"gude","name":"구데타마","banner":"img/banner/gude.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[430],"C":[],"D":[350]},"pool":[]},
 {"key":"fate","name":"Fate 콜라보","banner":"img/banner/fate.jpeg","tiers":{"SSS":[],"SS":[362],"S":[],"A":[456,865],"B":[367],"C":[864],"D":[363,364,365,366,368]},"pool":[]},
 {"key":"powerpro","name":"파워프로 콜라보","banner":"img/banner/powerpro.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[394],"D":[393,395]},"pool":[]},
