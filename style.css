@@ -826,3 +826,24 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .ims-r{display:flex;gap:8px;justify-content:flex-end}
 .mn-mdh2{margin:6px 0 0;font-size:12.5px;color:var(--mu);text-align:center}
 #gv[hidden]{display:none!important}
+/* 티어표 묶어 보기·선택해 보기(tier.html #trpk) */
+.tr-seg{flex-wrap:wrap;justify-content:flex-end}
+#trpk{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px}
+#trpk[hidden]{display:none!important}
+.tr-pkh{margin:0 0 8px;font-size:13px;color:var(--mu)}
+.tr-pks{display:flex;flex-wrap:wrap;gap:6px}
+.tr-pkb{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer}
+.tr-pkb.on{background:var(--ac);border-color:#1d1d1b;color:#1d1d1b}
+#pkq{width:100%;box-sizing:border-box;font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);margin-bottom:8px}
+.tr-pkp{margin-bottom:8px}.tr-pkp b{font-size:13px;display:block;margin-bottom:4px}
+.tr-pkp>div,.tr-pkg{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.tr-pkg{max-height:340px;overflow:auto;padding:2px}
+.tr-pku{font:inherit;padding:3px;border:2px solid transparent;border-radius:10px;background:var(--well);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--tx)}
+.tr-pku .pt{width:100%;height:auto;aspect-ratio:104/79}
+.tr-pku span{font-size:10px;line-height:1.2;max-height:2.4em;overflow:hidden;text-align:center;word-break:keep-all}
+.tr-pku.on{border-color:#1d1d1b;background:var(--ac)}.tr-pku.on span{color:#1d1d1b}
+.tr-pkm{grid-column:1/-1;font-size:12px;color:var(--mu);text-align:center;margin:6px 0}
+.tr-pkt{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.tr-pkt button{font:inherit;font-size:12.5px;font-weight:700;padding:5px 12px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);color:var(--tx);cursor:pointer}
+#pkm{font-size:12px;color:var(--mu)}
+@media(max-width:600px){.tr-agt{flex-direction:column;align-items:stretch}.tr-agt .tr-seg{display:flex;flex-wrap:nowrap}.tr-agt .tr-seg button{flex:1 1 0;padding:6px 2px;font-size:12px;white-space:nowrap}}

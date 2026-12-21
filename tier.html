@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261220c"></head><body>
+<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221a"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
@@ -9,10 +9,13 @@
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 </main>
-<script src="common.js?v=20261220c"></script>
+<script src="common.js?v=20261221a"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let T,UM=new Map(),OPEN=new Set(),SMAP=new Map(),AGS='all';
+// 묶어 보기(내가 고른 시리즈만 모아서 한 티어표, MYS=시리즈 키) · 선택해 보기(내가 고른 캐릭만 티어별로, MYP=유닛 번호). 브라우저에 기억, 주소 #mine=키,키 / #pick=36진수.36진수 로 공유
+let MYS=[],MYP=[];try{MYS=JSON.parse(localStorage.getItem('nyk_trmys')||'[]');MYP=JSON.parse(localStorage.getItem('nyk_trmyp')||'[]').map(Number)}catch(e){}
+const trSave=()=>{try{localStorage.setItem('nyk_trmys',JSON.stringify(MYS));localStorage.setItem('nyk_trmyp',JSON.stringify(MYP))}catch(e){}};
 // 콜라보 시리즈: tiers.json 시리즈에 collab:true/false가 있으면 그걸 따르고, 없으면 아래 목록 또는 이름에 '콜라보'가 있으면 콜라보
 const COLLAB_KEYS=new Set(['sweet','merc','mambo','shoumetsu','metal','yuru','madoka','crash','gude','fate','powerpro','evan','bikkuri','strfig','miku','ranma','kunio','tower','kenshin','baki','sonic','dslayer']);
 const trIsCol=s=>s.collab!=null?!!s.collab:COLLAB_KEYS.has(s.key)||/콜라보/.test(s.name);
@@ -24,18 +27,32 @@ function trAgg(key,name,list){const best=new Map();for(const s of list)T.tiers.f
 const card=id=>{const u=UM.get(id);if(!u)return'';const f=u.forms[lastK(u)];
   return`<a class="tr-c" data-id="${id}" href="unit.html?id=${id}" data-n="${esc(nz(Object.values(u.forms).map(x=>x.name).join('|')))}">${uimg(u)}<span>${esc(f.name)}</span>${trBdH(u,T.tags)}</a>`};
 function secH(s){const n=T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0);
-  return`<details class="tr-s${s.agg?' tr-agg':''}" id="s-${s.key}" data-k="${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}${s.agg&&s.key!==AGS?' hidden':''}><summary>${s.agg?(()=>{const t0=T.tiers.find(t=>(s.tiers[t]||[]).length);if(!t0)return'';const L=trSort(s.tiers[t0]),k=6;return`<div class="tr-pv">${trT(t0)}<div class="tr-pa">${L.slice(0,k).map(id=>UM.get(id)?`<span>${uimg(UM.get(id))}</span>`:'').join('')}${L.length>k?`<span class="mo">+${L.length-k}</span>`:''}</div></div>`})():s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg?`시리즈 ${s.agg}개 · `:''}${n}종</small></div></summary>
-<div class="tr-b"><div class="tr-sv"><button type="button" data-png="${s.key}">🖼 이미지로 저장</button></div>${T.tiers.map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
+  return`<details class="tr-s${s.agg?' tr-agg':''}" id="s-${s.key}" data-k="${s.key}" data-n="${esc(nz(s.name))}"${OPEN.has(s.key)?' open':''}${s.agg&&s.key!==AGS?' hidden':''}><summary>${s.agg?(()=>{const t0=T.tiers.find(t=>(s.tiers[t]||[]).length);if(!t0)return'';const L=trSort(s.tiers[t0]),k=6;return`<div class="tr-pv">${trT(t0)}<div class="tr-pa">${L.slice(0,k).map(id=>UM.get(id)?`<span>${uimg(UM.get(id))}</span>`:'').join('')}${L.length>k?`<span class="mo">+${L.length-k}</span>`:''}</div></div>`})():s.banner?`<img src="${s.banner}" alt="${esc(s.name)}" loading="lazy">`:''}<div class="tr-sn"><b>${esc(s.name)}</b><small>${s.agg&&!s.pick?`시리즈 ${s.agg}개 · `:''}${n}종${s.pick&&!n?' · 위에서 캐릭을 골라 주세요':''}${s.key==='mine'&&!s.agg?' · 위에서 시리즈를 골라 주세요':''}</small></div></summary>
+<div class="tr-b"><div class="tr-sv"><button type="button" data-png="${s.key}">🖼 이미지로 저장</button></div>${T.tiers.filter(t=>!s.pick||(s.tiers[t]||[]).length).map(t=>`<div class="tr-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs">${trSort(s.tiers[t]||[]).map(card).join('')}</div></div>`).join('')}</div></details>`}
 function draw(){const S=T.series,reg=S.filter(s=>!trIsCol(s)),col=S.filter(trIsCol);
-  const A=[trAgg('all','전체 티어표 (정규 + 콜라보)',S),trAgg('regular','정규 전체 티어표',reg),trAgg('collab','콜라보 전체 티어표',col)];
+  const A=[trAgg('all','전체 티어표 (정규 + 콜라보)',S),trAgg('regular','정규 전체 티어표',reg),trAgg('collab','콜라보 전체 티어표',col),trMine(),trPick()];
   SMAP=new Map([...A,...S].map(x=>[x.key,x]));
-  $('#list').innerHTML=S.length?`<section class="tr-ag"><div class="tr-agt"><h2>모아 보기</h2><div class="tr-seg">${[['all','전체'],['regular','정규'],['collab','콜라보']].map(([k,l])=>`<button type="button" data-ag="${k}"${k===AGS?' class="on"':''}>${l}</button>`).join('')}</div></div>${A.map(secH).join('')}</section><h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
-function agSel(k){const o=document.querySelector('.tr-agg:not([hidden])')?.open;AGS=k;document.querySelectorAll('.tr-seg button').forEach(b=>b.classList.toggle('on',b.dataset.ag===k));document.querySelectorAll('.tr-agg').forEach(d=>{d.hidden=d.dataset.k!==k;if(d.dataset.k===k&&o)d.open=true});if(o)history.replaceState(null,'','#'+k)}
+  $('#list').innerHTML=S.length?`<section class="tr-ag"><div class="tr-agt"><h2>모아 보기</h2><div class="tr-seg">${[['all','전체'],['regular','정규'],['collab','콜라보'],['mine','묶어 보기'],['pick','선택해 보기']].map(([k,l])=>`<button type="button" data-ag="${k}"${k===AGS?' class="on"':''}>${l}</button>`).join('')}</div></div><div id="trpk"></div>${A.map(secH).join('')}</section><h2 class="tr-aggh">시리즈별</h2>${S.map(secH).join('')}`:'<p>아직 등록된 시리즈가 없어요.</p>';filter()}
+function agSel(k){const o=document.querySelector('.tr-agg:not([hidden])')?.open;AGS=k;pkDraw();document.querySelectorAll('.tr-seg button').forEach(b=>b.classList.toggle('on',b.dataset.ag===k));document.querySelectorAll('.tr-agg').forEach(d=>{d.hidden=d.dataset.k!==k;if(d.dataset.k===k&&o)d.open=true});if(o||k==='mine'||k==='pick')history.replaceState(null,'','#'+trHash(k))}
+const trMine=()=>{const L=T.series.filter(s=>MYS.includes(s.key));const a=trAgg('mine',L.length?`묶어 보기 (${L.map(s=>s.name).slice(0,3).join(', ')}${L.length>3?` 외 ${L.length-3}개`:''})`:'묶어 보기',L);return a};
+// 선택해 보기: 고른 캐릭의 티어는 모든 시리즈 중 가장 높은 티어(모아 보기와 같은 규칙)
+function trPick(){const b=trAgg('pick','선택해 보기',T.series),P=new Set(MYP),tiers={};T.tiers.forEach(t=>tiers[t]=(b.tiers[t]||[]).filter(id=>P.has(id)));return{key:'pick',name:'선택해 보기',tiers,agg:1,pick:1}}
+const trHash=k=>k==='mine'&&MYS.length?'mine='+MYS.join(','):k==='pick'&&MYP.length?'pick='+MYP.map(i=>i.toString(36)).join('.'):k;
+// 고른 묶음 카드만 다시 그림(펼침 상태 유지)
+function pkRe(k){const s=k==='mine'?trMine():trPick();SMAP.set(k,s);const d=$('#s-'+k);if(!d)return;const o=d.open;d.outerHTML=secH(s);const n=$('#s-'+k);n.open=o||T.tiers.some(t=>s.tiers[t].length);if(n.open)OPEN.add(k);history.replaceState(null,'','#'+trHash(k))}
+let PKQ='';
+function pkDraw(){const box=$('#trpk');if(!box)return;if(AGS!=='mine'&&AGS!=='pick'){box.innerHTML='';box.hidden=true;return}box.hidden=false;
+  const tool=`<div class="tr-pkt"><button type="button" data-pkc>전체 해제</button><button type="button" data-pkl>🔗 링크 복사</button><span id="pkm"></span></div>`;
+  if(AGS==='mine'){box.innerHTML=`<p class="tr-pkh">보고 싶은 시리즈를 눌러 고르세요. 고른 시리즈만 한 티어표로 묶어서 보여 줘요(같은 캐릭은 높은 티어 하나).</p><div class="tr-pks">${T.series.map(s=>`<button type="button" class="tr-pkb${MYS.includes(s.key)?' on':''}" data-pks="${s.key}">${esc(s.name)}</button>`).join('')}</div>${tool}`;return}
+  const all=[...new Set(T.series.flatMap(s=>T.tiers.flatMap(t=>s.tiers[t]||[])))].filter(id=>UM.has(id)),q=nz(PKQ),cand=trSort(all.filter(id=>!q||nhas(nz(Object.values(UM.get(id).forms).map(x=>x.name).join('|')),q)));
+  const ic=(id,on)=>`<button type="button" class="tr-pku${on?' on':''}" data-pku="${id}" title="${esc(UM.get(id).forms[lastK(UM.get(id))].name)}">${uimg(UM.get(id))}<span>${esc(UM.get(id).forms[lastK(UM.get(id))].name)}</span></button>`;
+  box.innerHTML=`<p class="tr-pkh">캐릭을 눌러 고르면 고른 캐릭만 티어별로 묶어서 보여 줘요. 이름·초성으로 찾을 수 있어요.</p><input id="pkq" type="search" placeholder="캐릭 이름으로 찾기" autocomplete="off" value="${esc(PKQ)}">${MYP.length?`<div class="tr-pkp"><b>고른 캐릭 ${MYP.length}</b><div>${MYP.filter(id=>UM.has(id)).map(id=>ic(id,1)).join('')}</div></div>`:''}<div class="tr-pkg">${cand.slice(0,q?120:60).map(id=>ic(id,MYP.includes(id))).join('')}${!q&&cand.length>60?`<p class="tr-pkm">이름으로 찾으면 나머지 ${cand.length-60}종도 볼 수 있어요</p>`:''}${q&&!cand.length?'<p class="tr-pkm">찾는 캐릭이 티어표에 없어요</p>':''}</div>${tool}`;
+  const qi=$('#pkq');qi.oninput=()=>{PKQ=qi.value;const p=qi.selectionStart;pkDraw();const n=$('#pkq');n.focus();n.setSelectionRange(p,p)}}
 function filter(){const q=nz($('#q').value);
   document.querySelectorAll('.tr-s').forEach(d=>{if(d.classList.contains('tr-agg')){d.hidden=d.dataset.k!==AGS;return}let hit=!q||nhas(d.dataset.n,q);
     d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&nhas(c.dataset.n,q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
     d.hidden=!hit;if(q&&hit&&!nhas(d.dataset.n,q))d.open=true});
-  document.querySelectorAll('.tr-aggh,.tr-ag').forEach(h=>h.hidden=!!q)}
+  document.querySelectorAll('.tr-aggh,.tr-ag').forEach(h=>h.hidden=!!q);pkDraw()}
 // ---------- 업데이트 내역: 날짜별 유닛 카드, 누르면 그 시리즈 티어표로 ----------
 let LGN=2;
 function trLog(){const L=T.log||[];if(!L.length){$('#trlog').innerHTML='';return}const D=[...new Set(L.map(x=>x.d))];
@@ -82,12 +99,16 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
 (async()=>{const [U,t]=await Promise.all([load(),getTiers()]);if(!U)return;T=t;U.forEach(u=>UM.set(u.id,u));
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
   trLog();
-  const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));if(['all','regular','collab'].includes(h.replace(/^s-/,'')))AGS=h.replace(/^s-/,'');
-  draw();if(h)$('#s-'+h.replace(/^s-/,''))?.scrollIntoView();
+  const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));if(['all','regular','collab','mine','pick'].includes(h.replace(/^s-/,'')))AGS=h.replace(/^s-/,'');{const m=h.match(/^(mine|pick)=(.+)$/);if(m){AGS=m[1];OPEN.add(m[1]);if(m[1]==='mine')MYS=decodeURIComponent(m[2]).split(',').filter(Boolean);else MYP=m[2].split('.').map(x=>parseInt(x,36)).filter(Number.isFinite);trSave()}}
+  draw();if(h)document.getElementById('s-'+h.replace(/^s-/,'').replace(/=.*/,''))?.scrollIntoView();
   $('#q').oninput=filter;
   $('#trlog').addEventListener('click',e=>{const a=e.target.closest('.tr-ui[data-u]');if(!a)return;e.preventDefault();goUnit(+a.dataset.u,a.dataset.s)});
-  $('#list').addEventListener('click',e=>{const g=e.target.closest('[data-ag]');if(g){agSel(g.dataset.ag);return}const b=e.target.closest('[data-png]');if(b){e.preventDefault();trPng(b.dataset.png,b)}});
+  $('#list').addEventListener('click',e=>{const g=e.target.closest('[data-ag]');if(g){agSel(g.dataset.ag);return}
+    const ps=e.target.closest('[data-pks]');if(ps){const k=ps.dataset.pks;MYS=MYS.includes(k)?MYS.filter(x=>x!==k):[...MYS,k];trSave();ps.classList.toggle('on');pkRe('mine');return}
+    const pu=e.target.closest('[data-pku]');if(pu){const id=+pu.dataset.pku;MYP=MYP.includes(id)?MYP.filter(x=>x!==id):[...MYP,id];trSave();pkDraw();pkRe('pick');return}
+    if(e.target.closest('[data-pkc]')){if(AGS==='mine')MYS=[];else MYP=[];trSave();pkDraw();pkRe(AGS);return}
+    if(e.target.closest('[data-pkl]')){const u=location.href.split('#')[0]+'#'+trHash(AGS);(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{$('#pkm').textContent='링크를 복사했어요'},()=>{prompt('이 링크를 복사하세요',u)});return}const b=e.target.closest('[data-png]');if(b){e.preventDefault();trPng(b.dataset.png,b)}});
   $('#all').onclick=()=>{const ds=[...document.querySelectorAll('.tr-s:not([hidden])')],o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);$('#all').textContent=o?'모두 접기':'모두 펼치기'};
-  $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+e.target.id.slice(2))},true)})()
+  $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+trHash(e.target.id.slice(2)))},true)})()
 .catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
 </script></body></html>
