@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221a"></head><body>
+<title>티어표 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221b"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표</h1><span id="upd"></span></div>
@@ -9,7 +9,7 @@
 <div class="tr-ctl"><input id="q" type="search" placeholder="유닛·시리즈 이름으로 찾기" autocomplete="off"><button id="all">모두 펼치기</button></div>
 <div id="list"><p id="cnt">불러오는 중…</p></div>
 </main>
-<script src="common.js?v=20261221a"></script>
+<script src="common.js?v=20261221b"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let T,UM=new Map(),OPEN=new Set(),SMAP=new Map(),AGS='all';
@@ -103,7 +103,10 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
   $('#upd').textContent=T.updated?`${T.updated} 업데이트`:'';
   trLog();
   const h=location.hash.slice(1);if(h)OPEN.add(h.replace(/^s-/,''));if(['all','regular','collab','mine','pick'].includes(h.replace(/^s-/,'')))AGS=h.replace(/^s-/,'');{const m=h.match(/^(mine|pick)=(.+)$/);if(m){AGS=m[1];OPEN.add(m[1]);if(m[1]==='mine')MYS=decodeURIComponent(m[2]).split(',').filter(Boolean);else MYP=m[2].split('.').map(x=>parseInt(x,36)).filter(Number.isFinite);trSave()}}
-  draw();if(h)document.getElementById('s-'+h.replace(/^s-/,'').replace(/=.*/,''))?.scrollIntoView();
+  draw();{const m=h.match(/^u=(\d+)(?:\.(.+))?$/);if(m){const id=+m[1];let sk=m[2]&&decodeURIComponent(m[2]);
+    // 유닛 상세의 '티어표' 버튼에서 옴: 그 시리즈(없으면 가장 높은 티어의 시리즈)를 펼치고 캐릭으로 스크롤·반짝임
+    if(!sk||!T.series.some(s=>s.key===sk)){let b=99;for(const s of T.series)T.tiers.forEach((t,ti)=>{if((s.tiers[t]||[]).includes(id)&&ti<b){b=ti;sk=s.key}})}
+    if(sk)setTimeout(()=>goUnit(id,sk),50)}else if(h)document.getElementById('s-'+h.replace(/^s-/,'').replace(/=.*/,''))?.scrollIntoView()}
   $('#q').oninput=filter;
   $('#trlog').addEventListener('click',e=>{const a=e.target.closest('.tr-ui[data-u]');if(!a)return;e.preventDefault();goUnit(+a.dataset.u,a.dataset.s)});
   $('#list').addEventListener('click',e=>{const g=e.target.closest('[data-ag]');if(g){agSel(g.dataset.ag);return}
