@@ -858,3 +858,5 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .tr-pkh a{color:var(--ac2);font-weight:800}
 .tr-pkgo{display:inline-block;padding:7px 14px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ac);color:#1d1d1b;font-weight:800;font-size:13px;text-decoration:none}
 @media(max-width:600px){.tr-agt .tr-seg{display:grid;grid-template-columns:repeat(3,1fr)}.tr-agt .tr-seg button{padding:6px 2px}}
+/* 모아 보기 버튼 7개(2026-12-21 계절 추가): 휴대폰은 위 4개(전체·정규·계절·콜라보) + 아래 3개 */
+@media(max-width:600px){.tr-agt .tr-seg{grid-template-columns:repeat(12,1fr)}.tr-agt .tr-seg button{grid-column:span 3}.tr-agt .tr-seg button:nth-child(n+5){grid-column:span 4}}
