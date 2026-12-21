@@ -1,4 +1,5 @@
 {"updated":"2026-12-21","tiers":["SSS","SS","S","A","B","C","D"],"tags":{"316":["tal"],"451":["e3"],"888":["new"],"889":["temp"]},"log":[
+{"d":"2026-12-21","id":865,"a":"A","b":"B","s":"fate"},
 {"d":"2026-12-21","id":336,"a":"S","b":"SS","s":"monsters"},
 {"d":"2026-12-16","id":810,"a":"SSS","b":"SS","s":"festival"},
 {"d":"2026-12-14","id":316,"a":"B","b":"A","s":"zeus"},
@@ -27,7 +28,7 @@
 {"key":"madoka","name":"마도카 콜라보","banner":"img/banner/madoka.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[288,291],"B":[],"C":[289,440,778],"D":[290,292]},"pool":[]},
 {"key":"crash","name":"크래시 피버","banner":"img/banner/crash.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[326]},"pool":[]},
 {"key":"gude","name":"구데타마","banner":"img/banner/gude.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[430],"C":[],"D":[350]},"pool":[]},
-{"key":"fate","name":"Fate 콜라보","banner":"img/banner/fate.jpeg","tiers":{"SSS":[],"SS":[362],"S":[],"A":[456,865],"B":[367],"C":[864],"D":[363,364,365,366,368]},"pool":[]},
+{"key":"fate","name":"Fate 콜라보","banner":"img/banner/fate.jpeg","tiers":{"SSS":[],"SS":[362],"S":[],"A":[456],"B":[367,865],"C":[864],"D":[363,364,365,366,368]},"pool":[]},
 {"key":"powerpro","name":"파워프로 콜라보","banner":"img/banner/powerpro.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[394],"D":[393,395]},"pool":[]},
 {"key":"evan","name":"에반게리온 콜라보","banner":"img/banner/evan.jpeg","tiers":{"SSS":[],"SS":[],"S":[414],"A":[488,709],"B":[412,413,551],"C":[487,547,549,815],"D":[710,415,416,548,550,814]},"pool":[]},
 {"key":"bikkuri","name":"빅쿠리맨 콜라보","banner":"img/banner/bikkuri.jpeg","tiers":{"SSS":[],"SS":[],"S":[466],"A":[],"B":[468,469],"C":[467,762,470,471],"D":[555]},"pool":[]},
