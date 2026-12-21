@@ -187,8 +187,16 @@ const gdFace=(u,k)=>`${uimg(u,undefined,k)}<span>${esc(u.forms[k].name)}</span>`
 function gdCard(UM,x,rk,alts){const u=UM.get(gid(x));if(!u)return'';const k=gfk(u,x);
   return alts&&alts.length>1?`<button class="gd-c sw" data-alts="${alts.map(a=>gid(a)+':'+(Array.isArray(a)?a[1]:'')).join(',')}" data-i="0">${gdFace(u,k)}<i class="gd-sw">🔄</i></button>`
     :`<a class="gd-c" href="unit.html?id=${u.id}&f=${k}">${rk?`<i class="gd-rk${rk<=3?' m'+rk:''}">${rk}위</i>`:''}${gdFace(u,k)}</a>`}
+// 본능 아이콘(유닛 상세 tIcon과 같은 규칙) — 육성 '추천 우선 본능' 섹션용
+const TKEY2={10:'strengthen',13:'critical',50:'savage_blow',17:'wave',62:'mini_wave',56:'surge',65:'mini_surge',67:'explosion'};
+function tIco(t){const id=t.abilityId,k=TKEY2[id]||TK[id]||'t'+id;return ICONID[id]?[`img/i/${ICONID[id]}.png`,`img/ability/${k}.png`]:ICON[k]?[`img/i/${ICON[k]}.png`,`img/ability/${k}.png`]:[`img/ability/${k}.png`,'']}
+// 추천 우선 본능 한 줄: 순서 번호 + 유닛 카드 + 고른 본능(고른 순서대로) — guides.json 섹션 type:'talent', groups:[{ids:[유닛],tal:[tkey...]}]
+function gdTal(UM,g,n){const x=g.ids[0],u=UM.get(gid(x));if(!u)return'';const M=new Map((u.talents||[]).map(t=>[tkey(t),t]));
+  const ch=(g.tal||[]).map(k=>M.get(k)).filter(Boolean).map((t,j)=>{const [a,b]=tIco(t);return`<span class="gd-tk${t.kind==='ultra'?' u':''}"><b>${j+1}</b><img src="${a}" data-f="${b}" alt="" onerror="if(this.dataset.f){this.src=this.dataset.f;this.removeAttribute('data-f')}else this.remove()">${esc(t.label)}${t.kind==='ultra'?'<em>초본능</em>':''}</span>`}).join('');
+  return`<div class="gd-tr"><i class="gd-tn">${n}</i>${gdCard(UM,x)}<div class="gd-tt">${ch||'<span class="gd-e">본능 준비 중</span>'}</div></div>`}
 function gdRender(P,UM,CM){return`${P.sections.map(s=>`<section class="gd-s"><h2>${esc(s.title)}</h2>${s.desc?`<p class="gd-d">${esc(s.desc)}</p>`:''}${
   s.type==='rank'?`<div class="gd-cs">${(s.groups[0]?.ids||[]).map((id,i)=>gdCard(UM,id,i+1)).join('')}</div>`
+  :s.type==='talent'?`<div class="gd-tl">${s.groups.filter(g=>g.ids&&g.ids.length).map((g,i)=>gdTal(UM,g,i+1)).join('')||'<span class="gd-e">준비 중이에요.</span>'}</div>`
   :s.type==='deck'?`<div class="gd-deck">${s.groups.map(g=>g.ids.length?gdCard(UM,g.ids[0],0,g.ids):'<div class="gd-c"></div>').join('')}</div>`
   :s.groups.map(g=>`<div class="gd-g"><div class="gd-gh">${gdHead(g,CM)}</div><div class="gd-cs">${g.ids.map(id=>gdCard(UM,id)).join('')||'<span class="gd-e">-</span>'}</div></div>`).join('')}</section>`).join('')}`}
 // 덱 카드 눌러서 대체 캐릭터로 바꾸기

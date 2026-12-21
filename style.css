@@ -860,3 +860,26 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 @media(max-width:600px){.tr-agt .tr-seg{display:grid;grid-template-columns:repeat(3,1fr)}.tr-agt .tr-seg button{padding:6px 2px}}
 /* 모아 보기 버튼 7개(2026-12-21 계절 추가): 휴대폰은 위 4개(전체·정규·계절·콜라보) + 아래 3개 */
 @media(max-width:600px){.tr-agt .tr-seg{grid-template-columns:repeat(12,1fr)}.tr-agt .tr-seg button{grid-column:span 3}.tr-agt .tr-seg button:nth-child(n+5){grid-column:span 4}}
+/* 육성 '추천 우선 본능'(guides 섹션 type:'talent', common.js gdTal) */
+.gd-tl{display:flex;flex-direction:column;gap:8px}
+.gd-tr{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:12px}
+.gd-tn{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ac);color:#1d1d1b;border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-weight:900;font-size:13px}
+.gd-tr .gd-c{flex:none}
+.gd-tt{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.gd-tk{display:inline-flex;align-items:center;gap:4px;padding:3px 9px 3px 4px;border:1.5px solid var(--line);border-radius:99px;background:var(--well);font-size:12.5px;font-weight:700;line-height:1.2}
+.gd-tk b{width:18px;height:18px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:11px}
+.gd-tk img{width:22px;height:22px;object-fit:contain}
+.gd-tk em{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 5px;border-radius:6px;background:linear-gradient(90deg,#ff9a3d,#ffd43b);color:#1d1d1b}
+.gd-tk.u{border-color:#e0a020}
+[data-theme=dark] .gd-tk b{background:#e8e2d2;color:#1d1d1b}
+/* 편집기 */
+.ge-tr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ge-tn{flex:none;width:22px;font-weight:900;text-align:center}
+.ge-tr .te-c{flex:none}
+.ge-tt{flex:1;display:flex;flex-wrap:wrap;gap:4px}
+.ge-tk{font-size:12px;padding:3px 8px;border-radius:99px;border:1.5px solid var(--line);background:var(--card)}
+.ge-tk.on{background:var(--ac);color:#1d1d1b;border-color:var(--ink);font-weight:800}
+.ge-tk.u{border-style:dashed}
+.ge-tk b{margin-right:4px}
+.ge-tb{flex:none;display:flex;gap:2px}
+@media(max-width:520px){.gd-tr{align-items:flex-start}.ge-tr{flex-wrap:wrap}}
