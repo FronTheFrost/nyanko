@@ -902,3 +902,5 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
   /* 섹션 제목·설명 */
   .gd-s h2{font-size:19px}.gd-d,.tr-help{font-size:14px}
 }
+/* 움직임 캔버스: 넓은 화면에서 높이만 320px로 막혀 가로로 늘어나(캐릭터가 납작) 보이던 것 → 비율 유지(2026-12-21) */
+#avc{max-width:576px}
