@@ -883,3 +883,22 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .ge-tk b{margin-right:4px}
 .ge-tb{flex:none;display:flex;gap:2px}
 @media(max-width:520px){.gd-trw{align-items:flex-start}.ge-tr{flex-wrap:wrap}}
+/* ===== PC(넓은 화면) 전용 다듬기 — 2026-12-21 사용자 요청: 폰은 폰대로, 컴은 컴대로. 휴대폰(1023px 이하)에는 영향 없음 ===== */
+@media(min-width:1024px){
+  body{font-size:16px}
+  /* 헤더: 화면 끝까지 늘어나던 검색창을 내용 폭에 맞추고 오른쪽으로 */
+  header>.bar{max-width:1080px;margin:0 auto}
+  header .sf{flex:0 1 440px;margin-left:auto}
+  /* 내용 폭 통일(900/1100 → 1080) */
+  main,main.wide{max-width:1080px}
+  /* 육성·범용덱·순위표 카드: 아이콘·이름 키우기 */
+  .gd-c{width:96px}.gd-c .pt{width:88px;height:67px}.gd-c span{font-size:13px}
+  .gd-deck{grid-template-columns:repeat(5,120px);justify-content:center;gap:12px 22px;padding:14px 10px}
+  /* 추천 우선 본능: 줄을 2열로 */
+  .gd-tl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .gd-tk{font-size:13.5px}.gd-tk img{width:24px;height:24px}
+  /* 티어표 카드 */
+  .tr-c{width:84px}.tr-c .pt{width:76px;height:58px}.tr-c span{font-size:11.5px}
+  /* 섹션 제목·설명 */
+  .gd-s h2{font-size:19px}.gd-d,.tr-help{font-size:14px}
+}
