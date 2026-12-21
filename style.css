@@ -853,3 +853,8 @@ input[type=range]::-moz-range-thumb{background:#fff;border:2px solid var(--ink)}
 .trk .tr-tp{font-size:11px;padding:2px 7px}
 .trk b{font-size:14px;line-height:1;color:var(--mu)}
 .trk:hover{background:var(--ac);color:#1d1d1b}.trk:hover b{color:#1d1d1b}
+/* 티어표 '내 캐릭' 모드(tier.html #trpk) */
+.tr-own{font-size:13px;color:var(--mu)}.tr-own b{color:var(--tx)}
+.tr-pkh a{color:var(--ac2);font-weight:800}
+.tr-pkgo{display:inline-block;padding:7px 14px;border:1.5px solid var(--ink);border-radius:99px;background:var(--ac);color:#1d1d1b;font-weight:800;font-size:13px;text-decoration:none}
+@media(max-width:600px){.tr-agt .tr-seg{display:grid;grid-template-columns:repeat(3,1fr)}.tr-agt .tr-seg button{padding:6px 2px}}
