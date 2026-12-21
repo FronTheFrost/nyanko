@@ -1,4 +1,4 @@
-{"updated":"2026-12-16","tiers":["SSS","SS","S","A","B","C","D"],"tags":{"316":["tal"],"451":["e3"],"888":["new"]},"log":[
+{"updated":"2026-12-21","tiers":["SSS","SS","S","A","B","C","D"],"tags":{"316":["tal"],"451":["e3"],"888":["new"]},"log":[
 {"d":"2026-12-16","id":810,"a":"SSS","b":"SS","s":"festival"},
 {"d":"2026-12-14","id":316,"a":"B","b":"A","s":"zeus"},
 {"d":"2026-12-14","id":690,"a":"S","b":"A","s":"ultra"},
@@ -16,6 +16,8 @@
 {"key":"iron","name":"강철군대 아이언워즈","banner":"img/banner/iron.jpeg?v=mxd4g2rq","tiers":{"SSS":[],"SS":[632],"S":[],"A":[594],"B":[304,305,417,715,463],"C":[306,355,674],"D":[799]},"pool":[]},
 {"key":"pixies","name":"대정령 엘리멘탈 픽시즈","banner":"img/banner/pixies.jpeg?v=mxd4gdp1","tiers":{"SSS":[],"SS":[],"S":[],"A":[401,631],"B":[359,360,569,478],"C":[361,655,719],"D":[817]},"pool":[]},
 {"key":"sweet","name":"발차기공주 돌격대","banner":"img/banner/sweet.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[337],"D":[66,161,485,530]},"pool":[]},
+{"key":"million","name":"밀리언 아서","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[89],"collab":true},
+{"key":"dpoker","name":"드래곤 포커","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[90],"collab":true},
 {"key":"merc","name":"메르크 스토리아","banner":"img/banner/merc.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[187,345,506],"B":[119],"C":[185,188,768],"D":[186,346]},"pool":[]},
 {"key":"mambo","name":"살아남아라! 개복치","banner":"img/banner/mambo.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[174]},"pool":[]},
 {"key":"shoumetsu","name":"소멸도시","banner":"img/banner/shoumetsu.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[180,270,341],"D":[482]},"pool":[]},
@@ -39,8 +41,17 @@
 {"key":"dslayer","name":"귀멸의 칼날 콜라보","banner":"img/banner/dslayer.jpeg","tiers":{"SSS":[],"SS":[],"S":[],"A":[840],"B":[841,844,846],"C":[842,843],"D":[845]},"pool":[]},
 {"key":"monsters","name":"절명 미소녀 걸즈 몬스터즈","banner":"img/banner/monsters.jpeg?v=mxd4l3c9","tiers":{"SSS":[358],"SS":[607,544],"S":[334,336],"A":[335],"B":[],"C":[682,824],"D":[357,725]},"pool":[]},
 {"key":"luga","name":"전설의 고양이 루가족","banner":"img/banner/luga.jpeg?v=mxd4lbs0","tiers":{"SSS":[],"SS":[712],"S":[],"A":[],"B":[169,170,625],"C":[34,168,171,461],"D":[240,436,546,781]},"pool":[]},
-{"key":"festival","name":"인기 축제","banner":"img/banner/festival.jpeg","tiers":{"SSS":[],"SS":[810],"S":[],"A":[758,783,886],"B":[873],"C":[],"D":[435,484]},"pool":[]},
+{"key":"festival","name":"인기 축제","banner":"img/banner/festival.jpeg","tiers":{"SSS":[],"SS":[810],"S":[],"A":[758,783,886],"B":[873],"C":[],"D":[435,484]},"pool":[586,612]},
 {"key":"busters","name":"바스터즈 축제","banner":"img/banner/busters.jpeg?v=mxd4ll7a","tiers":{"SSS":[],"SS":[],"S":[283],"A":[397,559],"B":[286,686],"C":[],"D":[]},"pool":[]},
 {"key":"ultra","name":"울트라 고양이 축제","banner":"img/banner/ultra.jpeg","tiers":{"SSS":[779,731],"SS":[837,888],"S":[],"A":[690],"B":[318,529,585],"C":[380,641],"D":[269]},"pool":[]},
-{"key":"hyper","name":"하이퍼 고양이 축제","banner":"img/banner/hyper.jpeg","tiers":{"SSS":[],"SS":[441,787,859],"S":[543,705],"A":[333,738],"B":[378,657],"C":[609],"D":[]},"pool":[]}
+{"key":"hyper","name":"하이퍼 고양이 축제","banner":"img/banner/hyper.jpeg","tiers":{"SSS":[],"SS":[441,787,859],"S":[543,705],"A":[333,738],"B":[378,657],"C":[609],"D":[]},"pool":[]},
+{"key":"valentine","name":"발렌타인 걸즈","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[587,588,644,889]},
+{"key":"whiteday","name":"화이트데이 뽑기","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[648,693,736,786]},
+{"key":"easter","name":"이스터 카니발","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[330,331,595,699,737]},
+{"key":"june","name":"준 브라이드 뽑기","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[661,711,756,862]},
+{"key":"sunshine","name":"섬머 걸즈 선샤인","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[275,354,438,563,666,820]},
+{"key":"blueocean","name":"섬머 걸즈 블루오션","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[274,494,564,614,714,759,872]},
+{"key":"halloween","name":"할로윈 뽑기","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[229,230,302,570,683,772]},
+{"key":"xmas","name":"크리스마스 걸즈","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[241,242,243,310,526,584,687,777]},
+{"key":"etc","name":"기타","banner":"","tiers":{"SSS":[],"SS":[],"S":[],"A":[],"B":[],"C":[],"D":[]},"pool":[53,836]}
 ]}
