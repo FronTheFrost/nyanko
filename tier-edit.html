@@ -6,6 +6,7 @@
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">티어표 편집</h1><a href="tier.html" style="font-size:13px;color:var(--mu)!important;text-shadow:none!important">보기 화면 →</a></div>
 <div id="msg"></div>
+<div class="rk-tabs"><span class="seg" id="bd"><button type="button" data-bd="all" class="on">종합 티어표</button><button type="button" data-bd="late">★ 후반용 티어표</button></span></div>
 <div class="te-bar">
   <select id="ser"></select>
   <button id="up" title="시리즈 순서 위로">▲</button><button id="dn" title="시리즈 순서 아래로">▼</button>
@@ -46,7 +47,7 @@ const ccard=id=>{const u=UM.get(id);return`<div class="te-c${SEL===id?' sel':''}
 const hasTag=(id,k)=>((T.tags||{})[id]||[]).includes(k);
 function togTag(id,k){T.tags=T.tags||{};const a=new Set(T.tags[id]||[]);a.has(k)?a.delete(k):a.add(k);if(a.size)T.tags[id]=TRTAG.map(x=>x[0]).filter(x=>a.has(x));else delete T.tags[id];dirty()}
 function drawSel(){const o=$('#ser').value,L=T.late;$('#ser').innerHTML=`<option value="-1">★ 후반용 티어표 (${T.tiers.reduce((a,t)=>a+(L.tiers[t]||[]).length,0)}${L.pool.length?' +'+L.pool.length:''})</option>`+T.series.map((s,i)=>`<option value="${i}">${i+1}. ${esc(s.name)} (${T.tiers.reduce((a,t)=>a+(s.tiers[t]||[]).length,0)}${(s.pool||[]).length?' +'+s.pool.length:''})</option>`).join('');$('#ser').value=CUR}
-function draw(){['up','dn','ren','del','ban'].forEach(k=>$('#'+k).disabled=CUR<0);if(CUR>=0&&!T.series.length){$('#board').innerHTML='<p>시리즈가 없어요. "＋ 시리즈"로 만들어 주세요.</p>';$('#bn').innerHTML='';drawSel();return}
+function draw(){['up','dn','ren','del','ban','new'].forEach(k=>$('#'+k).hidden=CUR<0);$('#ser').hidden=CUR<0;document.querySelectorAll('#bd button').forEach(b=>b.classList.toggle('on',(b.dataset.bd==='late')===(CUR<0)));if(CUR>=0&&!T.series.length){$('#board').innerHTML='<p>시리즈가 없어요. "＋ 시리즈"로 만들어 주세요.</p>';$('#bn').innerHTML='';drawSel();return}
   const s=S();s.pool=s.pool||[];drawSel();
   const b=CUR<0?'':PEND[s.key]||s.banner;$('#bn').innerHTML=b?`<img src="${b}" alt="" style="width:100%;aspect-ratio:860/240;object-fit:cover;border-radius:12px;margin-bottom:8px;display:block">`:'';
   $('#board').innerHTML=T.tiers.map(t=>`<div class="tr-r te-r"><div class="tr-l" style="background:${TIER_C[t]||'#555'}">${t}</div><div class="tr-cs te-z" data-t="${t}">${teSort(s.tiers[t]||[]).map(ccard).join('')}</div></div>`).join('')+
@@ -91,6 +92,7 @@ $('#ares').onclick=e=>{const c=e.target.closest('[data-add]');if(!c||!S())return
 function ask(html,val){return new Promise(res=>{const d=$('#dlg');d.innerHTML=`<form method="dialog">${html}${val!=null?`<input id="dv" value="${esc(val)}">`:''}<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:10px"><button value="no">취소</button><button value="ok" class="te-pri">확인</button></div></form>`;
   d.onclose=()=>res(d.returnValue==='ok'?(val!=null?$('#dv').value.trim():true):null);d.returnValue='';d.showModal();$('#dv')?.focus()})}
 // ---------- 시리즈 관리 ----------
+let LCUR=0;$('#bd').onclick=e=>{const b=e.target.closest('[data-bd]');if(!b||!T)return;const l=b.dataset.bd==='late';if(l===(CUR<0))return;if(l){LCUR=CUR;CUR=-1}else CUR=Math.min(LCUR,T.series.length-1);SEL=null;draw()};
 $('#ser').onchange=e=>{CUR=+e.target.value;SEL=null;draw()};
 $('#up').onclick=()=>{if(CUR<0)return;if(CUR<1)return;[T.series[CUR-1],T.series[CUR]]=[T.series[CUR],T.series[CUR-1]];CUR--;dirty();draw()};
 $('#dn').onclick=()=>{if(CUR<0)return;if(CUR>=T.series.length-1)return;[T.series[CUR+1],T.series[CUR]]=[T.series[CUR],T.series[CUR+1]];CUR++;dirty();draw()};
