@@ -44,10 +44,13 @@ let PKQ='';
 function pkDraw(){const box=$('#trpk');if(!box)return;if(AGS!=='mine'&&AGS!=='pick'){box.innerHTML='';box.hidden=true;return}box.hidden=false;
   const tool=`<div class="tr-pkt"><button type="button" data-pkc>전체 해제</button><button type="button" data-pkl>🔗 링크 복사</button><span id="pkm"></span></div>`;
   if(AGS==='mine'){box.innerHTML=`<p class="tr-pkh">보고 싶은 시리즈를 눌러 고르세요. 고른 시리즈만 한 티어표로 묶어서 보여 줘요(같은 캐릭은 높은 티어 하나).</p><div class="tr-pks">${T.series.map(s=>`<button type="button" class="tr-pkb${MYS.includes(s.key)?' on':''}" data-pks="${s.key}">${esc(s.name)}</button>`).join('')}</div>${tool}`;return}
+  // 검색 칸은 처음 한 번만 만들고 그 뒤엔 결과(#pkr)만 바꿈 — 칸을 새로 그리면 한글 조합이 끊겨 'ㅇㅣㄴㅏ'처럼 들어감(2026-12-21 버그)
+  if(!$('#pkq')){box.innerHTML=`<p class="tr-pkh">캐릭을 눌러 고르면 고른 캐릭만 티어별로 묶어서 보여 줘요. 이름·초성으로 찾을 수 있어요.</p><input id="pkq" type="search" placeholder="캐릭 이름으로 찾기" autocomplete="off"><div id="pkr"></div>${tool}`;const qi=$('#pkq');qi.value=PKQ;qi.oninput=()=>{PKQ=qi.value;pkList()}}
+  pkList()}
+function pkList(){const r=$('#pkr');if(!r)return;
   const all=[...new Set(T.series.flatMap(s=>T.tiers.flatMap(t=>s.tiers[t]||[])))].filter(id=>UM.has(id)),q=nz(PKQ),cand=trSort(all.filter(id=>!q||nhas(nz(Object.values(UM.get(id).forms).map(x=>x.name).join('|')),q)));
   const ic=(id,on)=>`<button type="button" class="tr-pku${on?' on':''}" data-pku="${id}" title="${esc(UM.get(id).forms[lastK(UM.get(id))].name)}">${uimg(UM.get(id))}<span>${esc(UM.get(id).forms[lastK(UM.get(id))].name)}</span></button>`;
-  box.innerHTML=`<p class="tr-pkh">캐릭을 눌러 고르면 고른 캐릭만 티어별로 묶어서 보여 줘요. 이름·초성으로 찾을 수 있어요.</p><input id="pkq" type="search" placeholder="캐릭 이름으로 찾기" autocomplete="off" value="${esc(PKQ)}">${MYP.length?`<div class="tr-pkp"><b>고른 캐릭 ${MYP.length}</b><div>${MYP.filter(id=>UM.has(id)).map(id=>ic(id,1)).join('')}</div></div>`:''}<div class="tr-pkg">${cand.slice(0,q?120:60).map(id=>ic(id,MYP.includes(id))).join('')}${!q&&cand.length>60?`<p class="tr-pkm">이름으로 찾으면 나머지 ${cand.length-60}종도 볼 수 있어요</p>`:''}${q&&!cand.length?'<p class="tr-pkm">찾는 캐릭이 티어표에 없어요</p>':''}</div>${tool}`;
-  const qi=$('#pkq');qi.oninput=()=>{PKQ=qi.value;const p=qi.selectionStart;pkDraw();const n=$('#pkq');n.focus();n.setSelectionRange(p,p)}}
+  r.innerHTML=`${MYP.length?`<div class="tr-pkp"><b>고른 캐릭 ${MYP.length}</b><div>${MYP.filter(id=>UM.has(id)).map(id=>ic(id,1)).join('')}</div></div>`:''}<div class="tr-pkg">${cand.slice(0,q?120:60).map(id=>ic(id,MYP.includes(id))).join('')}${!q&&cand.length>60?`<p class="tr-pkm">이름으로 찾으면 나머지 ${cand.length-60}종도 볼 수 있어요</p>`:''}${q&&!cand.length?'<p class="tr-pkm">찾는 캐릭이 티어표에 없어요</p>':''}</div>`}
 function filter(){const q=nz($('#q').value);
   document.querySelectorAll('.tr-s').forEach(d=>{if(d.classList.contains('tr-agg')){d.hidden=d.dataset.k!==AGS;return}let hit=!q||nhas(d.dataset.n,q);
     d.querySelectorAll('.tr-c').forEach(c=>{const m=q&&nhas(c.dataset.n,q);c.classList.toggle('hit',!!m);if(m&&!d.classList.contains('tr-agg'))hit=true});
@@ -105,8 +108,8 @@ async function trPng(key,btn){const s=SMAP.get(key);if(!s)return;const t0=btn.te
   $('#trlog').addEventListener('click',e=>{const a=e.target.closest('.tr-ui[data-u]');if(!a)return;e.preventDefault();goUnit(+a.dataset.u,a.dataset.s)});
   $('#list').addEventListener('click',e=>{const g=e.target.closest('[data-ag]');if(g){agSel(g.dataset.ag);return}
     const ps=e.target.closest('[data-pks]');if(ps){const k=ps.dataset.pks;MYS=MYS.includes(k)?MYS.filter(x=>x!==k):[...MYS,k];trSave();ps.classList.toggle('on');pkRe('mine');return}
-    const pu=e.target.closest('[data-pku]');if(pu){const id=+pu.dataset.pku;MYP=MYP.includes(id)?MYP.filter(x=>x!==id):[...MYP,id];trSave();pkDraw();pkRe('pick');return}
-    if(e.target.closest('[data-pkc]')){if(AGS==='mine')MYS=[];else MYP=[];trSave();pkDraw();pkRe(AGS);return}
+    const pu=e.target.closest('[data-pku]');if(pu){const id=+pu.dataset.pku;MYP=MYP.includes(id)?MYP.filter(x=>x!==id):[...MYP,id];trSave();pkList();pkRe('pick');return}
+    if(e.target.closest('[data-pkc]')){if(AGS==='mine'){MYS=[];trSave();pkDraw()}else{MYP=[];trSave();pkList()}pkRe(AGS);return}
     if(e.target.closest('[data-pkl]')){const u=location.href.split('#')[0]+'#'+trHash(AGS);(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>{$('#pkm').textContent='링크를 복사했어요'},()=>{prompt('이 링크를 복사하세요',u)});return}const b=e.target.closest('[data-png]');if(b){e.preventDefault();trPng(b.dataset.png,b)}});
   $('#all').onclick=()=>{const ds=[...document.querySelectorAll('.tr-s:not([hidden])')],o=!ds.every(d=>d.open);ds.forEach(d=>d.open=o);$('#all').textContent=o?'모두 접기':'모두 펼치기'};
   $('#list').addEventListener('toggle',e=>{if(e.target.open)history.replaceState(null,'','#'+trHash(e.target.id.slice(2)))},true)})()
