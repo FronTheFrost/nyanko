@@ -59,7 +59,7 @@ function tmUnit(i){const s=TMS[i];if(!s)return null;const u=TMM.get(s[0]),k=Stri
   const has=x=>G.ab.some(a=>a.key===x);return{i,u,k,f,G,S,CB,has,lv:b+p,b,p,mb,mp,tl,cust:s[2]!=null||s[3]!=null||s[4]!=null}}
 function tmDps(x,EN){const tg=x.G.tr.some(t=>EN.has(t));if(x.has('attack_only')&&!tg)return 0;return dps(x.f,x.G,x.S,tmD(x.f),1,mkctx(x.G,EN,false,x.CB,[]))}
 // 역할(2026-12-22 사용자: 탱커·딜러·범용 구분). 기준은 같은 설정(레벨·본능)의 전체 캐릭 최종 진화와 비교한 상대값
-let TMQT=null,TMTB=new Map(),TMTL=new Map();const TMTV={SSS:1,SS:.9,S:.8,A:.66,B:.52,C:.38,D:.24},TMLV={SSS:1,SS:.93,S:.86,A:.79,B:.72,C:.65,D:.58};
+let TMQT=null,TMTB=new Map();const TMTV={SSS:1,SS:.9,S:.8,A:.66,B:.52,C:.38,D:.24};
 function tmQt(){const st={TN:TMO.tal>=1,TU:TMO.tal>=2,TL:{}},D=[],H=[];for(const u of TMU){const k=lastK(u),f=u.forms[k];if(!f.rawAttacks?.some(a=>a>0)||!/울트라|레전드/.test(f.rarity))continue;const G=derive(u,k,f,st),S=stats(f,f.maxBaseLevel||1,TMO.lv==='m'?(f.maxPlusLevel||0):0,G);D.push(dps(f,G,S,tmD(f),1,mkctx(G,new Set(),false,{},[])));H.push(S.hp*(G.ab.some(a=>a.key==='insanely_tough')?3:G.ab.some(a=>a.key==='resistant')?2:1))}
   const q=(a,p)=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length*p)]||0};TMQT={D:[...D].sort((a,b)=>a-b),H:[...H].sort((a,b)=>a-b),k:TMO.lv+TMO.tal,d55:q(D,.55),d80:q(D,.8),h70:q(H,.7),h85:q(H,.85)}}
 const TMRL={wall:['고방','#8a826e'],tank:['탱커','#3b7dd8'],uni:['범용 딜러','#d9480f'],ld:['원거리 딜러','#9c36b5'],dps:['딜러','#e8590c'],cc:['방해','#2f9e44'],sup:['보조','#868e96']};
@@ -72,14 +72,11 @@ function tmRole(x){if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt();const Q=TMQT,{G,S,f}
 const tmRT=k=>`<i class="tm-rt" style="background:${TMRL[k][1]}">${TMRL[k][0]}</i>`;
 // 캐릭 성능(2026-12-22 사용자: 같은 역할이어도 좋은 캐릭과 나쁜 캐릭 점수가 달라야 함): 티어표에 있으면 티어(최종 진화일 때), 없으면 같은 설정의 전체 캐릭 중 화력·체력 백분위
 const tmPct=(a,v)=>{let lo=0,hi=a.length;while(lo<hi){const m=lo+hi>>1;if(a[m]<v)lo=m+1;else hi=m}return a.length?lo/a.length:0};
-function tmQ(x){if(x.q!=null)return x.q;if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt();const fin=x.k===lastK(x.u),tl=fin?TMTL.get(x.u.id):null,t=fin?TMTB.get(x.u.id):null;
+function tmQ(x){if(x.q!=null)return x.q;if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt();const fin=x.k===lastK(x.u),t=fin?TMTB.get(x.u.id):null;
   const d=tmPct(TMQT.D,x.bd??(x.bd=tmDps(x,new Set()))),h=tmPct(TMQT.H,x.S.hp*(x.has('insanely_tough')?3:x.has('resistant')?2:1)),sq=.75*Math.max(d,h)+.25*Math.min(d,h);
-  // 후반용 티어(전체 비교)가 있으면 그걸, 없으면 시리즈 티어는 '시리즈 안에서의 순위'라(콜라보 SSS ≠ 전체 SSS) 수치 평가와 반반 섞음
-  // 냥콤보용 캐릭(2026-12-22 사용자 예: 쿠니오군 — 스펙은 낮은데 냥콤보 때문에 티어가 높음): 티어 S 이상인데 수치가 울슈레·레전드 중 하위 35%면, 그 캐릭이 낀 냥콤보가 발동할 때만 티어 값, 아니면 수치 값
-  const tv=tl?TMLV[tl]:t&&!TMTL.size?TMTV[t]:null;if(tv!=null&&/^S/.test(tl||t)&&sq<.35&&TMC.some(c=>c.m.some(m=>m[0]===x.u.id))){x.cbu=1;x.tier=tl||t;x.tk=tl?'late':'';const on=TMA.act.some(c=>c.m.some(m=>m[0]===x.u.id));x.cbon=on;return x.q=on?tv:sq}
-  if(tl){x.tier=tl;x.tk='late';return x.q=TMLV[tl]}
-  // 후반용 티어 = 후반에 쓸 만한 캐릭만 고른 표(사용자 2026-12-22): 후반용 D도 종합 D보다 훨씬 좋음 → 후반용 값은 D .58~SSS 1(TMLV), 거기에 없는 캐릭은 성능이 모자라서 뺀 것 → .1~.4(수치로만 차이)
-  if(TMTL.size){x.tier='';x.tk='under';return x.q=.1+.3*sq}
+  // 평가는 종합 티어로만(사용자 2026-12-22: 여러 사람이 쓰니 후반용 기준은 안 씀). 시리즈 티어는 '시리즈 안에서의 순위'라(콜라보 SSS ≠ 전체 SSS) 수치 평가와 섞음
+  // 냥콤보용 캐릭(사용자 예: 쿠니오군 — 스펙은 낮은데 냥콤보 때문에 티어가 높음): 티어 S 이상인데 수치가 울슈레·레전드 중 하위 35%면, 그 캐릭이 낀 냥콤보가 발동할 때만 티어 값, 아니면 수치 값
+  if(t&&/^S/.test(t)&&sq<.35&&TMC.some(c=>c.m.some(m=>m[0]===x.u.id))){x.cbu=1;x.tier=t;const on=TMA.act.some(c=>c.m.some(m=>m[0]===x.u.id));x.cbon=on;return x.q=on?TMTV[t]:sq}
   if(t){x.tier=t;return x.q=.4*TMTV[t]+.6*sq}return x.q=sq}
 function tmHp(x,EN){return x.S.hp/(mkctx(x.G,EN,false,x.CB,[]).r||1)}
 // ---------- 그리기 ----------
@@ -87,7 +84,7 @@ function tmSlot(i){const s=TMS[i];if(!s)return`<button type="button" class="tm-s
   const u=TMM.get(s[0]),k=String(s[1]),nf=Object.keys(u.forms).length,x=TMX.find(y=>y.i===i);
   return`<button type="button" class="tm-s${TMSEL===i?' sel':''}" data-i="${i}" title="${esc(tmNm(u,k))}">${uimg(u,'',k)}${x&&x.cust?`<u>Lv${x.b}${x.p?'+'+x.p:''}</u>`:''}</button>`}
 function tmAct(){const a=$('#act');if(TMSEL<0||!TMS[TMSEL]){a.hidden=true;return}const[id,k]=TMS[TMSEL],u=TMM.get(id),ks=Object.keys(u.forms).sort((x,y)=>x-y);
-  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}${(()=>{const x=TMX.find(y=>y.i===TMSEL);if(!x)return'';tmQ(x);const tl=TMS[TMSEL][4];return`<span class="tm-lv">Lv <input type="number" data-lv min="1" max="${x.mb}" value="${x.b}">${x.mp?` + <input type="number" data-pl min="0" max="${x.mp}" value="${x.p}">`:''}<small>최대 ${x.mb}${x.mp?'+'+x.mp:''}</small></span>${+k>=3&&u.talents?.length?`<div class="tm-tal"><small>본능 ${tl==null?'(전체 설정 따름)':''}</small>${u.talents.map((t,j)=>{const on=tl!=null?(tl>>j&1):(t.kind==='ultra'?TMO.tal>=2:TMO.tal>=1),[a,b]=tIco(t);return`<button type="button" data-tb="${j}" class="${on?'on':''}${t.kind==='ultra'?' u':''}" title="${esc(t.label)}"><img src="${a}" alt="" onerror="${b?`this.onerror=null;this.src='${b}'`:'this.remove()'}">${esc(t.label)}${t.kind==='ultra'?'<em>초</em>':''}</button>`}).join('')}</div>`:''}${x.cbu?`<span class="tm-ev">냥콤보용 캐릭 · <b>${x.cbon?'냥콤보 발동 중 → '+x.tier+' 티어로 계산':'냥콤보가 안 켜져서 수치로만 계산'}</b></span>`:x.q!=null?`<span class="tm-ev">평가 <b>${x.tk==='under'?'후반용 티어 밖(D 아래)':x.tier?(x.tk==='late'?'후반용 '+x.tier+' 티어':'시리즈 '+x.tier+' 티어(수치와 반반 계산)'):'울슈레·레전드 중 상위 '+Math.max(1,Math.round((1-x.q)*100))+'%'}</b></span>`:''}${x.cust?'<button type="button" data-a="rs">기본값으로</button>':''}`})()}<span class="tm-ah">자리를 바꾸려면 칸을 옆으로 밀거나 꾹 눌러서 끌어 놓으세요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
+  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}${(()=>{const x=TMX.find(y=>y.i===TMSEL);if(!x)return'';tmQ(x);const tl=TMS[TMSEL][4];return`<span class="tm-lv">Lv <input type="number" data-lv min="1" max="${x.mb}" value="${x.b}">${x.mp?` + <input type="number" data-pl min="0" max="${x.mp}" value="${x.p}">`:''}<small>최대 ${x.mb}${x.mp?'+'+x.mp:''}</small></span>${+k>=3&&u.talents?.length?`<div class="tm-tal"><small>본능 ${tl==null?'(전체 설정 따름)':''}</small>${u.talents.map((t,j)=>{const on=tl!=null?(tl>>j&1):(t.kind==='ultra'?TMO.tal>=2:TMO.tal>=1),[a,b]=tIco(t);return`<button type="button" data-tb="${j}" class="${on?'on':''}${t.kind==='ultra'?' u':''}" title="${esc(t.label)}"><img src="${a}" alt="" onerror="${b?`this.onerror=null;this.src='${b}'`:'this.remove()'}">${esc(t.label)}${t.kind==='ultra'?'<em>초</em>':''}</button>`}).join('')}</div>`:''}${x.cbu?`<span class="tm-ev">냥콤보용 캐릭 · <b>${x.cbon?'냥콤보 발동 중 → '+x.tier+' 티어로 계산':'냥콤보가 안 켜져서 수치로만 계산'}</b></span>`:x.q!=null?`<span class="tm-ev">평가 <b>${x.tier?x.tier+' 티어(수치와 섞어 계산)':'울슈레·레전드 중 상위 '+Math.max(1,Math.round((1-x.q)*100))+'%'}</b></span>`:''}${x.cust?'<button type="button" data-a="rs">기본값으로</button>':''}`})()}<span class="tm-ah">자리를 바꾸려면 칸을 옆으로 밀거나 꾹 눌러서 끌어 놓으세요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
 function tmDraw(){TMA=tmCombos();TMX=TMS.map((_,i)=>tmUnit(i)).filter(Boolean);
   const cell=i=>`<div class="tm-c">${tmSlot(i)}</div>`;$('#r1').innerHTML=[0,1,2,3,4].map(cell).join('');$('#r2').innerHTML=[5,6,7,8,9].map(cell).join('');tmAct();
   document.querySelectorAll('#olv button').forEach(b=>b.classList.toggle('on',b.dataset.v===TMO.lv));document.querySelectorAll('#otal button').forEach(b=>b.classList.toggle('on',+b.dataset.v===TMO.tal));
@@ -147,7 +144,6 @@ function tmList(){const q=nz(TMQ),own=TMOWN?tmOwn():null,inD=new Set(TMS.filter(
 function tmPut(i,id,k){const j=TMS.findIndex(x=>x&&x[0]===id);if(j>=0&&j!==i){TMS[j]=TMS[i];}TMS[i]=[id,k];TMSEL=-1;tmDraw()}
 // ---------- 시작 ----------
 (async()=>{const [U,C,T]=await Promise.all([load(),fetch('data/combos.json').then(r=>r.json()),getTiers().catch(()=>null)]);if(!U)return;
-  if(T){for(const tr of T.tiers)for(const id of T.late?.tiers?.[tr]||[])if(!TMTL.has(id))TMTL.set(id,tr)}
   if(T)for(const s of T.series)T.tiers.forEach((tr,ti)=>{for(const id of s.tiers[tr]||[]){const o=TMTB.get(id);if(!o||T.tiers.indexOf(o)>ti)TMTB.set(id,tr)}});
   for(const u of U)for(const f of Object.values(u.forms))for(const a of f.abilities||[])if(a.spirit_unit_id!=null)TMSP.add(a.spirit_unit_id);
   TMU=U.filter(u=>!TMSP.has(u.id)&&!TMNO.has(u.id)).sort((a,b)=>b.id-a.id);U.forEach(u=>TMM.set(u.id,u));TMC=C;tmLoad();tmDraw();
