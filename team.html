@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>편성 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261222e"></head><body>
+<title>편성 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261222f"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">편성</h1><span>캐릭을 골라 10칸을 채우면 냥콤보·능력·속성별 화력을 바로 계산해요</span></div>
@@ -25,7 +25,7 @@
 <input id="tmq" type="search" placeholder="이름·초성으로 찾기" autocomplete="off">
 <div class="tm-pkf"><span class="seg" id="pkr"></span><label class="tm-own" id="pkol"><input type="checkbox" id="pko"> 가진 캐릭만</label></div>
 <div class="tm-pkl" id="pkl"></div></dialog>
-<script src="common.js?v=20261222e"></script>
+<script src="common.js?v=20261222f"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 편성(2026-12-22 사용자 요청): 10칸 중 1줄(1~5칸)만 냥콤보 적용. 저장 localStorage nyk_team, 주소 #t=36진수.진화_...
@@ -76,11 +76,11 @@ function tmQ(x){if(x.q!=null)return x.q;if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt()
   const d=tmPct(TMQT.D,x.bd??(x.bd=tmDps(x,new Set()))),h=tmPct(TMQT.H,x.S.hp*(x.has('insanely_tough')?3:x.has('resistant')?2:1));return x.q=.75*Math.max(d,h)+.25*Math.min(d,h)}
 function tmHp(x,EN){return x.S.hp/(mkctx(x.G,EN,false,x.CB,[]).r||1)}
 // ---------- 그리기 ----------
-function tmSlot(i){const s=TMS[i];if(!s)return`<button type="button" class="tm-s em${TMSEL>=0?' tgt':''}" data-i="${i}"><span class="tm-n">${i+1}</span></button>`;
+function tmSlot(i){const s=TMS[i];if(!s)return`<button type="button" class="tm-s em" data-i="${i}"><span class="tm-n">${i+1}</span></button>`;
   const u=TMM.get(s[0]),k=String(s[1]),nf=Object.keys(u.forms).length,x=TMX.find(y=>y.i===i);
-  return`<button type="button" class="tm-s${TMSEL===i?' sel':''}${TMSEL>=0&&TMSEL!==i?' tgt':''}" data-i="${i}" title="${esc(tmNm(u,k))}">${uimg(u,'',k)}${x&&x.cust?`<u>Lv${x.b}${x.p?'+'+x.p:''}</u>`:''}</button>`}
+  return`<button type="button" class="tm-s${TMSEL===i?' sel':''}" data-i="${i}" title="${esc(tmNm(u,k))}">${uimg(u,'',k)}${x&&x.cust?`<u>Lv${x.b}${x.p?'+'+x.p:''}</u>`:''}</button>`}
 function tmAct(){const a=$('#act');if(TMSEL<0||!TMS[TMSEL]){a.hidden=true;return}const[id,k]=TMS[TMSEL],u=TMM.get(id),ks=Object.keys(u.forms).sort((x,y)=>x-y);
-  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}${(()=>{const x=TMX.find(y=>y.i===TMSEL);if(!x)return'';tmQ(x);const tl=TMS[TMSEL][4];return`<span class="tm-lv">Lv <input type="number" data-lv min="1" max="${x.mb}" value="${x.b}">${x.mp?` + <input type="number" data-pl min="0" max="${x.mp}" value="${x.p}">`:''}<small>최대 ${x.mb}${x.mp?'+'+x.mp:''}</small></span>${+k>=3&&u.talents?.length?`<div class="tm-tal"><small>본능 ${tl==null?'(전체 설정 따름)':''}</small>${u.talents.map((t,j)=>{const on=tl!=null?(tl>>j&1):(t.kind==='ultra'?TMO.tal>=2:TMO.tal>=1),[a,b]=tIco(t);return`<button type="button" data-tb="${j}" class="${on?'on':''}${t.kind==='ultra'?' u':''}" title="${esc(t.label)}"><img src="${a}" alt="" onerror="${b?`this.onerror=null;this.src='${b}'`:'this.remove()'}">${esc(t.label)}${t.kind==='ultra'?'<em>초</em>':''}</button>`}).join('')}</div>`:''}${x.q!=null?`<span class="tm-ev">평가 <b>${x.tier?x.tier+' 티어':'성능 상위 '+Math.max(1,Math.round((1-x.q)*100))+'%'}</b></span>`:''}${x.cust?'<button type="button" data-a="rs">기본값으로</button>':''}`})()}<span class="tm-ah">다른 칸을 누르면 자리를 바꿔요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
+  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}${(()=>{const x=TMX.find(y=>y.i===TMSEL);if(!x)return'';tmQ(x);const tl=TMS[TMSEL][4];return`<span class="tm-lv">Lv <input type="number" data-lv min="1" max="${x.mb}" value="${x.b}">${x.mp?` + <input type="number" data-pl min="0" max="${x.mp}" value="${x.p}">`:''}<small>최대 ${x.mb}${x.mp?'+'+x.mp:''}</small></span>${+k>=3&&u.talents?.length?`<div class="tm-tal"><small>본능 ${tl==null?'(전체 설정 따름)':''}</small>${u.talents.map((t,j)=>{const on=tl!=null?(tl>>j&1):(t.kind==='ultra'?TMO.tal>=2:TMO.tal>=1),[a,b]=tIco(t);return`<button type="button" data-tb="${j}" class="${on?'on':''}${t.kind==='ultra'?' u':''}" title="${esc(t.label)}"><img src="${a}" alt="" onerror="${b?`this.onerror=null;this.src='${b}'`:'this.remove()'}">${esc(t.label)}${t.kind==='ultra'?'<em>초</em>':''}</button>`}).join('')}</div>`:''}${x.q!=null?`<span class="tm-ev">평가 <b>${x.tier?x.tier+' 티어':'성능 상위 '+Math.max(1,Math.round((1-x.q)*100))+'%'}</b></span>`:''}${x.cust?'<button type="button" data-a="rs">기본값으로</button>':''}`})()}<span class="tm-ah">자리를 바꾸려면 칸을 옆으로 밀거나 꾹 눌러서 끌어 놓으세요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
 function tmDraw(){TMA=tmCombos();TMX=TMS.map((_,i)=>tmUnit(i)).filter(Boolean);
   const cell=i=>`<div class="tm-c">${tmSlot(i)}</div>`;$('#r1').innerHTML=[0,1,2,3,4].map(cell).join('');$('#r2').innerHTML=[5,6,7,8,9].map(cell).join('');tmAct();
   document.querySelectorAll('#olv button').forEach(b=>b.classList.toggle('on',b.dataset.v===TMO.lv));document.querySelectorAll('#otal button').forEach(b=>b.classList.toggle('on',+b.dataset.v===TMO.tal));
@@ -140,9 +140,20 @@ function tmPut(i,id,k){const j=TMS.findIndex(x=>x&&x[0]===id);if(j>=0&&j!==i){TM
   if(T)for(const s of T.series)T.tiers.forEach((tr,ti)=>{for(const id of s.tiers[tr]||[]){const o=TMTB.get(id);if(!o||T.tiers.indexOf(o)>ti)TMTB.set(id,tr)}});
   for(const u of U)for(const f of Object.values(u.forms))for(const a of f.abilities||[])if(a.spirit_unit_id!=null)TMSP.add(a.spirit_unit_id);
   TMU=U.filter(u=>!TMSP.has(u.id)&&!TMNO.has(u.id)).sort((a,b)=>b.id-a.id);U.forEach(u=>TMM.set(u.id,u));TMC=C;tmLoad();tmDraw();
-  $('.tm-deck').addEventListener('click',e=>{const s=e.target.closest('.tm-s');if(s){const i=+s.dataset.i;
-      if(TMSEL>=0){if(TMSEL!==i)[TMS[TMSEL],TMS[i]]=[TMS[i],TMS[TMSEL]];TMSEL=-1;tmDraw();return}
-      if(TMS[i]){TMSEL=i;tmDraw();return}tmPick(i);return}
+  // 자리 바꾸기는 끌어서(2026-12-22 사용자: 터치는 상세 설정용). 마우스는 바로 끌기, 터치는 옆으로 밀거나 꾹 누른 뒤 끌기
+  let TMD=null,TMNC=0;const dk=$('.tm-deck');
+  const dEnd=ok=>{const d=TMD;TMD=null;if(!d)return;clearTimeout(d.tm);if(!d.on)return;d.g.remove();document.body.classList.remove('tm-dragging');document.querySelectorAll('.tm-s.over,.tm-s.drag').forEach(x=>x.classList.remove('over','drag'));TMNC=Date.now();
+    if(ok){const el=document.elementFromPoint(d.lx,d.ly)?.closest('.tm-s'),j=el?+el.dataset.i:-1;if(j>=0&&j!==d.i){[TMS[d.i],TMS[j]]=[TMS[j],TMS[d.i]];if(TMSEL===d.i)TMSEL=j;else if(TMSEL===j)TMSEL=d.i;tmDraw()}}};
+  const dStart=()=>{const d=TMD;d.on=true;const r=d.s.getBoundingClientRect();d.g=d.s.cloneNode(true);d.g.className='tm-s tm-gh';d.g.style.width=r.width+'px';d.g.style.height=r.height+'px';document.body.appendChild(d.g);d.s.classList.add('drag');document.body.classList.add('tm-dragging');dMove();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+  const dMove=()=>{const d=TMD;d.g.style.left=d.lx+'px';d.g.style.top=d.ly+'px';const el=document.elementFromPoint(d.lx,d.ly)?.closest('.tm-s');document.querySelectorAll('.tm-s.over').forEach(x=>x!==el&&x.classList.remove('over'));if(el&&el!==d.s)el.classList.add('over')};
+  dk.addEventListener('pointerdown',e=>{const s=e.target.closest('.tm-s');if(!s||e.button>0||!TMS[+s.dataset.i])return;TMD={i:+s.dataset.i,s,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.pointerType!=='mouse',on:false};if(TMD.t)TMD.tm=setTimeout(()=>{if(TMD&&!TMD.on)dStart()},300)});
+  addEventListener('pointermove',e=>{if(!TMD)return;TMD.lx=e.clientX;TMD.ly=e.clientY;const dx=e.clientX-TMD.x,dy=e.clientY-TMD.y;
+    if(!TMD.on){if(Math.hypot(dx,dy)>8){if(!TMD.t||Math.abs(dx)>Math.abs(dy))dStart();else{clearTimeout(TMD.tm);TMD=null}}return}e.preventDefault();dMove()});
+  addEventListener('pointerup',()=>dEnd(1));addEventListener('pointercancel',()=>dEnd(0));
+  document.addEventListener('touchmove',e=>{if(TMD&&TMD.on)e.preventDefault()},{passive:false});
+  dk.addEventListener('contextmenu',e=>{if(e.target.closest('.tm-s'))e.preventDefault()});
+  dk.addEventListener('click',e=>{const s=e.target.closest('.tm-s');if(s){if(Date.now()-TMNC<350)return;const i=+s.dataset.i;
+      if(TMS[i]){TMSEL=TMSEL===i?-1:i;tmDraw();return}TMSEL=-1;tmPick(i);return}
     const f=e.target.closest('[data-f]');if(f&&TMSEL>=0){TMS[TMSEL][1]=+f.dataset.f;tmDraw();return}
     const tb=e.target.closest('[data-tb]');if(tb&&TMSEL>=0){const s=TMS[TMSEL],u=TMM.get(s[0]),j=+tb.dataset.tb;if(s[4]==null)s[4]=(u.talents||[]).reduce((m,t,i)=>m|((t.kind==='ultra'?TMO.tal>=2:TMO.tal>=1)?1<<i:0),0);s[4]^=1<<j;tmDraw();return}
     const a=e.target.closest('[data-a]');if(a&&TMSEL>=0){const v=a.dataset.a;if(v==='rs'){TMS[TMSEL]=TMS[TMSEL].slice(0,2);tmDraw()}else if(v==='rm'){TMS[TMSEL]=null;TMSEL=-1;tmDraw()}else if(v==='ch'){const i=TMSEL;TMSEL=-1;tmPick(i)}else{TMSEL=-1;tmDraw()}return}

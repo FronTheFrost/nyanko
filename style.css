@@ -1044,3 +1044,9 @@ body:has(.tm-bar:not([hidden])) main{padding-bottom:80px}
 [data-theme=dark] .tm-tal button.on{background:#3a3218!important;border-color:#8a6d10!important}
 .tm-ev{font-size:12px;color:var(--mu)}.tm-ev b{color:var(--ac2)}
 .tm-sr{display:none}
+/* 편성 5차: 끌어서 자리 바꾸기 */
+.tm-s{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tm-s.drag{opacity:.3}
+.tm-s.over{outline:3px dashed var(--ac2);outline-offset:2px}
+.tm-gh{position:fixed!important;z-index:60;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 8px 20px rgba(0,0,0,.3);opacity:.95}
+body.tm-dragging{cursor:grabbing;-webkit-user-select:none;user-select:none}
