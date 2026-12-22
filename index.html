@@ -1,10 +1,10 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>냥코연구소</title><link rel="stylesheet" href="style.css?v=20261221j"></head><body>
+<title>냥코연구소</title><link rel="stylesheet" href="style.css?v=20261222a"></head><body>
 <main id="main"></main>
-<script src="common.js?v=20261221j"></script>
+<script src="common.js?v=20261222a"></script>
 <script>
-const TABS=[['티어표','tier.html'],['육성','growth.html'],['범용덱','deck.html'],['기타순위표','ranking.html'],['도감','units.html'],['내 캐릭','mine.html']];
+const TABS=[['티어표','tier.html'],['육성','growth.html'],['범용덱','deck.html'],['기타순위표','ranking.html'],['도감','units.html'],['내 캐릭','mine.html'],['편성','team.html']];
 const pad=id=>String(id).padStart(3,'0');
 const card=u=>{const k=lastK(u),f=u.forms[k];return`<a class="c" href="unit.html?id=${u.id}"><div class="top"><div class="pt">${u.id}<img src="img/u/${u.id}/${k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(f.name)}</div><div class="id">#${pad(u.id)}</div></div></div></a>`};
 // 업데이트 소식: data/updates.json 맨 앞 항목(가장 최근 버전)만 보여 줌
