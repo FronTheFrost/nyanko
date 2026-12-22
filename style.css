@@ -991,3 +991,11 @@ body:has(.tm-bar:not([hidden])) main{padding-bottom:80px}
 .tb5{grid-template-columns:repeat(4,1fr)}
 .tm-act[hidden]{display:none!important}
 @media(max-width:1023px){.tm-wrap{display:flex;flex-direction:column}.tm-main{display:contents}.tm-deck{order:1}.tm-side{order:2}#trs{order:3}}
+/* 편성 역할 표시(2026-12-22) */
+.tm-bg{display:flex}.tm-bg span{border-radius:0}.tm-bg span:first-child{border-radius:99px 0 0 99px}
+.tm-sr{display:flex;gap:2px;justify-content:center;flex-wrap:wrap}
+.tm-sr i,.tm-rt{font-style:normal;font-size:9.5px;font-weight:800;color:#fff;border-radius:5px;padding:0 4px;line-height:15px;white-space:nowrap}
+.tm-rt{font-size:11px;padding:1px 7px;line-height:17px}
+.tm-rc{display:flex;flex-wrap:wrap;gap:6px}.tm-rc span{display:inline-flex;align-items:center;gap:4px;background:var(--well);border-radius:99px;padding:3px 9px 3px 4px;font-size:13px}
+.tm-warn{font-size:12px;color:#b02a2a;background:#fde2e2;border-radius:8px;padding:5px 9px;margin:6px 0 0}
+[data-theme=dark] .tm-warn{background:#3b1f1f;color:#f3a6a6}
