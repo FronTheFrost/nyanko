@@ -59,7 +59,7 @@ function tmUnit(i){const s=TMS[i];if(!s)return null;const u=TMM.get(s[0]),k=Stri
   const has=x=>G.ab.some(a=>a.key===x);return{i,u,k,f,G,S,CB,has,lv:b+p,b,p,mb,mp,tl,cust:s[2]!=null||s[3]!=null||s[4]!=null}}
 function tmDps(x,EN){const tg=x.G.tr.some(t=>EN.has(t));if(x.has('attack_only')&&!tg)return 0;return dps(x.f,x.G,x.S,tmD(x.f),1,mkctx(x.G,EN,false,x.CB,[]))}
 // 역할(2026-12-22 사용자: 탱커·딜러·범용 구분). 기준은 같은 설정(레벨·본능)의 전체 캐릭 최종 진화와 비교한 상대값
-let TMQT=null,TMTB=new Map(),TMTL=new Map();const TMTV={SSS:1,SS:.9,S:.8,A:.66,B:.52,C:.38,D:.24};
+let TMQT=null,TMTB=new Map(),TMTL=new Map();const TMTV={SSS:1,SS:.9,S:.8,A:.66,B:.52,C:.38,D:.24},TMLV={SSS:1,SS:.93,S:.86,A:.79,B:.72,C:.65,D:.58};
 function tmQt(){const st={TN:TMO.tal>=1,TU:TMO.tal>=2,TL:{}},D=[],H=[];for(const u of TMU){const k=lastK(u),f=u.forms[k];if(!f.rawAttacks?.some(a=>a>0)||!/울트라|레전드/.test(f.rarity))continue;const G=derive(u,k,f,st),S=stats(f,f.maxBaseLevel||1,TMO.lv==='m'?(f.maxPlusLevel||0):0,G);D.push(dps(f,G,S,tmD(f),1,mkctx(G,new Set(),false,{},[])));H.push(S.hp*(G.ab.some(a=>a.key==='insanely_tough')?3:G.ab.some(a=>a.key==='resistant')?2:1))}
   const q=(a,p)=>{a.sort((x,y)=>x-y);return a[Math.floor(a.length*p)]||0};TMQT={D:[...D].sort((a,b)=>a-b),H:[...H].sort((a,b)=>a-b),k:TMO.lv+TMO.tal,d55:q(D,.55),d80:q(D,.8),h70:q(H,.7),h85:q(H,.85)}}
 const TMRL={wall:['고방','#8a826e'],tank:['탱커','#3b7dd8'],uni:['범용 딜러','#d9480f'],ld:['원거리 딜러','#9c36b5'],dps:['딜러','#e8590c'],cc:['방해','#2f9e44'],sup:['보조','#868e96']};
@@ -76,10 +76,10 @@ function tmQ(x){if(x.q!=null)return x.q;if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt()
   const d=tmPct(TMQT.D,x.bd??(x.bd=tmDps(x,new Set()))),h=tmPct(TMQT.H,x.S.hp*(x.has('insanely_tough')?3:x.has('resistant')?2:1)),sq=.75*Math.max(d,h)+.25*Math.min(d,h);
   // 후반용 티어(전체 비교)가 있으면 그걸, 없으면 시리즈 티어는 '시리즈 안에서의 순위'라(콜라보 SSS ≠ 전체 SSS) 수치 평가와 반반 섞음
   // 냥콤보용 캐릭(2026-12-22 사용자 예: 쿠니오군 — 스펙은 낮은데 냥콤보 때문에 티어가 높음): 티어 S 이상인데 수치가 울슈레·레전드 중 하위 35%면, 그 캐릭이 낀 냥콤보가 발동할 때만 티어 값, 아니면 수치 값
-  const tv=tl?TMTV[tl]:t&&!TMTL.size?TMTV[t]:null;if(tv!=null&&tv>=.8&&sq<.35&&TMC.some(c=>c.m.some(m=>m[0]===x.u.id))){x.cbu=1;x.tier=tl||t;x.tk=tl?'late':'';const on=TMA.act.some(c=>c.m.some(m=>m[0]===x.u.id));x.cbon=on;return x.q=on?tv:sq}
-  if(tl){x.tier=tl;x.tk='late';return x.q=TMTV[tl]}
-  // 후반용 티어를 채운 뒤엔 거기에 없는 캐릭 = D 아래(2026-12-22 사용자). 0.1~0.22, 그 안에서만 수치로 차이
-  if(TMTL.size){x.tier='';x.tk='under';return x.q=.1+.12*sq}
+  const tv=tl?TMLV[tl]:t&&!TMTL.size?TMTV[t]:null;if(tv!=null&&/^S/.test(tl||t)&&sq<.35&&TMC.some(c=>c.m.some(m=>m[0]===x.u.id))){x.cbu=1;x.tier=tl||t;x.tk=tl?'late':'';const on=TMA.act.some(c=>c.m.some(m=>m[0]===x.u.id));x.cbon=on;return x.q=on?tv:sq}
+  if(tl){x.tier=tl;x.tk='late';return x.q=TMLV[tl]}
+  // 후반용 티어 = 후반에 쓸 만한 캐릭만 고른 표(사용자 2026-12-22): 후반용 D도 종합 D보다 훨씬 좋음 → 후반용 값은 D .58~SSS 1(TMLV), 거기에 없는 캐릭은 성능이 모자라서 뺀 것 → .1~.4(수치로만 차이)
+  if(TMTL.size){x.tier='';x.tk='under';return x.q=.1+.3*sq}
   if(t){x.tier=t;return x.q=.4*TMTV[t]+.6*sq}return x.q=sq}
 function tmHp(x,EN){return x.S.hp/(mkctx(x.G,EN,false,x.CB,[]).r||1)}
 // ---------- 그리기 ----------
