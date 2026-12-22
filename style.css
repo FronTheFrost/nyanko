@@ -1031,3 +1031,6 @@ body:has(.tm-bar:not([hidden])) main{padding-bottom:80px}
 .tm-cs{font-size:clamp(9px,2.7vw,16px);-webkit-text-stroke:2.5px #1d1d1b}
 .tm-s em{font-size:9px;padding:0 3px}
 @media(max-width:600px){.tm-row{gap:5px}#r1,#r2{padding:6px}.tm-s{border-width:2px}.tm-s u{display:none}}
+/* 편성 3차: 1줄/2줄 글자 뺌, 위 줄은 옅은 바탕만 */
+#r1{border:0;background:#fff6cc}
+[data-theme=dark] #r1{background:#3a3218}
