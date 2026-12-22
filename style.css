@@ -999,3 +999,35 @@ body:has(.tm-bar:not([hidden])) main{padding-bottom:80px}
 .tm-rc{display:flex;flex-wrap:wrap;gap:6px}.tm-rc span{display:inline-flex;align-items:center;gap:4px;background:var(--well);border-radius:99px;padding:3px 9px 3px 4px;font-size:13px}
 .tm-warn{font-size:12px;color:#b02a2a;background:#fde2e2;border-radius:8px;padding:5px 9px;margin:6px 0 0}
 [data-theme=dark] .tm-warn{background:#3b1f1f;color:#f3a6a6}
+/* 편성 2차(2026-12-22): 게임 편성 화면처럼 그림만 크게 + 코스트 표시, 캐릭별 레벨·본능, 밸런스 점수 */
+.tm-row{gap:8px}
+.tm-c{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tm-s{padding:0;border:3px solid #1d1d1b;border-radius:6px;background:#fff;aspect-ratio:104/79;overflow:hidden;display:block;width:100%}
+.tm-s .pt,.tm-s img{width:100%!important;max-width:none!important;height:100%!important;display:block;object-fit:cover;border:0;border-radius:0}
+.tm-s em{top:3px;left:3px;font-size:10px;padding:0 4px;border-radius:4px;z-index:1}
+.tm-s u{position:absolute;top:3px;right:3px;text-decoration:none;font-size:9.5px;font-weight:800;background:var(--ac2);color:#fff;border-radius:4px;padding:0 4px;z-index:1}
+.tm-cs{position:absolute;right:3px;bottom:1px;font-size:clamp(11px,3.4vw,17px);font-weight:900;color:#FFD43B;-webkit-text-stroke:3px #1d1d1b;paint-order:stroke fill;letter-spacing:-.5px;line-height:1.1}
+.tm-s.em{min-height:0;border:3px solid rgba(0,0,0,.12);background:rgba(0,0,0,.05);display:flex;align-items:center;justify-content:center}
+.tm-n{font-size:clamp(22px,7vw,40px);font-weight:900;color:rgba(0,0,0,.18)}
+.tm-s.sel{outline:3px solid var(--ac);outline-offset:2px;transform:translateY(-3px);box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.tm-s.tgt{border-color:var(--ac2)}
+.tm-sr{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;min-height:15px}
+#r1{background:#fff6cc;border:2px dashed #e0b400;padding:8px}
+#r2{padding:8px}
+.tm-lv{display:inline-flex;align-items:center;gap:4px;font-size:12.5px}.tm-lv input{width:54px;padding:4px 6px;font-size:13px}.tm-lv small{color:var(--mu);font-size:11px}
+.tm-tls button{font-size:12px!important;padding:5px 8px!important}
+.tm-sc{display:flex;gap:12px;align-items:center;margin:10px 0 4px}
+.tm-sg{flex:0 0 auto;width:88px;height:88px;border-radius:50%;border:3px solid #1d1d1b;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:#fff}
+.tm-sg b{font-size:30px;font-weight:900;line-height:1}.tm-sg small{font-size:11px;color:var(--mu)}
+.tm-sg i{position:absolute;right:-6px;top:-6px;font-style:normal;font-weight:900;font-size:15px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #1d1d1b;background:var(--ac);color:#1d1d1b}
+.tm-sg.gS i{background:linear-gradient(135deg,#ff5fa2,#ffb347)}.tm-sg.gA i{background:#51cf66}.tm-sg.gB i{background:var(--ac)}.tm-sg.gC i{background:#ffa94d}.tm-sg.gD i{background:#ff8787}
+.tm-sp{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}
+.tm-sp div{display:grid;grid-template-columns:58px 1fr 40px;gap:6px;align-items:center;font-size:11.5px}.tm-sp label{color:var(--mu)}.tm-sp b{text-align:right;font-variant-numeric:tabular-nums}
+.tm-tips{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--mu)}.tm-tips li{margin:2px 0}
+[data-theme=dark] .tm-s{background:#fff}[data-theme=dark] .tm-sg{background:var(--card);border-color:var(--ink)}
+[data-theme=dark] .tm-s.em{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04)}[data-theme=dark] .tm-n{color:rgba(255,255,255,.2)}
+.tm-s .pt{position:relative;border:0!important;background:transparent!important;font-size:0;box-shadow:none!important;padding:0;margin:0}
+.tm-s .pt img{position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:cover}
+.tm-cs{font-size:clamp(9px,2.7vw,16px);-webkit-text-stroke:2.5px #1d1d1b}
+.tm-s em{font-size:9px;padding:0 3px}
+@media(max-width:600px){.tm-row{gap:5px}#r1,#r2{padding:6px}.tm-s{border-width:2px}.tm-s u{display:none}}

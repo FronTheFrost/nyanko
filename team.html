@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>편성 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261222b"></head><body>
+<title>편성 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261222c"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="tr-top"><h1 class="rk-h">편성</h1><span>캐릭을 골라 10칸을 채우면 냥콤보·능력·속성별 화력을 바로 계산해요</span></div>
@@ -26,7 +26,7 @@
 <input id="tmq" type="search" placeholder="이름·초성으로 찾기" autocomplete="off">
 <div class="tm-pkf"><span class="seg" id="pkr"></span><label class="tm-own" id="pkol"><input type="checkbox" id="pko"> 가진 캐릭만</label></div>
 <div class="tm-pkl" id="pkl"></div></dialog>
-<script src="common.js?v=20261222b"></script>
+<script src="common.js?v=20261222c"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 // 편성(2026-12-22 사용자 요청): 10칸 중 1줄(1~5칸)만 냥콤보 적용. 저장 localStorage nyk_team, 주소 #t=36진수.진화_...
@@ -41,10 +41,10 @@ const TMXT={zombie:['zombie_killer','좀비 킬러'],aku:['shield_piercer','쉴�
 const tmIco=k=>ICON[k]?`<img src="img/i/${ICON[k]}.png" alt="" onerror="this.remove()">`:'';
 const tmTI=t=>`<img src="img/i/${ICONID[GTRID[t]]}.png" alt="" onerror="this.remove()">`;
 const tmNm=(u,k)=>u.forms[k]?.name||'#'+u.id;
-const tmHash=()=>TMS.map(x=>x?x[0].toString(36)+'.'+x[1]:'-').join('_').replace(/(_-)+$/,'');
+const tmHash=()=>TMS.map(x=>x?[x[0].toString(36),x[1],...(x[2]!=null||x[3]!=null||x[4]!=null?[x[2]??'',x[3]??'',x[4]??'']:[])].join('.'):'-').join('_').replace(/(_-)+$/,'');
 function tmSave(){try{localStorage.setItem('nyk_team',JSON.stringify({s:TMS,o:TMO}))}catch(e){}history.replaceState(null,'',TMS.some(Boolean)?'#t='+tmHash():location.pathname+location.search)}
 function tmLoad(){const h=location.hash.match(/^#t=(.+)$/);
-  if(h){TMS=h[1].split('_').map(p=>{const m=p.match(/^([0-9a-z]+)\.(\d)$/);return m?[parseInt(m[1],36),+m[2]]:null}).concat(Array(10).fill(null)).slice(0,10)}
+  if(h){TMS=h[1].split('_').map(p=>{const m=p.match(/^([0-9a-z]+)\.(\d)(?:\.(\d*)\.(\d*)\.(\d?))?$/);if(!m)return null;const v=x=>x===''||x==null?null:+x;return[parseInt(m[1],36),+m[2],v(m[3]),v(m[4]),v(m[5])]}).concat(Array(10).fill(null)).slice(0,10)}
   try{const o=JSON.parse(localStorage.getItem('nyk_team')||'null');if(o){if(!h)TMS=(o.s||[]).concat(Array(10).fill(null)).slice(0,10);Object.assign(TMO,o.o||{})}}catch(e){}
   TMS=TMS.map(x=>x&&TMM.get(x[0])?.forms[x[1]]?x:null);const seen=new Set();TMS=TMS.map(x=>x&&!seen.has(x[0])&&seen.add(x[0])?x:null)}
 const tmOwn=()=>{try{const n=+localStorage.getItem('nyk_slot')||1,a=JSON.parse(localStorage.getItem(n>1?'nyk_own_'+n:'nyk_own')||'[]');return new Set(a.map(Number))}catch(e){return new Set()}};
@@ -56,8 +56,8 @@ function tmCombos(){const r=new Map();for(let i=0;i<5;i++){const s=TMS[i];if(s)r
   return{act,near,A}}
 const tmD=f=>{const R=f.actualRanges||[];if(!R.length)return 0;const lo=Math.max(...R.map(r=>r.minimum)),hi=Math.min(...R.map(r=>r.maximum));return lo<=hi?lo:R[0].minimum};
 function tmUnit(i){const s=TMS[i];if(!s)return null;const u=TMM.get(s[0]),k=String(s[1]),f=u?.forms[k];if(!f)return null;
-  const CB=cbTotals(TMA.A,TMC,u.id),st={TN:TMO.tal>=1,TU:TMO.tal>=2,TL:{},CB},G=derive(u,k,f,st),b=f.maxBaseLevel||1,p=TMO.lv==='m'?(f.maxPlusLevel||0):0,S=stats(f,b,p,G,CB);
-  const has=x=>G.ab.some(a=>a.key===x);return{i,u,k,f,G,S,CB,has,lv:b+p}}
+  const tl=s[4]??TMO.tal,mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,CB=cbTotals(TMA.A,TMC,u.id),st={TN:tl>=1,TU:tl>=2,TL:{},CB},G=derive(u,k,f,st),b=Math.min(mb,Math.max(1,s[2]??mb)),p=Math.min(mp,Math.max(0,s[3]??(TMO.lv==='m'?mp:0))),S=stats(f,b,p,G,CB);
+  const has=x=>G.ab.some(a=>a.key===x);return{i,u,k,f,G,S,CB,has,lv:b+p,b,p,mb,mp,tl,cust:s[2]!=null||s[3]!=null||s[4]!=null}}
 function tmDps(x,EN){const tg=x.G.tr.some(t=>EN.has(t));if(x.has('attack_only')&&!tg)return 0;return dps(x.f,x.G,x.S,tmD(x.f),1,mkctx(x.G,EN,false,x.CB,[]))}
 // 역할(2026-12-22 사용자: 탱커·딜러·범용 구분). 기준은 같은 설정(레벨·본능)의 전체 캐릭 최종 진화와 비교한 상대값
 let TMQT=null;
@@ -73,13 +73,13 @@ function tmRole(x){if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt();const Q=TMQT,{G,S,f}
 const tmRT=k=>`<i class="tm-rt" style="background:${TMRL[k][1]}">${TMRL[k][0]}</i>`;
 function tmHp(x,EN){return x.S.hp/(mkctx(x.G,EN,false,x.CB,[]).r||1)}
 // ---------- 그리기 ----------
-function tmSlot(i){const s=TMS[i];if(!s)return`<button type="button" class="tm-s em${TMSEL>=0?' tgt':''}" data-i="${i}"><span>＋</span></button>`;
-  const u=TMM.get(s[0]),k=String(s[1]),nf=Object.keys(u.forms).length;
-  return`<button type="button" class="tm-s${TMSEL===i?' sel':''}${TMSEL>=0&&TMSEL!==i?' tgt':''}" data-i="${i}">${uimg(u,null,k)}${nf>1?`<em>${k}진</em>`:''}<span>${esc(tmNm(u,k))}</span>${(()=>{const x=TMX.find(y=>y.i===i);return x?`<b class="tm-sr">${tmRole(x).map(k=>`<i style="background:${TMRL[k][1]}" title="${TMRL[k][0]}">${TMRL[k][0][0]==='원'?'원딜':TMRL[k][0][0]==='범'?'범용':TMRL[k][0].slice(0,2)}</i>`).join('')}</b>`:''})()}</button>`}
+function tmSlot(i){const s=TMS[i];if(!s)return`<button type="button" class="tm-s em${TMSEL>=0?' tgt':''}" data-i="${i}"><span class="tm-n">${i+1}</span></button>`;
+  const u=TMM.get(s[0]),k=String(s[1]),nf=Object.keys(u.forms).length,x=TMX.find(y=>y.i===i);
+  return`<button type="button" class="tm-s${TMSEL===i?' sel':''}${TMSEL>=0&&TMSEL!==i?' tgt':''}" data-i="${i}" title="${esc(tmNm(u,k))}">${uimg(u,'',k)}${nf>1?`<em>${k}진</em>`:''}${x&&x.cust?`<u>Lv${x.b}${x.p?'+'+x.p:''}</u>`:''}${x?`<b class="tm-cs">${Math.round(x.G.cost)}원</b>`:''}</button>${x?`<span class="tm-sr">${tmRole(x).map(k=>`<i style="background:${TMRL[k][1]}" title="${TMRL[k][0]}">${TMRL[k][0][0]==='원'?'원딜':TMRL[k][0][0]==='범'?'범용':TMRL[k][0].slice(0,2)}</i>`).join('')}</span>`:'<span class="tm-sr"></span>'}`}
 function tmAct(){const a=$('#act');if(TMSEL<0||!TMS[TMSEL]){a.hidden=true;return}const[id,k]=TMS[TMSEL],u=TMM.get(id),ks=Object.keys(u.forms).sort((x,y)=>x-y);
-  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}<span class="tm-ah">다른 칸을 누르면 자리를 바꿔요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
+  a.innerHTML=`<b>${esc(tmNm(u,String(k)))}</b>${ks.length>1?`<span class="seg">${ks.map(x=>`<button type="button" data-f="${x}" class="${+x===k?'on':''}">${x}진</button>`).join('')}</span>`:''}${(()=>{const x=TMX.find(y=>y.i===TMSEL);if(!x)return'';const tl=TMS[TMSEL][4];return`<span class="tm-lv">Lv <input type="number" data-lv min="1" max="${x.mb}" value="${x.b}">${x.mp?` + <input type="number" data-pl min="0" max="${x.mp}" value="${x.p}">`:''}<small>최대 ${x.mb}${x.mp?'+'+x.mp:''}</small></span>${+k>=3&&u.talents?.length?`<span class="seg tm-tls">${[['','기본'],[0,'본능 X'],[1,'본능'],[2,'초본능']].map(([v,l])=>`<button type="button" data-tl="${v}" class="${(tl??'')===v?'on':''}">${l}</button>`).join('')}</span>`:''}${x.cust?'<button type="button" data-a="rs">기본값으로</button>':''}`})()}<span class="tm-ah">다른 칸을 누르면 자리를 바꿔요</span><a href="unit.html?id=${id}&f=${k}">상세 ›</a><button type="button" data-a="ch">바꾸기</button><button type="button" data-a="rm">빼기</button><button type="button" data-a="x">닫기</button>`;a.hidden=false}
 function tmDraw(){TMA=tmCombos();TMX=TMS.map((_,i)=>tmUnit(i)).filter(Boolean);
-  $('#r1').innerHTML=[0,1,2,3,4].map(tmSlot).join('');$('#r2').innerHTML=[5,6,7,8,9].map(tmSlot).join('');tmAct();
+  const cell=i=>`<div class="tm-c">${tmSlot(i)}</div>`;$('#r1').innerHTML=[0,1,2,3,4].map(cell).join('');$('#r2').innerHTML=[5,6,7,8,9].map(cell).join('');tmAct();
   document.querySelectorAll('#olv button').forEach(b=>b.classList.toggle('on',b.dataset.v===TMO.lv));document.querySelectorAll('#otal button').forEach(b=>b.classList.toggle('on',+b.dataset.v===TMO.tal));
   tmStatus();tmTraits();tmSave()}
 function tmStatus(){const X=TMX,cost=X.reduce((a,x)=>a+x.G.cost,0),c1=X.filter(x=>x.i<5).reduce((a,x)=>a+x.G.cost,0),{act,near}=TMA;
@@ -89,15 +89,29 @@ function tmStatus(){const X=TMX,cost=X.reduce((a,x)=>a+x.G.cost,0),c1=X.filter(x
   const ce={};for(const c of act)ce[c.t.replace(/【.*?】/,'').trim()]=1;
   const R=TMX.length?tmRank():null;
   const html=X.length?`<div class="tm-sum"><div><small>편성</small><b>${X.length}<i>/10</i></b></div><div><small>코스트 합</small><b>${n(cost)}<i>원</i></b><small>1줄 ${n(c1)} · 2줄 ${n(cost-c1)}</small></div><div><small>냥콤보</small><b>${act.length}<i>개</i></b></div></div>
+   ${(()=>{const S=tmScore();if(!S)return'';return`<div class="tm-sc"><div class="tm-sg g${S.g}"><b>${S.tot}</b><small>점</small><i>${S.g}</i></div><div class="tm-sp">${S.P.map(([l,v,m])=>`<div><label>${l}</label><span class="tm-bg"><span style="width:${(v/m*100).toFixed(0)}%;background:${v/m>=.7?'#2f9e44':v/m>=.4?'var(--ac)':'#e03131'}"></span></span><b>${Math.round(v)}/${m}</b></div>`).join('')}</div></div>${S.P.filter(p=>p[3]).length?`<ul class="tm-tips">${S.P.filter(p=>p[3]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).slice(0,3).map(p=>`<li>${esc(p[3])}</li>`).join('')}</ul>`:''}`})()}
    ${R?`<div class="tm-rk"><span><b>강한 속성</b>${R.hi.map(([t])=>`<i>${tmTI(t)}${esc(TR[t])}</i>`).join('')}</span><span><b>약한 속성</b>${R.lo.map(([t])=>`<i>${tmTI(t)}${esc(TR[t])}</i>`).join('')}</span></div>`:''}
    ${(()=>{const c={};for(const x of X)for(const k of tmRole(x))c[k]=(c[k]||0)+1;const w=[];if(!c.wall)w.push('벽(싸고 빨리 나오는 캐릭)이 없어요');if(!c.tank&&!c.wall)w.push('앞에서 버텨 줄 캐릭이 없어요');if(!c.dps&&!c.uni&&!c.ld)w.push('딜러가 없어요');
      return`<h3>역할 구성</h3><div class="tm-rc">${Object.keys(TMRL).filter(k=>c[k]).map(k=>`<span>${tmRT(k)}<b>${c[k]}</b></span>`).join('')}</div>${w.length?`<p class="tm-warn">${w.join(' · ')}</p>`:''}`})()}
    <h3>발동 중인 냥콤보 <small>1줄 기준</small></h3>${act.length?`<div class="tm-cbs">${act.map(c=>`<div class="tm-cb"><b>${esc(c.n)}</b><span>${esc(c.t)}</span>${c.x?`<small>일부 캐릭에게만 적용</small>`:''}</div>`).join('')}</div>`:`<p class="tm-no">아직 없어요. 1줄에 냥콤보 멤버를 모아 보세요.</p>`}
-   ${near.length?`<details class="tm-nr"><summary>한 명만 더 있으면 되는 냥콤보 ${near.length}</summary>${near.slice(0,30).map(({c,m,low,up})=>{const u=TMM.get(m[0]);return`<div class="tm-cb near">${u?`<button type="button" class="tm-nu" data-add="${m[0]}.${m[1]}" title="${low?'2줄에서 1줄로 옮기기':'1줄에 넣기'}">${uimg(u,null,m[1])}</button>`:''}<div><b>${esc(c.n)}</b><span>${esc(c.t)}</span><small>${u?esc(tmNm(u,String(m[1])))+(up?' 진화를 '+m[1]+'진 이상으로':low?' · 2줄에 있어요 → 1줄로':' 추가'):''}</small></div></div>`}).join('')}</details>`:''}
+   ${near.length?`<details class="tm-nr"><summary>한 명만 더 있으면 되는 냥콤보 ${near.length}</summary>${near.slice(0,30).map(({c,m,low,up})=>{const u=TMM.get(m[0]);return`<div class="tm-cb near">${u?`<button type="button" class="tm-nu" data-add="${m[0]}.${m[1]}" title="${low?'2줄에서 1줄로 옮기기':'1줄에 넣기'}">${uimg(u,'',m[1])}</button>`:''}<div><b>${esc(c.n)}</b><span>${esc(c.t)}</span><small>${u?esc(tmNm(u,String(m[1])))+(up?' 진화를 '+m[1]+'진 이상으로':low?' · 2줄에 있어요 → 1줄로':' 추가'):''}</small></div></div>`}).join('')}</details>`:''}
    <h3>가진 능력 <small>${abl.length}종</small></h3><div class="tm-abs">${abl.map(([k,e])=>`<span title="${esc(e.l)}">${tmIco(k)||`<b>${esc(e.l.slice(0,2))}</b>`}${e.n>1?`<i>${e.n}</i>`:''}<em>${esc(e.l)}</em></span>`).join('')}</div>`
    :`<p class="tm-no">빈 칸의 ＋를 눌러 캐릭을 넣어 보세요. 1줄(위 5칸)에 넣은 캐릭끼리만 냥콤보가 발동해요.</p>`;
   $('#st').innerHTML=`<h2>현재 상태</h2>${html}`;
   const bar=$('#bar');bar.hidden=!X.length;bar.innerHTML=`<span>편성 <b>${X.length}</b>/10</span><span>코스트 <b>${n(cost)}</b>원</span><span>냥콤보 <b>${act.length}</b></span><button type="button" id="bgo">상태 보기 ▾</button>`}
+// 밸런스 점수 0~100(2026-12-22 사용자 요청). 항목: 벽15·탱커(체력·맷집 반영)15·화력25·속성 대응20·방해10·코스트10·사거리5
+function tmScore(){const X=TMX;if(!X.length)return null;if(!TMQT||TMQT.k!==TMO.lv+TMO.tal)tmQt();const Q=TMQT,R=X.map(x=>[x,tmRole(x)]),P=[];
+  const w=R.filter(([,r])=>r.includes('wall')).length;P.push(['벽',w>=2?15:w?10:0,15,w>=2?'':'싸고 빨리 나오는 벽을 '+(2-w)+'개 더 넣어 보세요']);
+  const tq=X.filter(x=>!R.find(r=>r[0]===x)[1].includes('wall')&&(x.f.recognitionRange||0)<450).map(x=>Math.min(1.5,x.S.hp*(x.has('insanely_tough')?3:x.has('resistant')?2:1)/Q.h85)).sort((a,b)=>b-a);
+  const ts=Math.min(15,15*((tq[0]||0)+(tq[1]||0))/2);P.push(['탱커',ts,15,ts<10?'체력이 높거나 맷집이 좋은 앞라인이 부족해요(체력 낮은 근접 캐릭은 탱커 가치가 낮음)':'']);
+  const sd=X.reduce((a,x)=>a+(x.bd??(x.bd=tmDps(x,new Set()))),0),ds=Math.min(25,25*sd/(Q.d80*6));P.push(['화력',ds,25,ds<17?'초당 데미지가 높은 딜러를 더 넣어 보세요':'']);
+  const ef=['strong','massive_damage','insane_damage','resistant','insanely_tough','freeze','slow','weaken','knockback','curse'],uni=R.some(([,r])=>r.includes('uni'));let cv=0;const miss=[];
+  for(const t of TMT.filter(t=>t!=='traitless')){let c=0;for(const x of X){if(t==='metal'){if(x.has('critical')||x.has('metal_killer'))c=1;continue}if(x.G.tr.includes(t))c=Math.max(c,ef.some(k=>x.has(k))?1:.6)}if(uni&&t!=='metal')c=Math.min(1,c+.3);cv+=c;if(c<.6)miss.push(TR[t])}
+  const cs=20*cv/9;P.push(['속성 대응',cs,20,miss.length?'대응이 약한 속성: '+miss.join(', '):'']);
+  const cc=R.filter(([,r])=>r.includes('cc')).length;P.push(['방해',cc>=2?10:cc?6:0,10,cc>=2?'':'멈춤·느리게 같은 방해 캐릭이 '+(cc?'하나뿐이에요':'없어요')]);
+  const nw=X.filter(x=>!R.find(r=>r[0]===x)[1].includes('wall')),av=nw.length?nw.reduce((a,x)=>a+x.G.cost,0)/nw.length:0,co=Math.max(0,Math.min(10,10*(6000-av)/2500));P.push(['코스트',co,10,co<6?'비싼 캐릭이 많아 초반에 돈이 모자랄 수 있어요':'']);
+  const ld=X.some(x=>(x.f.recognitionRange||0)>=450);P.push(['사거리',ld?5:0,5,ld?'':'사거리 450 이상인 캐릭이 없어요']);
+  const tot=Math.round(P.reduce((a,p)=>a+p[1],0));return{tot,P,g:tot>=85?'S':tot>=70?'A':tot>=55?'B':tot>=40?'C':'D'}}
 function tmTS(){return TMT.map(t=>{const EN=new Set([t]),tg=TMX.filter(x=>x.G.tr.includes(t));
   return{t,tg,dt:tg.reduce((a,x)=>a+tmDps(x,EN),0),d:TMX.reduce((a,x)=>a+tmDps(x,EN),0),h:TMX.reduce((a,x)=>a+tmHp(x,EN),0),db:TMDB.map(([k,l])=>[k,l,tg.filter(x=>x.has(k)).length]).filter(a=>a[2]),ef:TMEF.map(([k,l])=>[k,l,tg.filter(x=>x.has(k)).length]).filter(a=>a[2]),xt:TMXT[t]?[TMXT[t][0],TMXT[t][1],TMX.filter(x=>x.has(TMXT[t][0])).length]:null}})}
 function tmRank(){const L=tmTS().filter(r=>r.t!=='metal').map(r=>[r.t,r.d]).sort((a,b)=>b[1]-a[1]);return L.length?{hi:L.slice(0,2),lo:L.slice(-2).reverse()}:null}
@@ -106,7 +120,7 @@ function tmTraits(){if(!TMX.length){$('#trs').innerHTML='<h2>속성별 통계</h
   const bar=(v,m,c)=>`<span class="tm-bg"><span style="width:${Math.min(100,v/m*100).toFixed(1)}%;background:${c}"></span></span>`;
   const sp=TMSX.map(([e,l,k])=>{const X=TMX.filter(x=>x.has(k));return X.length?`<span class="tm-sx">${tmIco(k)}<b>${l}</b> ${X.length}명 · 화력 ${n(X.reduce((a,x)=>a+tmDps(x,new Set([e])),0))}</span>`:''}).join('');
   $('#trs').innerHTML=`<h2>속성별 통계</h2><p class="tm-help">화력 = 편성 전체의 초당 기대 데미지 합(대항·크리티컬·파동 등 확률 반영). 막대의 <b style="color:var(--ac2)">진한 부분</b>은 그 속성 대응 캐릭, <b>노란 부분</b>은 나머지 캐릭(범용 딜러 등 — 대응이 아니어도 기본 데미지는 모든 적에게 들어감). 내구 = 체력 합(맷집 등으로 받는 피해가 줄면 그만큼 늘려 계산). 속성 없는 적 기준 화력 <b>${n(base)}</b> · 체력 <b>${n(bh)}</b></p>
-  <div class="tm-tl">${L.map(r=>`<div class="tm-t${r.t==='metal'?' mt':''}"><div class="tm-th">${tmTI(r.t)}<b>${esc(TR[r.t])}</b><span class="tm-tc">${r.tg.length?`대응 ${r.tg.length}명`:'대응 없음'}</span><span class="tm-tu">${r.tg.slice(0,8).map(x=>uimg(x.u,null,x.k)).join('')}</span></div>
+  <div class="tm-tl">${L.map(r=>`<div class="tm-t${r.t==='metal'?' mt':''}"><div class="tm-th">${tmTI(r.t)}<b>${esc(TR[r.t])}</b><span class="tm-tc">${r.tg.length?`대응 ${r.tg.length}명`:'대응 없음'}</span><span class="tm-tu">${r.tg.slice(0,8).map(x=>uimg(x.u,'',x.k)).join('')}</span></div>
    <div class="tm-bs"><label>화력</label>${(()=>{const m=r.t==='metal'?Math.max(r.d,1):md;return`<span class="tm-bg" title="대응 캐릭 ${n(r.dt)} + 나머지(범용 등) ${n(r.d-r.dt)}"><span style="width:${Math.min(100,r.dt/m*100).toFixed(1)}%;background:var(--ac2)"></span><span style="width:${Math.min(100,(r.d-r.dt)/m*100).toFixed(1)}%;background:var(--ac)"></span></span>`})()}<b>${n(r.d)}${base?`<i>${r.d>=base?'×'+(r.d/base).toFixed(2):''}</i>`:''}</b>
    <label>내구</label>${bar(r.h,r.t==='metal'?Math.max(r.h,1):mh,'#7aa874')}<b>${n(r.h)}</b></div>
    <div class="tm-ch">${r.db.map(([k,l,c])=>`<span>${tmIco(k)}${l} ${c}</span>`).join('')}${r.ef.map(([k,l,c])=>`<span class="e">${tmIco(k)}${l} ${c}</span>`).join('')}${r.xt?`<span class="${r.xt[2]?'k':'w'}">${tmIco(r.xt[0])}${r.xt[1]} ${r.xt[2]||'없음'}</span>`:''}${!r.db.length&&!r.ef.length&&r.tg.length===0?'<span class="w">방해·대항 능력 없음</span>':''}</div></div>`).join('')}</div>
@@ -127,9 +141,11 @@ function tmPut(i,id,k){const j=TMS.findIndex(x=>x&&x[0]===id);if(j>=0&&j!==i){TM
       if(TMSEL>=0){if(TMSEL!==i)[TMS[TMSEL],TMS[i]]=[TMS[i],TMS[TMSEL]];TMSEL=-1;tmDraw();return}
       if(TMS[i]){TMSEL=i;tmDraw();return}tmPick(i);return}
     const f=e.target.closest('[data-f]');if(f&&TMSEL>=0){TMS[TMSEL][1]=+f.dataset.f;tmDraw();return}
-    const a=e.target.closest('[data-a]');if(a&&TMSEL>=0){const v=a.dataset.a;if(v==='rm'){TMS[TMSEL]=null;TMSEL=-1;tmDraw()}else if(v==='ch'){const i=TMSEL;TMSEL=-1;tmPick(i)}else{TMSEL=-1;tmDraw()}return}
+    const tb=e.target.closest('[data-tl]');if(tb&&TMSEL>=0){TMS[TMSEL][4]=tb.dataset.tl===''?null:+tb.dataset.tl;tmDraw();return}
+    const a=e.target.closest('[data-a]');if(a&&TMSEL>=0){const v=a.dataset.a;if(v==='rs'){TMS[TMSEL]=TMS[TMSEL].slice(0,2);tmDraw()}else if(v==='rm'){TMS[TMSEL]=null;TMSEL=-1;tmDraw()}else if(v==='ch'){const i=TMSEL;TMSEL=-1;tmPick(i)}else{TMSEL=-1;tmDraw()}return}
     const o=e.target.closest('#olv [data-v]');if(o){TMO.lv=o.dataset.v;tmDraw();return}
     const t=e.target.closest('#otal [data-v]');if(t){TMO.tal=+t.dataset.v;tmDraw();return}});
+  $('.tm-deck').addEventListener('change',e=>{const el=e.target;if(TMSEL<0||!TMS[TMSEL])return;if(el.matches('[data-lv]'))TMS[TMSEL][2]=+el.value||1;else if(el.matches('[data-pl]'))TMS[TMSEL][3]=+el.value||0;else return;tmDraw()});
   $('#tmq').oninput=e=>{TMQ=e.target.value;tmList()};
   $('#pkr').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;TMRR=b.dataset.r;document.querySelectorAll('#pkr button').forEach(x=>x.classList.toggle('on',x===b));tmList()};
   $('#pko').onchange=e=>{TMOWN=e.target.checked;tmList()};
