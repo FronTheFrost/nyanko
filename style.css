@@ -1034,3 +1034,13 @@ body:has(.tm-bar:not([hidden])) main{padding-bottom:80px}
 /* 편성 3차: 1줄/2줄 글자 뺌, 위 줄은 옅은 바탕만 */
 #r1{border:0;background:#fff6cc}
 [data-theme=dark] #r1{background:#3a3218}
+/* 편성 4차: 캐릭별 본능 고르기, 평가 */
+.tm-tal{display:flex;flex-wrap:wrap;gap:4px;align-items:center;flex:1 1 100%}
+.tm-tal small{color:var(--mu);font-size:11.5px;margin-right:2px}
+.tm-tal button{display:inline-flex;align-items:center;gap:3px;font-size:11.5px!important;padding:3px 8px 3px 3px!important;border:1.5px solid var(--line)!important;border-radius:99px!important;background:var(--card)!important;color:var(--mu)!important;opacity:.75}
+.tm-tal button img{width:20px;height:20px}
+.tm-tal button em{font-style:normal;font-size:9.5px;font-weight:800;background:#7048e8;color:#fff;border-radius:4px;padding:0 3px}
+.tm-tal button.on{opacity:1;color:var(--tx)!important;background:#fff6cc!important;border-color:#e0b400!important}
+[data-theme=dark] .tm-tal button.on{background:#3a3218!important;border-color:#8a6d10!important}
+.tm-ev{font-size:12px;color:var(--mu)}.tm-ev b{color:var(--ac2)}
+.tm-sr{display:none}
