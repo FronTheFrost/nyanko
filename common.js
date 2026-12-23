@@ -263,3 +263,9 @@ async function imgSheet(b,fn,title){document.querySelector('.ims')?.remove();con
   const m=document.querySelector('.ims'),cl=()=>{m.remove();if(!mob)URL.revokeObjectURL(u)};m.onclick=async e=>{if(e.target===m||e.target.closest('.ims-x'))return cl();
     if(e.target.closest('.ims-s'))await imgShr(b,fn);
     if(e.target.closest('.ims-d')){if(isIOS()){if(!await imgShr(b,fn))imgDown(b,fn)}else imgDown(b,fn)}}}
+
+// ===== 스탯 비교(도감 → compare.html) 공통: 고른 캐릭 [[유닛 번호,진화,본능]...] 최대 3, localStorage nyk_cmp =====
+const CMPMAX=3;
+const cmpGet=()=>{try{const a=JSON.parse(localStorage.getItem('nyk_cmp'));return Array.isArray(a)?a.filter(x=>Array.isArray(x)&&x.length>=2).slice(0,CMPMAX).map(([i,k,m])=>[+i,String(k),String(m??'0')]):[]}catch(e){return[]}};
+const cmpSet=a=>{try{localStorage.setItem('nyk_cmp',JSON.stringify(a))}catch(e){}};
+const cmpUrl=a=>'compare.html#u='+a.map(x=>x.join('.')).join('_');

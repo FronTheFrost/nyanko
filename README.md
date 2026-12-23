@@ -5,6 +5,7 @@ https://fronthefrost.github.io/nyanko/
 
 ## 페이지
 - **도감** `units.html`: 전체 유닛과 레어도·속성·능력 필터
+- **스탯 비교** `compare.html`: 도감에서 고른 유닛을 최대 3개까지 한 화면에서 비교
 - **유닛 상세** `unit.html`: 레벨·본능·냥콤보·움직임 뷰어
 - **티어표** `tier.html`: 시리즈별·모아 보기, 이미지로 저장
 - **육성 가이드** `growth.html` / **범용덱** `deck.html`

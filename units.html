@@ -1,20 +1,21 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도감 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223a"></head><body>
+<title>도감 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223b"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="fp"><div class="fh"><b>검색 필터</b><span class="fs"><button id="bor" class="on">OR</button><button id="band">AND</button><button id="binc">본능/초본능 포함</button><button id="brs">초기화</button><button id="bfold">펼치기 ▾</button></span></div><div id="fb" hidden></div></div>
 <div class="ctl2"><select id="fm"></select><select id="st"></select><button id="sd">▲ 오름차순</button><span id="cnt">불러오는 중…</span></div>
 <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></main>
-<script src="common.js?v=20261223a"></script>
+<div class="cm-bar" id="cmb" hidden></div>
+<script src="common.js?v=20261223b"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
-const RO=['기본','EX','레어','슈퍼 레어','울트라 슈퍼 레어','레전드 레어'],SH=['기본','EX','레어','슈퍼','울트라','레전드'];
+const RO=['기본','EX','레어','슈퍼 레어','울트라 슈퍼 레어','레전드 레어'];
 const TC={red:['빨','#e8481c'],floating:['떠','#7aa04a'],black:['검','#3a3a3a'],metal:['메','#8f949b'],angel:['천','#c9b73a'],alien:['에','#4cc6b4'],zombie:['좀','#9b3fc4'],relic:['고','#6b7a2a'],aku:['악','#3b7bd4'],traitless:['무','#a9b3c6']};
 const TTID={red:33,floating:34,black:35,metal:36,angel:37,alien:38,zombie:39,relic:40,traitless:41,aku:57};
 const OA=['weaken','freeze','slow','attack_only','strong','resistant','insanely_tough','massive_damage','insane_damage','knockback','warp','curse','dodge','debuff_up','strengthen','survive','base_destroyer','critical','metal_killer','zombie_killer','soulstrike','witch_killer','eva_killer','barrier_breaker','shield_piercer','savage_blow','double_bounty','metal','mini_wave','wave','mini_surge','surge','explosion','counter_surge','wave_blocker','conjure','production_speed','colossus_slayer','behemoth_slayer','sage_slayer','weaken_immune','freeze_immune','slow_immune','knockback_immune','wave_immune','surge_immune','explosion_immune','warp_immune','curse_immune','toxic_immune','drain_immune','boss_wave_immune','timed_life','single','area','long_distance','omni_strike','multi_hit','limited_attacks'];
 const GTYPE=['single','area','long_distance','omni_strike','multi_hit','limited_attacks'],GRES=['t18','t19','t20','t21','t22','t54','t30','t52'],GEFF=['weaken','freeze','slow','attack_only','strong','resistant','insanely_tough','massive_damage','insane_damage','knockback','warp','curse','dodge'];
-// 수치(체력·공격력 등)는 기타순위표의 수치 순위에서 봄. 도감은 캐릭터·등급만
+// 수치(체력·공격력 등)는 기타순위표의 수치 순위에서 봄. 도감은 캐릭터만, 등급은 이름 아래 배지
 const COLS=[['rar','등급']];
 const SORTS=[['id','번호순'],...COLS.map(([k,l])=>[k,l+'순'])];
 const pad=id=>String(id).padStart(3,'0'),sc=v=>v.toFixed(2)+'초';
@@ -25,14 +26,21 @@ const hasT=(r,t)=>r.f.traits.includes(t)||(INC&&+r.k>=3&&tab(r.u).tr.has(t));
 function pass(r){const c=[];if(COND.R.size)c.push(()=>COND.R.has(r.f.rarity));COND.T.forEach(t=>c.push(()=>hasT(r,t)));COND.A.forEach(a=>c.push(()=>hasA(r,a)));
   return !c.length||(MODE==='or'?c.some(g=>g()):c.every(g=>g()))}
 const mkrow=u=>{const k=FORM==='last'||!u.forms[FORM]?lastK(u):FORM,f=u.forms[k];return{u,k,f,id:u.id,rar:RO.indexOf(f.rarity)}};
-const fmt={rar:v=>SH[v]??'-'};
 const miss=()=>0;
 function draw(){
   const L=R.filter(pass).sort((a,b)=>miss(a)-miss(b)||(a[SORT]-b[SORT])*DIR||a.id-b.id),ar=DIR>0?' ▲':' ▼';
   $('#cnt').innerHTML=`${L.length}종 · 체력·공격력 등 수치는 <a href="ranking.html?c=hp">수치 순위</a>에서`;$('#st').value=SORT;$('#sd').textContent=DIR>0?'▲ 오름차순':'▼ 내림차순';
-  $('#th').innerHTML=`<tr><th data-s="id" class="${SORT==='id'?'on':''}">캐릭터${SORT==='id'?ar:''}</th>${COLS.map(([k,l])=>`<th data-s="${k}" class="${SORT===k?'on':''}">${l}${SORT===k?ar:''}</th>`).join('')}</tr>`;
-  $('#tb').innerHTML=L.map(r=>`<tr data-h="unit.html?id=${r.id}&f=${r.k}"><td><div class="tn"><div class="pt">${r.id}<img src="img/u/${r.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(r.f.name)}</div><div class="id">#${pad(r.id)}</div></div></div></td>${COLS.map(([k])=>`<td>${fmt[k](r[k])}</td>`).join('')}</tr>`).join('')
+  $('#th').innerHTML=`<tr><th data-s="id" class="${SORT==='id'?'on':''}">캐릭터${SORT==='id'?ar:''}</th><th class="un-x"></th></tr>`;
+  $('#tb').innerHTML=L.map(r=>`<tr data-h="unit.html?id=${r.id}&f=${r.k}"><td><div class="tn"><div class="pt">${r.id}<img src="img/u/${r.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(r.f.name)}</div><div class="id"><i class="un-r r${r.rar}">${esc(r.f.rarity)}</i>#${pad(r.id)}</div></div></div></td><td>${cmBtn(r)}</td></tr>`).join('')
 }
+// 스탯 비교: 줄마다 '비교' 버튼으로 최대 3개 고르고 아래 막대에서 compare.html로
+let CMS=cmpGet();
+const cmOn=r=>CMS.some(x=>x[0]===r.id&&x[1]===r.k);
+const cmBtn=r=>{const on=cmOn(r);return`<button type="button" class="cm-b${on?' on':''}" data-cm="${r.id}.${r.k}" aria-pressed="${on}">${on?'✓ 비교':'＋ 비교'}</button>`};
+function cmBar(msg){const el=$('#cmb');el.hidden=!CMS.length;document.body.classList.toggle('cm-on',!!CMS.length);
+  document.querySelectorAll('#tb [data-cm]').forEach(b=>{const on=CMS.some(x=>x[0]+'.'+x[1]===b.dataset.cm);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 비교':'＋ 비교'});
+  el.innerHTML=`<div class="cm-bs">${Array.from({length:CMPMAX},(_,i)=>{const s=CMS[i],u=s&&U.find(x=>x.id===s[0]);return u?`<button type="button" class="s" data-rm="${i}" title="${esc(u.forms[s[1]].name)} 빼기" aria-label="${esc(u.forms[s[1]].name)} 빼기">${uimg(u,u.id,s[1])}<i>✕</i></button>`:'<span class="em"></span>'}).join('')}<button type="button" class="cm-go"${CMS.length<2?' disabled':''}>비교하기</button></div><div class="cm-bm" role="status">${msg||(CMS.length<2?'한 개 더 고르면 비교할 수 있어요.':`${CMS.length}/${CMPMAX}개 골랐어요.`)}</div>`}
+function cmTog(v){const i=CMS.findIndex(x=>x[0]+'.'+x[1]===v);if(i>=0)CMS.splice(i,1);else if(CMS.length>=CMPMAX){cmBar('최대 3개까지예요. 위 그림을 눌러 하나를 빼 주세요.');return}else{const[a,k]=v.split('.');CMS.push([+a,k,'0'])}cmpSet(CMS);cmBar()}
 const fic=k=>TXT[k]?TXT[k]:ICON[k]?`<img src="img/i/${ICON[k]}.png" alt="" onerror="this.outerHTML='${(LAB[k]||k)[0]}'">`:(LAB[k]||k)[0];
 const fbtn=k=>`<button class="fi" data-a="${k}" title="${esc(LAB[k]||k)}">${fic(k)}</button>`;
 function panel(){
@@ -59,8 +67,10 @@ const sync=()=>{document.querySelectorAll('#fb [data-r]').forEach(b=>b.classList
   $('#brs').onclick=()=>{COND.R.clear();COND.T.clear();COND.A.clear();sync();draw()};
   $('#bfold').onclick=()=>{const h=$('#fb').hidden=!$('#fb').hidden;$('#bfold').textContent=h?'펼치기 ▾':'접기 ▴'};
   $('#fb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [s,v]=b.dataset.r!=null?[COND.R,b.dataset.r]:b.dataset.t!=null?[COND.T,b.dataset.t]:[COND.A,b.dataset.a];s.has(v)?s.delete(v):s.add(v);sync();draw()};
-  $('#th').onclick=e=>{const h=e.target.closest('th');if(!h)return;const s=h.dataset.s;DIR=SORT===s?-DIR:1;SORT=s;draw()};
-  $('#tb').onclick=e=>{const t=e.target.closest('tr');if(t)location.href=t.dataset.h};
-  R=U.map(mkrow);draw()})()
+  $('#th').onclick=e=>{const h=e.target.closest('th[data-s]');if(!h)return;const s=h.dataset.s;DIR=SORT===s?-DIR:1;SORT=s;draw()};
+  $('#tb').onclick=e=>{const c=e.target.closest('[data-cm]');if(c){cmTog(c.dataset.cm);return}const t=e.target.closest('tr');if(t)location.href=t.dataset.h};
+  $('#cmb').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){CMS.splice(+x.dataset.rm,1);cmpSet(CMS);cmBar()}else if(e.target.closest('.cm-go'))location.href=cmpUrl(CMS)};
+  const cmFix=()=>{CMS=cmpGet().filter(([i,k])=>U.some(u=>u.id===i&&u.forms[k]));cmBar()};addEventListener('pageshow',e=>{if(e.persisted)cmFix()});
+  R=U.map(mkrow);draw();cmFix()})()
 .catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));
 </script></body></html>

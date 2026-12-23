@@ -1,0 +1,79 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>스탯 비교 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223b"></head><body>
+<div id="hd"></div>
+<main class="wide">
+<div class="cm-h"><h1>스탯 비교</h1><a class="chipb" href="units.html">‹ 도감</a></div>
+<div class="ctl2 cm-set"><label>레벨<select id="lvm"><option value="b">기본 최대</option><option value="m">최대(플러스 포함)</option><option value="n">직접 입력</option></select></label><input id="lvn" type="number" min="1" max="200" value="50" inputmode="numeric" aria-label="레벨 직접 입력" hidden><label>본능 한꺼번에<select id="tal"><option value="0">미적용</option><option value="1">본능</option><option value="2">본능+초본능</option><option value="c" hidden>캐릭마다 다름</option></select></label><button type="button" id="lnk">🔗 링크 복사</button></div>
+<div id="cm"><p id="cnt">불러오는 중…</p></div>
+</main>
+<dialog id="cmd" class="cm-d"><div class="cm-dh"><input id="cmq" type="search" placeholder="유닛 이름 검색(초성 가능)" autocomplete="off"><button type="button" id="cmx">닫기</button></div><div id="cml"></div></dialog>
+<dialog id="cmt" class="cm-d"><div class="cm-dh"><b id="cmtn"></b><button type="button" data-x>닫기</button></div><div class="cm-tq"><button type="button" data-q="0">모두 끄기</button><button type="button" data-q="1">본능만 최대</button><button type="button" data-q="2" id="cmtu">초본능까지 최대</button></div><div id="cmtl"></div></dialog>
+<script src="common.js?v=20261223b"></script>
+<script>
+$('#hd').innerHTML=header('');attachSuggest($('.sf input'));
+let U=[],UM=new Map(),SEL=[],LVM='b',LVN=50,TED=-1;
+// SEL 한 칸 = [유닛 번호, 진화, 본능]. 본능: '0' 미적용 / '1' 본능 최대 / '2' 초본능까지 최대 / 'c…' 직접 설정(talents 순서대로 레벨 한 글자씩, 36진수)
+const tls=s=>+s[1]>=3?(UM.get(s[0]).talents||[]):[];
+const tlv=s=>{const m=s[2]||'0';return tls(s).map((t,i)=>m[0]==='c'?Math.min(t.maxLevel,parseInt(m[i+1],36)||0):m==='2'||(m==='1'&&t.kind!=='ultra')?t.maxLevel:0)};
+const s2=v=>v.toFixed(2)+'초';
+const okM=m=>/^([012]|c[0-9a-z]*)$/.test(m||'')?m:'0';
+// [이름, 값, 표시, 좋은 쪽(-1 큰 값, 1 작은 값, 0 표시 안 함), 아래 작은 글씨]
+const ROWS=[
+  ['체력',x=>x.S.hp,n,-1],
+  ['공격력',x=>x.S.atk,n,-1,x=>{const h=x.S.hits.filter(v=>v>0);return h.length>1?h.map(n).join(' + '):''}],
+  ['DPS',x=>x.S.dps,n,-1],
+  ['사거리',x=>x.f.recognitionRange,n,-1,x=>x.S.atk&&x.f.actualRanges.some(r=>r.maximum!==x.f.recognitionRange||r.minimum>0)?'타격 '+[...new Set(x.f.actualRanges.map(r=>`${r.minimum}~${r.maximum}`))].join(' / '):''],
+  ['공격 주기',x=>x.S.atk?x.G.cyc/(x.f.fps||30):0,s2,1],
+  ['선딜',x=>x.S.atk?((x.f.foreswingFrames||[])[0]??x.G.lh)/(x.f.fps||30):0,s2,1],
+  ['이동 속도',x=>x.G.spd,v=>+v.toFixed(1),-1],
+  ['히트백',x=>x.f.knockbacks,v=>v+'회',0],
+  ['재생산',x=>x.G.cd/(x.f.fps||30),s2,1],
+  ['코스트',x=>x.G.cost,v=>n(v)+'원',1]];
+const lvOf=f=>{const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0;if(LVM==='b')return[mb,0];if(LVM==='m')return[mb,mp];return LVN<=mb?[LVN,0]:[mb,Math.min(LVN-mb,mp)]};
+const calc=s=>{const[id,k]=s,u=UM.get(id),f=u.forms[k],L=tlv(s),T=tls(s),G=derive(u,k,f,{TN:true,TU:true,TL:Object.fromEntries(T.map((t,i)=>[tkey(t),L[i]]))}),[b,p]=lvOf(f);return{u,k,f,G,b,p,tn:T.length,to:L.filter(v=>v).length,S:stats(f,b,p,G)}};
+const aic=k=>`<span class="cm-ic">${esc(TXT[k]||'')}${TXT[k]?'':`<img src="${ICON[k]?`img/i/${ICON[k]}`:`img/ability/${k}`}.png" alt="" onerror="this.remove()">`}</span>`;
+const src=s=>s==='ultra'?'<em>초본능</em>':s==='normal'?'<em>본능</em>':'';
+const line=(l,c,cls)=>`<div class="cm-r ${cls||''}"><div class="cm-l">${l}</div>${c.map(x=>`<div class="cm-v${x[1]||''}">${x[0]}</div>`).join('')}</div>`;
+function draw(){
+  const X=SEL.map(calc),add=SEL.length<CMPMAX,M=new Set(SEL.filter(s=>tls(s).length).map(s=>s[2]));if(M.size)$('#tal').value=M.size===1&&[...M][0][0]!=='c'?[...M][0]:'c';
+  history.replaceState(null,'',location.pathname+(SEL.length?'#u='+SEL.map(x=>x.join('.')).join('_')+(LVM==='m'?'&lv=m':LVM==='n'?'&lv='+LVN:''):''));
+  if(!X.length){$('#cm').innerHTML='<div class="cm-e"><p>비교할 캐릭을 골라 주세요. 최대 3개까지 넣을 수 있어요.</p><button type="button" class="cm-add" data-add>＋ 캐릭 넣기</button></div>';return}
+  const head=X.map((x,i)=>[`<button type="button" class="cm-del" data-del="${i}" aria-label="${esc(x.f.name)} 빼기" title="빼기">✕</button><a href="unit.html?id=${x.u.id}&f=${x.k}">${uimg(x.u,x.u.id,x.k)}<b>${esc(x.f.name)}</b></a><small>${esc(x.f.rarity)} · Lv.${x.b}${x.p?'+'+x.p:''}</small><select data-f="${i}" aria-label="${esc(x.f.name)} 진화">${Object.keys(x.u.forms).map(k=>`<option value="${k}"${k===x.k?' selected':''}>${k}진</option>`).join('')}</select>${x.tn?`<button type="button" class="cm-tb${x.to?' on':''}" data-tl="${i}">본능 ${x.to?`${x.to}/${x.tn}`:'설정'}</button>`:''}`]);
+  const nums=ROWS.map(([l,get,fmt,dir,sub])=>{const V=X.map(get),P=V.filter(v=>v>0),best=dir&&P.length>1&&new Set(P).size>1?(dir<0?Math.max(...P):Math.min(...P)):null;
+    return line(l,X.map((x,i)=>{const v=V[i],t=sub?sub(x):'';return[`<b>${v>0||l==='코스트'||l==='이동 속도'?fmt(v):'-'}</b>${t?`<small>${t}</small>`:''}`,v===best?' best':'']}))}).join('');
+  const tr=line('대상 속성',X.map(x=>[x.G.tr.length?x.G.tr.map(t=>`<span class="cm-t">${ICONID[GTRID[t]]?`<img src="img/i/${ICONID[GTRID[t]]}.png" alt="">`:''}${esc(TR[t]||t)}${src(x.G.trsrc[t])}</span>`).join(''):'<span class="cm-no">없음</span>']),'cm-w');
+  const ab=line('능력',X.map(x=>[x.G.ab.length?x.G.ab.map(a=>{const d=det(a,FPof(x.G,new Set()),{});return`<div class="cm-a">${aic(a.key)}<span><b>${esc(a.label_ko)}</b>${src(a.src)}${d&&d!==a._ref?`<small>${esc(d)}</small>`:''}</span></div>`}).join(''):'<span class="cm-no">없음</span>']),'cm-w');
+  $('#cm').innerHTML=`<div class="cm-t0" style="--n:${X.length}">${line('',head,'cm-hd')}${nums}${tr}${ab}</div>${add?`<button type="button" class="cm-add" data-add>＋ 캐릭 더 넣기 (${SEL.length}/${CMPMAX})</button>`:''}<p class="note">노란 표시가 셋 중 가장 좋은 값이에요. 공격 주기·선딜·재생산·코스트는 작을수록 좋아요. 냥콤보, 본능 구슬, 공격력 업·크리티컬 같은 조건부 능력은 수치에 넣지 않았어요.</p>`.replace('셋 중 ',X.length>2?'셋 중 ':X.length>1?'둘 중 ':'')}
+const save=()=>{cmpSet(SEL);draw()};
+// 고르기 창: 입력 칸은 다시 만들지 않고 목록만 다시 그림(한글 조합 끊김 방지)
+function list(){const q=$('#cmq').value.trim(),L=[];
+  if(q)for(const u of U){const ks=Object.keys(u.forms);if(ks.some(k=>nhas(u.forms[k].name,q)))L.push(u);if(L.length>=60)break}
+  $('#cml').innerHTML=L.map(u=>{const k=lastK(u);return`<button type="button" data-id="${u.id}">${uimg(u,u.id,k)}<span><b>${esc(u.forms[k].name)}</b><small>#${pad3(u.id)} · ${esc(u.forms[k].rarity)}</small></span></button>`}).join('')||`<p class="note">${q?'결과가 없어요.':'이름을 입력하면 캐릭이 나와요.'}</p>`}
+// 같은 캐릭을 또 넣으면 아직 안 넣은 진화로, 다 있으면 최종 진화로(본능만 다르게 비교용)
+function put(id){const u=UM.get(id),k=Object.keys(u.forms).reverse().find(k=>!SEL.some(s=>s[0]===id&&s[1]===k))||lastK(u),t=$('#tal').value;if(SEL.length<CMPMAX){SEL.push([id,k,t==='c'?'0':t]);save()}$('#cmd').close()}
+function read(){const q=new URLSearchParams(location.hash.slice(1)),h=q.get('u'),l=q.get('lv');
+  SEL=(h?h.split('_').map(x=>x.split('.')).map(([i,k,m])=>[+i,k,m]):cmpGet()).filter(([i])=>UM.has(i)).map(([i,k,m])=>[i,UM.get(i).forms[k]?k:lastK(UM.get(i)),okM(m)]).slice(0,CMPMAX);
+  LVM=l==='m'?'m':+l>0?'n':'b';if(+l>0)LVN=Math.min(200,Math.floor(+l))||1;
+  $('#lvm').value=LVM;$('#lvn').value=LVN;$('#lvn').hidden=LVM!=='n';$('#tal').value='0'}
+// 본능 설정 창: 막대를 움직이는 동안 막대는 다시 만들지 않음
+const tic=t=>`<span class="cm-ic"><img src="${ICONID[t.abilityId]?`img/i/${ICONID[t.abilityId]}`:`img/ability/t${t.abilityId}`}.png" alt="" onerror="this.remove()"></span>`;
+const tst=(v,t)=>v?(v===t.maxLevel?`Lv.${v} 최대`:`Lv.${v}`):'꺼짐';
+function tDraw(){const s=SEL[TED],L=tlv(s),T=tls(s);$('#cmtn').textContent=UM.get(s[0]).forms[s[1]].name+' 본능';$('#cmtu').hidden=!T.some(t=>t.kind==='ultra');
+  $('#cmtl').innerHTML=T.map((t,i)=>`<div class="cm-tr${L[i]?' on':''}"><label><input type="checkbox" data-c="${i}"${L[i]?' checked':''}>${tic(t)}<span>${esc(t.label)}${t.kind==='ultra'?'<em>초본능</em>':''}</span><b>${tst(L[i],t)}</b></label>${t.maxLevel>1?`<input type="range" min="0" max="${t.maxLevel}" value="${L[i]}" data-r="${i}" aria-label="${esc(t.label)} 레벨">`:''}</div>`).join('')}
+function tSet(i,v){const s=SEL[TED],L=tlv(s);L[i]=v;s[2]='c'+L.map(x=>x.toString(36)).join('');save();
+  const row=$('#cmtl').children[i],t=tls(s)[i],rg=row.querySelector('[data-r]');row.classList.toggle('on',!!v);row.querySelector('b').textContent=tst(v,t);row.querySelector('[data-c]').checked=!!v;if(rg&&+rg.value!==v)rg.value=v}
+(async()=>{U=await load();if(!U)return;UM=new Map(U.map(u=>[u.id,u]));read();draw();
+  addEventListener('hashchange',()=>{read();draw()});
+  $('#lvm').onchange=e=>{LVM=e.target.value;$('#lvn').hidden=LVM!=='n';draw()};
+  $('#lvn').oninput=e=>{const v=Math.floor(+e.target.value);if(v>0){LVN=Math.min(200,v);draw()}};
+  $('#tal').onchange=e=>{SEL.forEach(s=>s[2]=e.target.value);save()};
+  $('#cmtl').oninput=e=>{const d=e.target.dataset;if(d.r!=null)tSet(+d.r,+e.target.value);else if(d.c!=null)tSet(+d.c,e.target.checked?tls(SEL[TED])[+d.c].maxLevel:0)};
+  $('#cmt').onclick=e=>{if(e.target.id==='cmt'||e.target.closest('[data-x]')){$('#cmt').close();return}const q=e.target.closest('[data-q]');if(q){SEL[TED][2]=q.dataset.q;save();tDraw()}};
+  $('#lnk').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(location.href);b.textContent='복사했어요!'}catch(_){prompt('이 주소를 복사하세요',location.href)}setTimeout(()=>b.textContent='🔗 링크 복사',1500)};
+  $('#cm').onclick=e=>{const d=e.target.closest('[data-del]');if(d){SEL.splice(+d.dataset.del,1);save();return}const t=e.target.closest('[data-tl]');if(t){TED=+t.dataset.tl;tDraw();$('#cmt').showModal();return}if(e.target.closest('[data-add]')){$('#cmq').value='';list();$('#cmd').showModal();$('#cmq').focus()}};
+  $('#cm').onchange=e=>{const i=e.target.dataset.f;if(i!=null){SEL[i][1]=e.target.value;save()}};
+  $('#cmq').oninput=list;$('#cmx').onclick=()=>$('#cmd').close();
+  $('#cmd').onclick=e=>{if(e.target.id==='cmd'){$('#cmd').close();return}const b=e.target.closest('[data-id]');if(b)put(+b.dataset.id)}
+})().catch(e=>$('#cm').innerHTML='<p style="color:#f66">오류: '+esc(e.message)+'</p>');
+</script></body></html>
