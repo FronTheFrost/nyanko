@@ -171,7 +171,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .lg{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-top:6px}.lg b{color:var(--tx);margin-right:6px}.d{width:10px;height:10px;border-radius:3px;display:inline-block}.d.a{background:#3b8cf0}.d.b{background:#ef5a5a}.d.iv{background:#f0b13a}
 .tl{position:relative;display:flex;height:14px;border-radius:99px;margin:22px 0 4px;box-shadow:inset 0 1px 3px rgba(0,0,0,.4);background:#0c131d}
 .tl i{display:block;height:100%}.tl i.a{background:#3b8cf0;border-radius:99px 0 0 99px}.tl i.b{background:#ef5a5a}.tl i.iv{background:#f0b13a}.tl i:last-of-type{border-radius:0 99px 99px 0}
-.tl u{position:absolute;top:-17px;font-size:11px;color:#fff;text-decoration:none;transform:translateX(-50%)}
+.tl u{position:absolute;top:-17px;font-size:11px;color:var(--tx);text-decoration:none;transform:translateX(-50%)}
 .rl2{display:flex;justify-content:space-between;align-items:baseline;padding:5px 0;border-top:1px solid var(--line);margin-top:4px}.rl2:first-of-type{border-top:0}.rl2 span{color:var(--mu);font-size:14px}.rl2 b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
 .pn{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px}
 #ab h3,.panel>h3{font-size:21px;font-weight:900;color:var(--tx);margin:20px 0 10px}#ab h3:first-child,.panel>h3:first-child{margin-top:0}
@@ -1131,3 +1131,8 @@ body.cm-on main{padding-bottom:130px}
 .cm-hd a b{font-size:13px}}
 /* 항목 이름 열과 첫 캐릭 사이에도 같은 선(휴대폰은 항목 이름이 값 위라 첫 선 숨김) */
 @media(max-width:640px){.cm-ln.f{display:none}}
+/* 유닛 상세 정령 바로가기(unit.html #spr) */
+#spr{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}#spr:empty{display:none}
+.spl{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:4px 12px 4px 5px;border:1.5px solid var(--ink);border-radius:12px;background:var(--card);color:var(--tx);text-decoration:none;font-size:13px;font-weight:700;line-height:1.3}
+.spl img{width:48px;height:auto;border-radius:6px;flex:none}.spl small{display:block;font-size:11.5px;font-weight:600;color:var(--mu)}.spl b{font-size:16px;color:var(--mu)}
+.spl:hover{background:var(--ac)}.spl:hover,.spl:hover small,.spl:hover b{color:#1d1d1b}

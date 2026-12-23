@@ -1,10 +1,10 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223f"></head><body>
+<title>냥코연구소</title><link rel="stylesheet" href="style.css?v=20261224a"></head><body>
 <div id="hd"></div>
 <main><p id="cnt">불러오는 중…</p><div id="app"></div></main>
 <dialog id="cbd" class="cbd"></dialog>
-<script src="common.js?v=20261223f"></script><script src="anim.js"></script>
+<script src="common.js?v=20261224a"></script><script src="anim.js"></script>
 <script>
 // 티어표로 가기: 티어표에 있는 캐릭만, 이름 옆에 '가장 높은 티어 칩 + 티어표' 버튼 → tier.html#u=번호.시리즈키 (그 시리즈를 펼치고 캐릭으로 스크롤·반짝임). 2026-12-21 사용자 요청
 let UTR=null;getTiers().then(t=>{UTR=t;trkRow()}).catch(()=>{});
@@ -89,6 +89,12 @@ async function tpkSave(){const m=$('#tpkm'),b=$('#tpksv'),id=String(u.id);b.disa
     const ks=Object.keys(j.units).sort((a,b)=>a-b),txt='{"updated":'+JSON.stringify(j.updated)+',"units":{\n'+ks.map(x=>JSON.stringify(x)+':'+JSON.stringify(j.units[x])).join(',\n')+'\n}}\n';
     await GH.put('data/talents.json',GH.b64(txt),`추천 본능: #${id} ${f.name}`);TPK={...j.units};tpkPaint();m.textContent='저장했어요! 1~2분 뒤 사이트에 반영돼요.'}
   catch(e){m.textContent='저장 실패: '+(GH.err[e]||e)}finally{b.disabled=false}}
+// 정령 바로가기: 소환 캐릭(그 진화의 spirit_unit_id) → 정령, 정령 → 소환하는 캐릭
+const spOf=f=>f.abilities.find(a=>a.spirit_unit_id!=null)?.spirit_unit_id;
+function sprRow(){const a=(x,kk,t)=>`<a class="spl" href="unit.html?id=${x.id}&f=${kk}"><img src="img/u/${x.id}/${kk-1}.png" alt="" onerror="this.remove()"><span>${t}</span><b>›</b></a>`,s=UM.get(spOf(f)),o=[];
+  if(s){const g=s.forms[lastK(s)];o.push(a(s,lastK(s),`<small>소환하는 정령</small>${esc((/[ぁ-ゖァ-ヺ]/.test(g.description)?'':g.description.replace(/^정령\s*[:：]\s*/,'').replace(/\n/g,' '))||g.name)}`))}
+  for(const x of U){const ks=Object.keys(x.forms).filter(i=>spOf(x.forms[i])===u.id);if(ks.length){const m=ks.at(-1);o.push(a(x,m,`<small>이 정령을 소환하는 캐릭 · ${ks.join('·')}진</small>${esc(x.forms[m].name)}`))}}
+  $('#spr').innerHTML=o.join('')}
 function setForm(key,b,p){k=key;f=u.forms[k];const mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0;
   B=Math.min(mb,Math.max(1,+b||mb));P=Math.min(mp,Math.max(0,+p||0));D=f.recognitionRange;build()}
 function build(){
@@ -103,7 +109,7 @@ function build(){
   const keys=Object.keys(u.forms);
   $('#app').innerHTML=`<div class="setrows">${tl.length?`<details class="dt" id="dtl"${OP.tl?' open':''}><summary>본능 <span class="tpk" id="tpkn"></span> <span id="tls"></span></summary><div class="ml"><label><input type="checkbox" id="tn" ${ST.TN?'checked':''}> 본능 적용</label>${hasU?`<label><input type="checkbox" id="tu" ${ST.TU?'checked':''}> 초본능 적용</label>`:''}</div>${tl.map(trow).join('')}<div class="tnp tnps" id="tnps"></div>${GH.tok()?`<div class="tpks"><span id="tpkm">☆를 눌러 추천 본능을 고른 뒤 저장하세요.</span><button type="button" id="tpksv">추천 저장</button></div>`:''}</details>`:''}${obHtml()}${cbHtml()}<details class="dt" id="den"${OP.en?' open':''}><summary>대항 속성 <span id="ens"></span></summary><div class="chips">${BA.map(tc).join('')}</div><div class="sub2">특수 속성</div><div class="chips">${Object.keys(SP).map(spc).join('')}</div></details></div>
 <div class="ftabs">${keys.map(x=>`<button class="ft${x===k?' on':''}" data-k="${x}"><span class="pt">${u.id}<img src="img/u/${u.id}/${x-1}.png" alt="" onerror="this.remove()"></span><b>${x}진</b></button>`).join('')}</div>
-<section class="hero"><div class="hp">${img(`img/u/${u.id}/${k-1}.png`,u.id)}</div><div class="hi"><div class="uc">No.${pad(u.id)} · ${k}진</div><div class="hn"><h1>${esc(f.name)}</h1><span id="tg"></span><span id="trk"></span></div><p class="ds">${esc(f.description).replace(/\n/g,'<br>')}</p><div class="hk" id="hk"></div>
+<section class="hero"><div class="hp">${img(`img/u/${u.id}/${k-1}.png`,u.id)}</div><div class="hi"><div class="uc">No.${pad(u.id)} · ${k}진</div><div class="hn"><h1>${esc(f.name)}</h1><span id="tg"></span><span id="trk"></span></div><p class="ds">${esc(f.description).replace(/\n/g,'<br>')}</p><div class="hk" id="hk"></div><div id="spr"></div>
 <div class="lvb"><div class="lvh"><span>현재 레벨</span><b id="lvbig"></b><span class="mx">MAX Lv.${mb}${mp?'+'+mp:''}</span></div>
 <div class="lr"><span>기본 레벨</span><input type="range" id="bs" min="1" max="${mb}" value="${B}"><input type="number" id="bn" min="1" max="${mb}" value="${B}" inputmode="numeric"></div>
 ${mp?`<div class="lr"><span>플러스 레벨</span><input type="range" id="ps" min="0" max="${mp}" value="${P}"><input type="number" id="pn" min="0" max="${mp}" value="${P}" inputmode="numeric"></div>`:''}</div></div></section>
@@ -213,7 +219,7 @@ function update(){
   const S=stats(f,B,P,G,CBT),mb=f.maxBaseLevel||1,mp=f.maxPlusLevel||0,A=x=>G.ab.find(a=>a.key===x),fp=f.fps||30;
   const c=mkctx(G,EN,STR,CBT,ORBN),c0={...c,cc:0,sc:0},ah=A('multi_hit')?.ability_hits||null,ap=h=>!ah||ah.includes(h);
   $('#lvbig').textContent=`Lv.${B}+${P}`;$('#bs').value=B;$('#bn').value=B;if(mp){$('#ps').value=P;$('#pn').value=P}
-  $('#tg').innerHTML=`<span class="tag r">${esc(f.rarity)}</span>`;trkRow();
+  $('#tg').innerHTML=`<span class="tag r">${esc(f.rarity)}</span>`;trkRow();sprRow();
   // 핵심 요약: 대응 속성 + 주요 능력 (본능 적용 여부도 반영)
   {const sk=new Set(['single','area','long_distance','omni_strike','multi_hit','limited_attacks']),tr=G.tr.map(t=>TR[t]||t),ab=G.ab.filter(a=>!sk.has(a.key)&&!/_immune$/.test(a.key)).map(a=>a.label_ko).slice(0,6),im=G.ab.filter(a=>/_immune$/.test(a.key)).length;
    $('#hk').innerHTML=(tr.length?`<span class="hk-t"><b>대응</b>${tr.map(esc).join(' · ')}</span>`:'')+(ab.length?`<span class="hk-a">${ab.map(x=>`<i>${esc(x)}</i>`).join('')}</span>`:'')+(im?`<span class="hk-m">무효 ${im}종</span>`:'')}
@@ -234,7 +240,7 @@ function update(){
   $('#tgl').onclick=()=>{$('#dp').hidden=!$('#dp').hidden;$('#tgl span').textContent=$('#dp').hidden?'펼치기 ▾':'접기 ▴'};
   const s1=G.lh,s2=Math.min(G.bk,Math.max(0,G.cyc-G.lh)),s3=Math.max(0,G.cyc-G.lh-G.bk),w=x=>(x/G.cyc*100).toFixed(2),o22=ORBQ.find(r=>r.c===22);
   const kv2=(l,v,s)=>`<div class="kv"><div class="kl">${l}</div><div class="kn">${v}</div>${s?`<div class="ks">${s}</div>`:''}</div>`;
-  $('#gx').innerHTML=`<div class="kv"><div class="kl">공격 주기</div><div class="kn">${tm(G.cyc)}</div><div class="lg"><span class="lgi"><span class="d a"></span>선딜 <b>${tm(s1)}</b></span><span class="lgi"><span class="d b"></span>후딜 <b>${tm(G.bk)}</b></span>${G.tba>0?`<span class="lgi"><span class="d iv"></span>공격 간격 <b>${tm(G.tba)}</b></span>`:''}</div><div class="tl"><i class="a" style="width:${w(s1)}%"></i><i class="b" style="width:${w(s2)}%"></i>${G.tba>0?`<i class="iv" style="width:${w(s3)}%"></i>`:''}${fs.map(x=>`<u style="left:${w(x)}%">▼</u>`).join('')}</div></div>`
+  $('#gx').innerHTML=`<div class="kv"><div class="kl">공격 주기</div><div class="kn">${tm(G.cyc)}</div><div class="lg"><span class="lgi"><span class="d a"></span>선딜 <b>${tm(s1)}</b></span><span class="lgi"><span class="d b"></span>후딜 <b>${tm(G.bk)}</b></span>${G.tba>0?`<span class="lgi"><span class="d iv"></span>공격 간격 <b>${tm(G.tba)}</b></span>`:''}</div><div class="tl"><i class="a" style="width:${w(s1)}%"></i><i class="b" style="width:${w(s2)}%"></i>${G.tba>0?`<i class="iv" style="width:${w(s3)}%"></i>`:''}${fs.map(x=>`<u style="left:${w(x)}%">▼</u>`).join('')}</div>${fs.length>1?`<div class="lg">${fs.map((x,i)=>`<span class="lgi">${i+1}타 <b>${tm(x)}</b></span>`).join('')}</div>`:''}</div>`
    +`<div class="kv"><div class="kl">사거리</div><div class="rl2"><span>인식</span><b>${f.recognitionRange}</b></div>${f.actualRanges.map(r=>`<div class="rl2"><span>${r.hit}타</span><b>${r.minimum}~${r.maximum}</b></div>`).join('')}</div>`
    +kv2('이동속도',G.spd)+cdRow(kv2)+costRow(kv2);
   {const gk=[...$('#gx').children],t=2+gk.length,l=gk.at(-1);if(l){l.classList.toggle('fl2',t%2===1);l.classList.toggle('fl3',t%3===1);l.classList.toggle('fs2',t%3===2)}}
