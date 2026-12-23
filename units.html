@@ -1,13 +1,14 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>도감 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223b"></head><body>
+<title>도감 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223c"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="fp"><div class="fh"><b>검색 필터</b><span class="fs"><button id="bor" class="on">OR</button><button id="band">AND</button><button id="binc">본능/초본능 포함</button><button id="brs">초기화</button><button id="bfold">펼치기 ▾</button></span></div><div id="fb" hidden></div></div>
+<div class="un-s"><input id="unq" type="search" placeholder="캐릭 이름으로 찾기 (초성 가능)" autocomplete="off" aria-label="도감에서 캐릭 이름으로 찾기"><a class="chipb" href="compare.html">스탯 비교 ›</a></div>
 <div class="ctl2"><select id="fm"></select><select id="st"></select><button id="sd">▲ 오름차순</button><span id="cnt">불러오는 중…</span></div>
 <div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div></main>
 <div class="cm-bar" id="cmb" hidden></div>
-<script src="common.js?v=20261223b"></script>
+<script src="common.js?v=20261223c"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 const RO=['기본','EX','레어','슈퍼 레어','울트라 슈퍼 레어','레전드 레어'];
@@ -27,11 +28,14 @@ function pass(r){const c=[];if(COND.R.size)c.push(()=>COND.R.has(r.f.rarity));CO
   return !c.length||(MODE==='or'?c.some(g=>g()):c.every(g=>g()))}
 const mkrow=u=>{const k=FORM==='last'||!u.forms[FORM]?lastK(u):FORM,f=u.forms[k];return{u,k,f,id:u.id,rar:RO.indexOf(f.rarity)}};
 const miss=()=>0;
+// 이름 찾기: 모든 진화 이름(초성 포함) 또는 번호. 입력 칸 #unq는 다시 그리지 않음(한글 조합 끊김 방지)
+let UNQ='';
+const unHit=u=>!UNQ||(/^#?\d+$/.test(UNQ)?+UNQ.replace('#','')===u.id:Object.values(u.forms).some(f=>nhas(f.name,UNQ)));
 function draw(){
-  const L=R.filter(pass).sort((a,b)=>miss(a)-miss(b)||(a[SORT]-b[SORT])*DIR||a.id-b.id),ar=DIR>0?' ▲':' ▼';
+  const L=R.filter(r=>pass(r)&&unHit(r.u)).sort((a,b)=>miss(a)-miss(b)||(a[SORT]-b[SORT])*DIR||a.id-b.id),ar=DIR>0?' ▲':' ▼';
   $('#cnt').innerHTML=`${L.length}종 · 체력·공격력 등 수치는 <a href="ranking.html?c=hp">수치 순위</a>에서`;$('#st').value=SORT;$('#sd').textContent=DIR>0?'▲ 오름차순':'▼ 내림차순';
   $('#th').innerHTML=`<tr><th data-s="id" class="${SORT==='id'?'on':''}">캐릭터${SORT==='id'?ar:''}</th><th class="un-x"></th></tr>`;
-  $('#tb').innerHTML=L.map(r=>`<tr data-h="unit.html?id=${r.id}&f=${r.k}"><td><div class="tn"><div class="pt">${r.id}<img src="img/u/${r.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(r.f.name)}</div><div class="id"><i class="un-r r${r.rar}">${esc(r.f.rarity)}</i>#${pad(r.id)}</div></div></div></td><td>${cmBtn(r)}</td></tr>`).join('')
+  $('#tb').innerHTML=L.map(r=>`<tr data-h="unit.html?id=${r.id}&f=${r.k}"><td><div class="tn"><div class="pt">${r.id}<img src="img/u/${r.id}/${r.k-1}.png" alt="" loading="lazy" onerror="this.remove()"></div><div><div class="nm">${esc(r.f.name)}</div><div class="id"><i class="un-r r${r.rar}">${esc(r.f.rarity)}</i>#${pad(r.id)}</div></div></div></td><td>${cmBtn(r)}</td></tr>`).join('')||'<tr class="un-no"><td>찾는 캐릭이 없어요. 이름을 다시 확인하거나 검색 필터를 초기화해 보세요.</td></tr>'
 }
 // 스탯 비교: 줄마다 '비교' 버튼으로 최대 3개 고르고 아래 막대에서 compare.html로
 let CMS=cmpGet();
@@ -39,7 +43,7 @@ const cmOn=r=>CMS.some(x=>x[0]===r.id&&x[1]===r.k);
 const cmBtn=r=>{const on=cmOn(r);return`<button type="button" class="cm-b${on?' on':''}" data-cm="${r.id}.${r.k}" aria-pressed="${on}">${on?'✓ 비교':'＋ 비교'}</button>`};
 function cmBar(msg){const el=$('#cmb');el.hidden=!CMS.length;document.body.classList.toggle('cm-on',!!CMS.length);
   document.querySelectorAll('#tb [data-cm]').forEach(b=>{const on=CMS.some(x=>x[0]+'.'+x[1]===b.dataset.cm);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'✓ 비교':'＋ 비교'});
-  el.innerHTML=`<div class="cm-bs">${Array.from({length:CMPMAX},(_,i)=>{const s=CMS[i],u=s&&U.find(x=>x.id===s[0]);return u?`<button type="button" class="s" data-rm="${i}" title="${esc(u.forms[s[1]].name)} 빼기" aria-label="${esc(u.forms[s[1]].name)} 빼기">${uimg(u,u.id,s[1])}<i>✕</i></button>`:'<span class="em"></span>'}).join('')}<button type="button" class="cm-go"${CMS.length<2?' disabled':''}>비교하기</button></div><div class="cm-bm" role="status">${msg||(CMS.length<2?'한 개 더 고르면 비교할 수 있어요.':`${CMS.length}/${CMPMAX}개 골랐어요.`)}</div>`}
+  el.innerHTML=`<div class="cm-bs">${Array.from({length:CMPMAX},(_,i)=>{const s=CMS[i],u=s&&U.find(x=>x.id===s[0]);return u?`<button type="button" class="s" data-rm="${i}" title="${esc(u.forms[s[1]].name)} 빼기" aria-label="${esc(u.forms[s[1]].name)} 빼기">${uimg(u,u.id,s[1])}<i>✕</i></button>`:'<button type="button" class="em" data-find aria-label="캐릭 찾아서 넣기" title="캐릭 찾아서 넣기">＋</button>'}).join('')}<button type="button" class="cm-go"${CMS.length<2?' disabled':''}>비교하기</button></div><div class="cm-bm" role="status">${msg||(CMS.length<2?'한 개 더 고르면 비교할 수 있어요.':`${CMS.length}/${CMPMAX}개 골랐어요.`)}</div>`}
 function cmTog(v){const i=CMS.findIndex(x=>x[0]+'.'+x[1]===v);if(i>=0)CMS.splice(i,1);else if(CMS.length>=CMPMAX){cmBar('최대 3개까지예요. 위 그림을 눌러 하나를 빼 주세요.');return}else{const[a,k]=v.split('.');CMS.push([+a,k,'0'])}cmpSet(CMS);cmBar()}
 const fic=k=>TXT[k]?TXT[k]:ICON[k]?`<img src="img/i/${ICON[k]}.png" alt="" onerror="this.outerHTML='${(LAB[k]||k)[0]}'">`:(LAB[k]||k)[0];
 const fbtn=k=>`<button class="fi" data-a="${k}" title="${esc(LAB[k]||k)}">${fic(k)}</button>`;
@@ -61,6 +65,7 @@ const sync=()=>{document.querySelectorAll('#fb [data-r]').forEach(b=>b.classList
   $('#fm').innerHTML='<option value="last">최종 진화</option>'+[1,2,3,4].map(i=>`<option value="${i}">${i}진</option>`).join('');
   $('#st').innerHTML=SORTS.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
   panel();
+  $('#unq').oninput=e=>{UNQ=e.target.value.trim();draw()};
   $('#fm').onchange=e=>{FORM=e.target.value;R=U.map(mkrow);draw()};
   $('#st').onchange=e=>{SORT=e.target.value;draw()};$('#sd').onclick=()=>{DIR=-DIR;draw()};
   $('#bor').onclick=()=>{MODE='or';sync();draw()};$('#band').onclick=()=>{MODE='and';sync();draw()};$('#binc').onclick=()=>{INC=!INC;sync();draw()};
@@ -68,8 +73,8 @@ const sync=()=>{document.querySelectorAll('#fb [data-r]').forEach(b=>b.classList
   $('#bfold').onclick=()=>{const h=$('#fb').hidden=!$('#fb').hidden;$('#bfold').textContent=h?'펼치기 ▾':'접기 ▴'};
   $('#fb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [s,v]=b.dataset.r!=null?[COND.R,b.dataset.r]:b.dataset.t!=null?[COND.T,b.dataset.t]:[COND.A,b.dataset.a];s.has(v)?s.delete(v):s.add(v);sync();draw()};
   $('#th').onclick=e=>{const h=e.target.closest('th[data-s]');if(!h)return;const s=h.dataset.s;DIR=SORT===s?-DIR:1;SORT=s;draw()};
-  $('#tb').onclick=e=>{const c=e.target.closest('[data-cm]');if(c){cmTog(c.dataset.cm);return}const t=e.target.closest('tr');if(t)location.href=t.dataset.h};
-  $('#cmb').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){CMS.splice(+x.dataset.rm,1);cmpSet(CMS);cmBar()}else if(e.target.closest('.cm-go'))location.href=cmpUrl(CMS)};
+  $('#tb').onclick=e=>{const c=e.target.closest('[data-cm]');if(c){cmTog(c.dataset.cm);return}const t=e.target.closest('tr[data-h]');if(t)location.href=t.dataset.h};
+  $('#cmb').onclick=e=>{const x=e.target.closest('[data-rm]');if(x){CMS.splice(+x.dataset.rm,1);cmpSet(CMS);cmBar()}else if(e.target.closest('[data-find]')){$('#unq').scrollIntoView({block:'center'});$('#unq').focus({preventScroll:true});$('#unq').select()}else if(e.target.closest('.cm-go'))location.href=cmpUrl(CMS)};
   const cmFix=()=>{CMS=cmpGet().filter(([i,k])=>U.some(u=>u.id===i&&u.forms[k]));cmBar()};addEventListener('pageshow',e=>{if(e.persisted)cmFix()});
   R=U.map(mkrow);draw();cmFix()})()
 .catch(e=>document.body.insertAdjacentHTML('afterbegin','<p style="color:#f66;padding:12px">오류: '+e.message+'</p>'));

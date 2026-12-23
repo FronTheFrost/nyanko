@@ -1,15 +1,15 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>스탯 비교 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223b"></head><body>
+<title>스탯 비교 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223c"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="cm-h"><h1>스탯 비교</h1><a class="chipb" href="units.html">‹ 도감</a></div>
 <div class="ctl2 cm-set"><label>레벨<select id="lvm"><option value="b">기본 최대</option><option value="m">최대(플러스 포함)</option><option value="n">직접 입력</option></select></label><input id="lvn" type="number" min="1" max="200" value="50" inputmode="numeric" aria-label="레벨 직접 입력" hidden><label>본능 한꺼번에<select id="tal"><option value="0">미적용</option><option value="1">본능</option><option value="2">본능+초본능</option><option value="c" hidden>캐릭마다 다름</option></select></label><button type="button" id="lnk">🔗 링크 복사</button></div>
 <div id="cm"><p id="cnt">불러오는 중…</p></div>
 </main>
-<dialog id="cmd" class="cm-d"><div class="cm-dh"><input id="cmq" type="search" placeholder="유닛 이름 검색(초성 가능)" autocomplete="off"><button type="button" id="cmx">닫기</button></div><div id="cml"></div></dialog>
+<dialog id="cmd" class="cm-d"><div class="cm-dh"><input id="cmq" type="search" placeholder="유닛 이름 검색(초성 가능)" autocomplete="off"><button type="button" id="cmx">닫기</button></div><div class="cm-bm" id="cmn" role="status"></div><div id="cml"></div></dialog>
 <dialog id="cmt" class="cm-d"><div class="cm-dh"><b id="cmtn"></b><button type="button" data-x>닫기</button></div><div class="cm-tq"><button type="button" data-q="0">모두 끄기</button><button type="button" data-q="1">본능만 최대</button><button type="button" data-q="2" id="cmtu">초본능까지 최대</button></div><div id="cmtl"></div></dialog>
-<script src="common.js?v=20261223b"></script>
+<script src="common.js?v=20261223c"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let U=[],UM=new Map(),SEL=[],LVM='b',LVN=50,TED=-1;
@@ -51,7 +51,10 @@ function list(){const q=$('#cmq').value.trim(),L=[];
   if(q)for(const u of U){const ks=Object.keys(u.forms);if(ks.some(k=>nhas(u.forms[k].name,q)))L.push(u);if(L.length>=60)break}
   $('#cml').innerHTML=L.map(u=>{const k=lastK(u);return`<button type="button" data-id="${u.id}">${uimg(u,u.id,k)}<span><b>${esc(u.forms[k].name)}</b><small>#${pad3(u.id)} · ${esc(u.forms[k].rarity)}</small></span></button>`}).join('')||`<p class="note">${q?'결과가 없어요.':'이름을 입력하면 캐릭이 나와요.'}</p>`}
 // 같은 캐릭을 또 넣으면 아직 안 넣은 진화로, 다 있으면 최종 진화로(본능만 다르게 비교용)
-function put(id){const u=UM.get(id),k=Object.keys(u.forms).reverse().find(k=>!SEL.some(s=>s[0]===id&&s[1]===k))||lastK(u),t=$('#tal').value;if(SEL.length<CMPMAX){SEL.push([id,k,t==='c'?'0':t]);save()}$('#cmd').close()}
+function put(id){const u=UM.get(id),k=Object.keys(u.forms).reverse().find(k=>!SEL.some(s=>s[0]===id&&s[1]===k))||lastK(u),t=$('#tal').value;if(SEL.length<CMPMAX){SEL.push([id,k,t==='c'?'0':t]);save()}
+  // 자리가 남으면 창을 닫지 않고 이어서 찾게 함
+  if(SEL.length>=CMPMAX)$('#cmd').close();else{$('#cmq').value='';cmHint();list();$('#cmq').focus()}}
+const cmHint=()=>$('#cmn').textContent=SEL.length?`넣은 캐릭 ${SEL.length}/${CMPMAX}: ${SEL.map(([i,k])=>UM.get(i).forms[k].name).join(', ')}`:'최대 3개까지 넣을 수 있어요.'
 function read(){const q=new URLSearchParams(location.hash.slice(1)),h=q.get('u'),l=q.get('lv');
   SEL=(h?h.split('_').map(x=>x.split('.')).map(([i,k,m])=>[+i,k,m]):cmpGet()).filter(([i])=>UM.has(i)).map(([i,k,m])=>[i,UM.get(i).forms[k]?k:lastK(UM.get(i)),okM(m)]).slice(0,CMPMAX);
   LVM=l==='m'?'m':+l>0?'n':'b';if(+l>0)LVN=Math.min(200,Math.floor(+l))||1;
@@ -71,7 +74,7 @@ function tSet(i,v){const s=SEL[TED],L=tlv(s);L[i]=v;s[2]='c'+L.map(x=>x.toString
   $('#cmtl').oninput=e=>{const d=e.target.dataset;if(d.r!=null)tSet(+d.r,+e.target.value);else if(d.c!=null)tSet(+d.c,e.target.checked?tls(SEL[TED])[+d.c].maxLevel:0)};
   $('#cmt').onclick=e=>{if(e.target.id==='cmt'||e.target.closest('[data-x]')){$('#cmt').close();return}const q=e.target.closest('[data-q]');if(q){SEL[TED][2]=q.dataset.q;save();tDraw()}};
   $('#lnk').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(location.href);b.textContent='복사했어요!'}catch(_){prompt('이 주소를 복사하세요',location.href)}setTimeout(()=>b.textContent='🔗 링크 복사',1500)};
-  $('#cm').onclick=e=>{const d=e.target.closest('[data-del]');if(d){SEL.splice(+d.dataset.del,1);save();return}const t=e.target.closest('[data-tl]');if(t){TED=+t.dataset.tl;tDraw();$('#cmt').showModal();return}if(e.target.closest('[data-add]')){$('#cmq').value='';list();$('#cmd').showModal();$('#cmq').focus()}};
+  $('#cm').onclick=e=>{const d=e.target.closest('[data-del]');if(d){SEL.splice(+d.dataset.del,1);save();return}const t=e.target.closest('[data-tl]');if(t){TED=+t.dataset.tl;tDraw();$('#cmt').showModal();return}if(e.target.closest('[data-add]')){$('#cmq').value='';cmHint();list();$('#cmd').showModal();$('#cmq').focus()}};
   $('#cm').onchange=e=>{const i=e.target.dataset.f;if(i!=null){SEL[i][1]=e.target.value;save()}};
   $('#cmq').oninput=list;$('#cmx').onclick=()=>$('#cmd').close();
   $('#cmd').onclick=e=>{if(e.target.id==='cmd'){$('#cmd').close();return}const b=e.target.closest('[data-id]');if(b)put(+b.dataset.id)}
