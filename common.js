@@ -82,11 +82,11 @@ function ehit(att,ap,adj,c,add){add=add||0;
   return adj&&ap&&c.cc?(1-c.cc)*norm+c.cc*(b*2*(1+c.sc*c.sb)+add):norm
 }
 function rangeX(f,G){let x=Math.max(1,...f.actualRanges.map(r=>r.maximum));
-  for(const a of G.ab){if(/wave$/.test(a.key))x=Math.max(x,332.5+200*((a.level||1)-1));if(/surge$/.test(a.key))x=Math.max(x,a.anchor+a.span+125);
+  for(const a of G.ab){if(/wave$/.test(a.key))x=Math.max(x,332.5+200*((a.level||1)-1));if(/surge$/.test(a.key)&&a.anchor!=null)x=Math.max(x,a.anchor+a.span+125);
     if(a.key==='explosion'){const b=a.band_widths;x=Math.max(x,a.anchor+a.span+b[0]/2+b[1]+b[2])}}
   return Math.ceil(x)}
 function rangeMin(f,G){let x=Math.min(0,...f.actualRanges.map(r=>r.minimum));
-  for(const a of G.ab){if(/wave$/.test(a.key))x=Math.min(x,-67.5);if(/surge$/.test(a.key))x=Math.min(x,a.anchor-250);
+  for(const a of G.ab){if(/wave$/.test(a.key))x=Math.min(x,-67.5);if(/surge$/.test(a.key)&&a.anchor!=null)x=Math.min(x,a.anchor-250);
     if(a.key==='explosion'){const b=a.band_widths;x=Math.min(x,a.anchor-b[0]/2-b[1]-b[2])}}
   return Math.floor(x)}
 function dps(f,G,S,d,adj,c){
