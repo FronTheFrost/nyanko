@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>스탯 비교 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223e"></head><body>
+<title>스탯 비교 · 냥코연구소</title><link rel="stylesheet" href="style.css?v=20261223f"></head><body>
 <div id="hd"></div>
 <main class="wide">
 <div class="cm-h"><h1>스탯 비교</h1><a class="chipb" href="units.html">‹ 도감</a></div>
@@ -9,7 +9,7 @@
 </main>
 <dialog id="cmd" class="cm-d"><div class="cm-dh"><input id="cmq" type="search" placeholder="유닛 이름 검색(초성 가능)" autocomplete="off"><button type="button" id="cmx">닫기</button></div><div class="cm-bm" id="cmn" role="status"></div><div id="cml"></div></dialog>
 <dialog id="cmt" class="cm-d"><div class="cm-dh"><b id="cmtn"></b><button type="button" data-x>닫기</button></div><div class="cm-tq"><button type="button" data-q="0">모두 끄기</button><button type="button" data-q="1">본능만 최대</button><button type="button" data-q="2" id="cmtu">초본능까지 최대</button></div><div id="cmtl"></div></dialog>
-<script src="common.js?v=20261223e"></script>
+<script src="common.js?v=20261223f"></script>
 <script>
 $('#hd').innerHTML=header('');attachSuggest($('.sf input'));
 let U=[],UM=new Map(),SEL=[],LVM='b',LVN=50,TED=-1;
@@ -44,7 +44,7 @@ function draw(){
     return line(l,X.map((x,i)=>{const v=V[i],t=sub?sub(x):'';return[`<b>${v>0||l==='코스트'||l==='이동 속도'?fmt(v):'-'}</b>${t?`<small>${t}</small>`:''}`,v===best?' best':'']}))}).join('');
   const tr=line('대상 속성',X.map(x=>['<div class="cm-bx">'+(x.G.tr.length?x.G.tr.map(t=>`<span class="cm-t">${ICONID[GTRID[t]]?`<img src="img/i/${ICONID[GTRID[t]]}.png" alt="">`:''}${esc(TR[t]||t)}${src(x.G.trsrc[t])}</span>`).join(''):'<span class="cm-no">없음</span>')+'</div>']),'cm-w');
   const ab=line('능력',X.map(x=>['<div class="cm-bx">'+(x.G.ab.length?x.G.ab.map(a=>{const d=det(a,FPof(x.G,new Set()),{});return`<div class="cm-a">${aic(a.key)}<span><b>${esc(a.label_ko)}</b>${src(a.src)}${d&&d!==a._ref?`<small>${esc(d)}</small>`:''}</span></div>`}).join(''):'<span class="cm-no">없음</span>')+'</div>']),'cm-w');
-  $('#cm').innerHTML=`<div class="cm-t0" style="--n:${X.length}">${line('',head,'cm-hd')}${nums}${tr}${ab}${X.slice(1).map((_,i)=>`<i class="cm-ln" style="--i:${i+1}"></i>`).join('')}</div>${add?`<button type="button" class="cm-add" data-add>＋ 캐릭 더 넣기 (${SEL.length}/${CMPMAX})</button>`:''}<p class="note">노란 표시가 셋 중 가장 좋은 값이에요. 공격 주기·선딜·재생산·코스트는 작을수록 좋아요. 냥콤보, 본능 구슬, 공격력 업·크리티컬 같은 조건부 능력은 수치에 넣지 않았어요.</p>`.replace('셋 중 ',X.length>2?'셋 중 ':X.length>1?'둘 중 ':'')}
+  $('#cm').innerHTML=`<div class="cm-t0" style="--n:${X.length}">${line('',head,'cm-hd')}${nums}${tr}${ab}${X.map((_,i)=>`<i class="cm-ln${i?'':' f'}" style="--i:${i}"></i>`).join('')}</div>${add?`<button type="button" class="cm-add" data-add>＋ 캐릭 더 넣기 (${SEL.length}/${CMPMAX})</button>`:''}<p class="note">노란 표시가 셋 중 가장 좋은 값이에요. 공격 주기·선딜·재생산·코스트는 작을수록 좋아요. 냥콤보, 본능 구슬, 공격력 업·크리티컬 같은 조건부 능력은 수치에 넣지 않았어요.</p>`.replace('셋 중 ',X.length>2?'셋 중 ':X.length>1?'둘 중 ':'')}
 const save=()=>{cmpSet(SEL);draw()};
 // 고르기 창: 입력 칸은 다시 만들지 않고 목록만 다시 그림(한글 조합 끊김 방지)
 function list(){const q=$('#cmq').value.trim(),L=[];

@@ -1129,9 +1129,5 @@ body.cm-on main{padding-bottom:130px}
 @media(max-width:640px){.cm-t0{--lw:0px}
 .cm-l{justify-self:center;position:relative;z-index:1;padding:8px 0 0}.cm-l span{background:var(--card);padding:0 8px}
 .cm-hd a b{font-size:13px}}
-/* 스탯 비교: PC에서도 항목 이름을 값 위 가운데에(왼쪽 열로 두면 첫 캐릭 칸만 넓어 보임) → 캐릭 칸 너비가 항상 같음 */
-.cm-t0{--lw:0px}
-.cm-r{grid-template-columns:repeat(var(--n),minmax(0,1fr))}
-.cm-l{grid-column:1/-1;justify-self:center;position:relative;z-index:1;padding:8px 0 0;font-size:12.5px}.cm-l span{background:var(--card);padding:0 8px}
-.cm-hd .cm-l{display:none}.cm-v{padding:1px 10px 9px}
-@media(max-width:640px){.cm-l{font-size:12px}.cm-v{padding:1px 6px 8px}}
+/* 항목 이름 열과 첫 캐릭 사이에도 같은 선(휴대폰은 항목 이름이 값 위라 첫 선 숨김) */
+@media(max-width:640px){.cm-ln.f{display:none}}
